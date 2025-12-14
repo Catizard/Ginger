@@ -1,5 +1,6 @@
 package com.github.catizard.ginger.lr2ir
 
+import com.github.catizard.ginger.lr2ir.service.LR2IRService
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -14,7 +15,7 @@ class LR2IRController(private val service: LR2IRService) {
     }
 
     @GetMapping("/getGhostData/{md5}/{playerId}")
-    fun queryGhostData(@PathVariable md5: String, @PathVariable playerId: Int): LR2IRGhostData {
+    fun queryGhostData(@PathVariable md5: String, @PathVariable playerId: String): LR2IRGhostData {
         return service.getGhostData(md5, playerId)
     }
 }

@@ -1,6 +1,8 @@
-package com.github.catizard.ginger.lr2ir
+package com.github.catizard.ginger.lr2ir.service
 
-import com.github.catizard.ginger.cache.CacheService
+import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
+import com.github.catizard.ginger.lr2ir.*
+import com.github.catizard.ginger.score.ScoreService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.serializer
 import nl.adaptivity.xmlutil.serialization.XML
@@ -12,7 +14,7 @@ import org.springframework.web.client.body
 import java.io.FileNotFoundException
 
 @Service
-class LR2IRService(val cacheService: CacheService) {
+class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val scoreService: ScoreService, val ghostDataService: LR2IRGhostDataService) {
     companion object {
         private val logger = KotlinLogging.logger { }
 
@@ -29,12 +31,17 @@ class LR2IRService(val cacheService: CacheService) {
             .build()
 
         private val xml = XML {
-            XmlConfig.IGNORING_UNKNOWN_CHILD_HANDLER
+            XmlConfig.Companion.IGNORING_UNKNOWN_CHILD_HANDLER
         }
 
-        private val listener: MutableList<LR2IRScoreDataListener> = mutableListOf()
+        private val scoreDataListeners: MutableList<LR2IRScoreDataListener> = mutableListOf()
         fun registerScoreDataListener(scoreDataListener: LR2IRScoreDataListener) {
-            listener.add(scoreDataListener)
+            scoreDataListeners.add(scoreDataListener)
+        }
+
+        private val ghostDataListeners: MutableList<LR2IRGhostDataListener> = mutableListOf()
+        fun registerGhostDataListener(ghostDataListener: LR2IRGhostDataListener) {
+            ghostDataListeners.add(ghostDataListener)
         }
     }
 
@@ -44,31 +51,43 @@ class LR2IRService(val cacheService: CacheService) {
      * @param md5 chart's md5 hash
      */
     fun getScoreData(md5: String): List<LR2IRScoreData> {
-        return cacheService.getLR2IRScoreDataCache(md5) ?: doGetScoreData(md5)
+        synchronized(md5.intern()) {
+            if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
+                return doGetScoreData(md5 = md5)
+            }
+            TODO("read from mysql")
+        }
     }
 
     /**
      * Query lr2ir ghost data
      *
      * @param md5 chart's md5 hash
-     * @param lr2irUserId lr2ir user's id
+     * @param playerId lr2ir user's id
      */
-    fun getGhostData(md5: String, lr2irUserId: Int): LR2IRGhostData {
-        return cacheService.getLR2IRGhostDataCache(md5, lr2irUserId) ?: doGetGhostData(md5, lr2irUserId)
+    fun getGhostData(md5: String, playerId: String): LR2IRGhostData {
+        synchronized((md5 + playerId).intern()) {
+            if (cacheHistoryService.needQueryGhostData(md5 = md5, playerId = playerId)) {
+                logger.info { "Need query ghost data again for md5=$md5 and playerId=$playerId" }
+                val ghostDataVo = doGetGhostData(md5 = md5, playerId = playerId)
+                return LR2IRGhostData(md5 = md5, playerId = playerId, ghostDataVo = ghostDataVo)
+            }
+            return ghostDataService.queryGhostData(md5 = md5, playerId = playerId)!!
+        }
     }
 
     /**
-     * Query score data from lr2ir service
+     * Send real http request to get score data from lr2ir service
      *
      * TODO: The endpoint this function used doesn't return the full score data back! It only has `PGreat`, `Great`
      * and `MinBP`. If we want the full data we need to scrape the html response from lr2ir
      * @param md5 chart's md5 hash
-     * @throws FileNotFoundException when failed to send http request or no response from lr2ir
+     * @throws java.io.FileNotFoundException when failed to send http request or no response from lr2ir
      */
     @Throws(FileNotFoundException::class)
     private fun doGetScoreData(md5: String): List<LR2IRScoreData> {
         // TODO: Check md5 here
-        val queryChart = LR2IRSongData(md5 = md5, id = "114328")
+        val queryChart = LR2IRSongData(md5 = md5, id = 114328)
         val resp: String = try {
             restClient.post()
                 .uri(QUERY_SCORE_API)
@@ -84,21 +103,21 @@ class LR2IRService(val cacheService: CacheService) {
         val ranking = xml.decodeFromString(serializer<LR2IRRanking>(), xmlData)
 
         val scores = ranking.score
-        listener.forEach { it.listen(md5, scores) }
+        scoreDataListeners.forEach { it.listen(md5, scores) }
         return scores
     }
 
     /**
-     * Query ghost data from lr2ir service
+     * Send real http request to get ghost data from lr2ir service
      *
      * @param md5 chart's md5 hash
      * @param lr2irUserId lr2ir user's id
      */
-    private fun doGetGhostData(md5: String, lr2irUserId: Int): LR2IRGhostData {
+    private fun doGetGhostData(md5: String, playerId: String): LR2IRGhostDataVo {
         // TODO: Check md5 here
         val resp: String = try {
             restClient.get()
-                .uri("${QUERY_GHOST_API}?songmd5=${md5}&mode=top&targetid=${lr2irUserId}")
+                .uri("${QUERY_GHOST_API}?songmd5=${md5}&mode=top&targetid=${playerId}")
                 .retrieve()
                 .body<String>() ?: throw FileNotFoundException()
         } catch (e: Exception) {
@@ -118,8 +137,10 @@ class LR2IRService(val cacheService: CacheService) {
         val seed = Integer.parseInt(csvData[2])
         val ghost = csvData[3]
 
-        val ghostData = LR2IRGhostData(name, option, seed, ghost)
-        cacheService.setLR2IRGhostDataCache(md5, lr2irUserId, ghostData)
+        // TODO: Separate cache history insert and ghost data insert is actually a bad idea.
+        //  They needs to be protected in one transaction
+        val ghostData = LR2IRGhostDataVo(name, option, seed, ghost)
+        ghostDataListeners.forEach { it.listen(md5, playerId, ghostData) }
         return ghostData
     }
 }

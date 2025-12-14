@@ -1,14 +1,18 @@
 package com.github.catizard.ginger.cache
 
-import com.github.catizard.ginger.lr2ir.LR2IRGhostData
+import com.github.catizard.ginger.lr2ir.LR2IRGhostDataVo
 import com.github.catizard.ginger.lr2ir.LR2IRScoreData
 import com.github.catizard.ginger.lr2ir.LR2IRScoreDataListener
-import com.github.catizard.ginger.lr2ir.LR2IRService
+import com.github.catizard.ginger.lr2ir.service.LR2IRService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.InitializingBean
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * This is an in-memory storage cache implementation. It's written to test the idea first. It has been replaced
+ * by mysql storage now. Will be deleted in the future
+ */
 @Service
 class CacheService : LR2IRScoreDataListener, InitializingBean {
     companion object {
@@ -33,13 +37,13 @@ class CacheService : LR2IRScoreDataListener, InitializingBean {
         } as List<LR2IRScoreData>?
     }
 
-    fun getLR2IRGhostDataCache(md5: String, lr2irUserId: Int): LR2IRGhostData? {
+    fun getLR2IRGhostDataCache(md5: String, lr2irUserId: Int): LR2IRGhostDataVo? {
         return getCache(getLR2IRGhostDataCacheKey(md5, lr2irUserId))?.also {
             logger.info { "Cache hit for LR2IR ghost data, md5: $md5, lr2ir user id: $lr2irUserId" }
-        } as LR2IRGhostData?
+        } as LR2IRGhostDataVo?
     }
 
-    fun setLR2IRGhostDataCache(md5: String, lr2irUserId: Int, data: LR2IRGhostData) {
+    fun setLR2IRGhostDataCache(md5: String, lr2irUserId: Int, data: LR2IRGhostDataVo) {
         putCache(getLR2IRGhostDataCacheKey(md5, lr2irUserId), data)
     }
 
