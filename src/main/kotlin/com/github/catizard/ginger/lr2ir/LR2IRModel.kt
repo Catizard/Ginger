@@ -14,6 +14,13 @@ data class LR2IRSongData(
     }
 }
 
+data class LR2IRGhostData(
+    val name: String,
+    val seed: Int,
+    val options: Int,
+    val ghost: String
+)
+
 @Serializable
 @XmlSerialName("ranking")
 data class LR2IRRanking(
@@ -28,7 +35,10 @@ data class LR2IRScoreData(
     @XmlElement val clear: Int,
     @XmlElement val notes: Int,
     @XmlElement val combo: Int,
-    @XmlElement val pg: Int,
-    @XmlElement val gr: Int,
+    @XmlElement @XmlSerialName("pg") val pgreat: Int = 0,
+    @XmlElement @XmlSerialName("gr") val great: Int = 0,
+    val good: Int = 0,
+    val bad: Int = 0,
+    val poor: Int = 0,
     @XmlElement val minbp: Int,
 )

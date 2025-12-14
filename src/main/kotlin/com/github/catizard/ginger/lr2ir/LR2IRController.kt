@@ -12,4 +12,9 @@ class LR2IRController(private val service: LR2IRService) {
     fun queryScoreData(@PathVariable md5: String): List<LR2IRScoreData> {
         return service.getScoreData(md5)
     }
+
+    @GetMapping("/getGhostData/{md5}/{playerId}")
+    fun queryGhostData(@PathVariable md5: String, @PathVariable playerId: Int): LR2IRGhostData {
+        return service.getGhostData(md5, playerId)
+    }
 }
