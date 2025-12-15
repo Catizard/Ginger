@@ -2,7 +2,8 @@ package com.github.catizard.ginger.lr2ir.service
 
 import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.lr2ir.*
-import com.github.catizard.ginger.score.ScoreService
+import com.github.catizard.ginger.score.IRBestScore
+import com.github.catizard.ginger.score.IRBestScoreService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.serializer
 import nl.adaptivity.xmlutil.serialization.XML
@@ -14,7 +15,7 @@ import org.springframework.web.client.body
 import java.io.FileNotFoundException
 
 @Service
-class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val scoreService: ScoreService, val ghostDataService: LR2IRGhostDataService) {
+class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val bestScoreService: IRBestScoreService, val ghostDataService: LR2IRGhostDataService) {
     companion object {
         private val logger = KotlinLogging.logger { }
 
@@ -50,12 +51,14 @@ class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val scoreS
      *
      * @param md5 chart's md5 hash
      */
-    fun getScoreData(md5: String): List<LR2IRScoreData> {
+    fun getScoreData(md5: String): List<IRBestScore> {
         synchronized(md5.intern()) {
             if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
-                return doGetScoreData(md5 = md5)
+                logger.info { "Need query score data again for $md5" }
+                val rawScores = doGetScoreData(md5 = md5)
+                return rawScores.map { IRBestScore(md5 = md5, score = it) }
             }
-            TODO("read from mysql")
+            return bestScoreService.queryLR2Score(md5 = md5)
         }
     }
 

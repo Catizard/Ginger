@@ -64,8 +64,5 @@ data class LR2IRScoreData(
     @XmlElement val combo: Int,
     @XmlElement @XmlSerialName("pg") val pgreat: Int = 0,
     @XmlElement @XmlSerialName("gr") val great: Int = 0,
-    val good: Int = 0,
-    val bad: Int = 0,
-    val poor: Int = 0,
     @XmlElement val minbp: Int,
 )
