@@ -28,6 +28,7 @@ CREATE TABLE `ir_best_score` (
   `sha256` text NOT NULL COMMENT 'chart''s sha256 hash',
   `md5` text NOT NULL COMMENT 'chart''s md5 hash',
   `player_id` varchar(15) NOT NULL COMMENT 'player id, need to be used with source',
+  `player_name` varchar(128) NOT NULL COMMENT 'player name',
   `clear` int(11) NOT NULL,
   `epg` int(11) NOT NULL,
   `lpg` int(11) NOT NULL,
@@ -49,7 +50,7 @@ CREATE TABLE `ir_best_score` (
   `create_time` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
   `update_time` datetime NOT NULL COMMENT 'update time',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=358 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='IR best score storage for each chart';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='IR best score storage for each chart';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -69,7 +70,7 @@ CREATE TABLE `lr2ir_cache_history` (
   `create_time` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
   `update_time` datetime NOT NULL COMMENT 'last update unix timestamp',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='cache history of lr2ir queries';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='cache history of lr2ir queries';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -105,4 +106,4 @@ CREATE TABLE `lr2ir_ghost_data` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-12-15 20:27:52
+-- Dump completed on 2025-12-17 10:08:41

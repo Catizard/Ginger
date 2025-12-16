@@ -9,10 +9,13 @@ import kotlinx.serialization.serializer
 import nl.adaptivity.xmlutil.serialization.XML
 import nl.adaptivity.xmlutil.serialization.XmlConfig
 import org.springframework.http.HttpHeaders
+import org.springframework.http.converter.StringHttpMessageConverter
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import java.io.FileNotFoundException
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 
 @Service
 class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val bestScoreService: IRBestScoreService, val ghostDataService: LR2IRGhostDataService) {
@@ -25,6 +28,9 @@ class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val bestSc
 
         private val restClient: RestClient = RestClient.builder()
             .baseUrl(LR2IR_SERVICE_URL)
+            .configureMessageConverters {
+                it.addCustomConverter(StringHttpMessageConverter(Charset.forName("SHIFT-JIS")))
+            }
             .defaultHeaders {
                 it.add(HttpHeaders.CONTENT_TYPE, "application/x-www-form-urlencoded")
                 it.add(HttpHeaders.CONNECTION, "close")
@@ -53,12 +59,12 @@ class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val bestSc
      */
     fun getScoreData(md5: String): List<IRBestScore> {
         synchronized(md5.intern()) {
-            if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
+//            if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
                 logger.info { "Need query score data again for $md5" }
                 val rawScores = doGetScoreData(md5 = md5)
                 return rawScores.map { IRBestScore(md5 = md5, score = it) }
-            }
-            return bestScoreService.queryLR2Score(md5 = md5)
+//            }
+//            return bestScoreService.queryLR2Score(md5 = md5)
         }
     }
 

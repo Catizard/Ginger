@@ -30,16 +30,18 @@
         SELECT *
         FROM ir_best_score
         <where>
-            <if test="md5 != null AND md5 != ''">
+            <if test='md5 != null and md5 != ""'>
                 AND md5 = #{md5}
             </if>
-            <if test="sha256 != null AND sha256 != ''">
+            <if test='sha256 != null and sha256 != ""'>
                 AND sha256 = #{sha256}
             </if>
-            <if test="playerId != null AND playerId != ''">
+            <if test='playerId != null and playerId != ""'>
                 AND playerId = #{playerId}
             </if>
-            AND source = #{source}
+            <if test='source != null and source != ""'>
+                AND source = #{source}
+            </if>
         </where>
     </select>
 </mapper>

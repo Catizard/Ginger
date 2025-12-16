@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.ir
 
+import com.github.catizard.ginger.score.IRBestScore
+
 data class IRResponse<T>(
     val success: Boolean,
     val message: String,
@@ -43,6 +45,50 @@ data class IRScoreData(
     val rule: String,
     val skin: String?,
 ) {
+    constructor(score: IRBestScore): this(
+        sha256 = score.sha256,
+        lntype = 0,
+        player = score.playerName,
+        // TODO: Convert this shit
+        clear = "Easy",
+        // TODO: Record correct timestamp in score
+        date = score.updateTime?.epochSecond ?: 0,
+        epg = score.epg,
+        lpg = score.lpg,
+        egr = score.egr,
+        lgr = score.lgr,
+        egd = score.egd,
+        lgd = score.lgd,
+        ebd = score.ebd,
+        lbd = score.lbd,
+        epr = score.epr,
+        lpr = score.lpr,
+        ems = score.ems,
+        lms = score.lms,
+        // TODO: What the fuck is this
+        avgjudge = 0,
+        maxcombo = score.combo,
+        notes = score.notes,
+        // TODO: What the fuck is this again?
+        passnotes = 0,
+        minbp = score.minbp,
+        // TODO: OK OK I KNOW
+        option = 0,
+        // TODO: Not again???
+        seed = 0,
+        // TODO: WTF
+        assist = 0,
+        // TODO: I'm done
+        gauge = 0,
+        deviceType = score.device,
+        // TODO: ????
+        judgeAlgorithm = "",
+        // TODO: ????
+        rule = "",
+        // NO NOBODY CARES ABOUT THIS GET OFF
+        skin = null,
+    )
+
     val exscore: Int
         get() = (this.epg + this.lpg) * 2 + this.egr + this.lgr
 }

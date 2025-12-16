@@ -10,6 +10,8 @@ data class IRBestScore(
     val sha256: String,
     val md5: String,
     val playerId: String,
+    // NOTE: playerName is equal to playerId when source is raja or its variants.
+    val playerName: String,
     val clear: Int,
     val epg: Int = 0,
     val lpg: Int = 0,
@@ -35,6 +37,7 @@ data class IRBestScore(
         sha256 = "",
         md5 = md5,
         playerId = score.id,
+        playerName = score.name,
         clear = score.clear,
         source = "LR2",
         epg = score.pgreat,
@@ -46,6 +49,7 @@ data class IRBestScore(
         sha256 = score.sha256,
         md5 = "",
         playerId = playerId,
+        playerName = playerId,
         clear = 0, // TODO: Raja's clear field is a string other than an integer
         source = if (client.contains("Endless Dream")) "LR2ED" else "LR2Oraja",
         epg = score.epg,
@@ -69,7 +73,7 @@ data class IRBestScoreVo(
     val md5: String? = null,
     val sha256: String? = null,
     val playerId: String? = null,
-    val source: String
+    val source: String? = null
 )
 
 data class IRScoreLog(

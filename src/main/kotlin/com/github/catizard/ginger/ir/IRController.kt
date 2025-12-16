@@ -24,8 +24,8 @@ class IRController(val service: IRService) {
     }
 
     @PostMapping("/getChartScoreData")
-    fun getChartScoreData(@RequestBody param: IRChartScoreQueryVo): List<IRBestScore> {
-        return service.queryChartScore(param)
+    fun getChartScoreData(@RequestBody param: IRChartScoreQueryVo): List<IRScoreData> {
+        return service.queryChartScore(param).map { IRScoreData(it) }
     }
 
     @PostMapping("/getCourseScoreData")

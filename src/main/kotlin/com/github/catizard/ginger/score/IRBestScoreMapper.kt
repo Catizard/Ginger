@@ -10,10 +10,10 @@ import org.apache.ibatis.annotations.Update
 interface IRBestScoreMapper {
     @Insert("""
         INSERT INTO ir_best_score (
-            sha256, md5, player_id, clear, epg, lpg, egr, lgr, egd, lgd, ebd, lbd, epr, lpr, ems, lms,
+            sha256, md5, player_id, player_name, clear, epg, lpg, egr, lgr, egd, lgd, ebd, lbd, epr, lpr, ems, lms,
             notes, combo, minbp, device, source, update_time
         ) VALUES (
-            #{sha256}, #{md5}, #{playerId}, #{clear}, #{epg}, #{lpg}, #{egr}, #{lgr}, #{egd}, #{lgd}, #{ebd}, #{lbd},
+            #{sha256}, #{md5}, #{playerId}, #{playerName}, #{clear}, #{epg}, #{lpg}, #{egr}, #{lgr}, #{egd}, #{lgd}, #{ebd}, #{lbd},
             #{epr}, #{lpr}, #{ems}, #{lms}, #{notes}, #{combo}, #{minbp}, #{device}, #{source}, #{createTime}
         )
     """)
@@ -37,10 +37,12 @@ interface IRBestScoreMapper {
 
     @Update("""
         UPDATE ir_best_score SET
-        clear = #{clear}, epg = #{epg}, lpg = #{lpg}, egr = #{egr}, lgr = #{lgr}, egd = #{egd}, lgd = #{lgd},
-        epr = #{epr}, lpr = #{lpr}, ems = #{ems}, lms = #{lms}, notes = #{notes}, combo = #{combo}, minbp = #{minbp}, 
-        device = #{device}, update_time = CURRENT_TIMESTAMP
+        clear = #{score.clear}, epg = #{score.epg}, lpg = #{score.lpg}, egr = #{score.egr}, lgr = #{score.lgr},
+        egd = #{score.egd}, lgd = #{score.lgd}, ebd = #{score.ebd}, lbd = #{score.lbd}, 
+        epr = #{score.epr}, lpr = #{score.lpr}, ems = #{score.ems}, lms = #{score.lms}, 
+        notes = #{score.notes}, combo = #{score.combo}, minbp = #{score.minbp}, device = #{score.device},
+        update_time = CURRENT_TIMESTAMP
         WHERE id = #{updateId}
     """)
-    fun updateBestScore(@Param("updateId") updateId: Int, score: IRBestScore)
+    fun updateBestScore(@Param("updateId") updateId: Int, @Param("score") score: IRBestScore)
 }

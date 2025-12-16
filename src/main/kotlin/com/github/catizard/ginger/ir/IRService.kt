@@ -21,7 +21,6 @@ class IRService(val irBestScoreService: IRBestScoreService) {
     }
 
     fun queryChartScore(queryVo: IRChartScoreQueryVo): List<IRBestScore> {
-        // TODO: source
-        return irBestScoreService.selectList(IRBestScoreVo(sha256 = queryVo.chartData.sha256, playerId = queryVo.playerData?.id, source = "LR2ED"))
+        return irBestScoreService.selectList(IRBestScoreVo(md5 = queryVo.chartData.md5, playerId = queryVo.playerData?.id))
     }
 }
