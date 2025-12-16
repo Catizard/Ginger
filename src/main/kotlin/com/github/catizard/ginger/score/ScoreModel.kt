@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.score
 
+import com.github.catizard.ginger.ir.IRPlayRecord
+import com.github.catizard.ginger.ir.IRScoreData
 import com.github.catizard.ginger.lr2ir.LR2IRScoreData
 import java.time.Instant
 
@@ -29,8 +31,7 @@ data class IRBestScore(
     val createTime: Instant = Instant.now(),
     val updateTime: Instant? = null,
 ) {
-    constructor(id: Int = 0, md5: String, score: LR2IRScoreData): this(
-        id = id,
+    constructor(md5: String, score: LR2IRScoreData): this(
         sha256 = "",
         md5 = md5,
         playerId = score.id,
@@ -39,6 +40,28 @@ data class IRBestScore(
         epg = score.pgreat,
         egr = score.great,
         minbp = score.minbp,
+    )
+
+    constructor(client: String, playerId: String, score: IRScoreData): this(
+        sha256 = score.sha256,
+        md5 = "",
+        playerId = playerId,
+        clear = 0, // TODO: Raja's clear field is a string other than an integer
+        source = if (client.contains("Endless Dream")) "LR2ED" else "LR2Oraja",
+        epg = score.epg,
+        lpg = score.lpg,
+        egr = score.egr,
+        lgr = score.lgr,
+        egd = score.egd,
+        lgd = score.lgd,
+        ebd = score.ebd,
+        lbd = score.lbd,
+        ems = score.ems,
+        lms = score.lms,
+        minbp = score.minbp,
+        device = score.deviceType,
+        notes = score.notes,
+        combo = score.maxcombo,
     )
 }
 

@@ -2,6 +2,7 @@ package com.github.catizard.ginger.score
 
 import org.apache.ibatis.annotations.Insert
 import org.apache.ibatis.annotations.Mapper
+import org.apache.ibatis.annotations.Param
 import org.apache.ibatis.annotations.Select
 import org.apache.ibatis.annotations.Update
 
@@ -37,7 +38,7 @@ interface IRBestScoreMapper {
         clear = #{clear}, epg = #{epg}, lpg = #{lpg}, egr = #{egr}, lgr = #{lgr}, egd = #{egd}, lgd = #{lgd},
         epr = #{epr}, lpr = #{lpr}, ems = #{ems}, lms = #{lms}, notes = #{notes}, combo = #{combo}, minbp = #{minbp}, 
         device = #{device}, update_time = CURRENT_TIMESTAMP
-        WHERE id = #{id}
+        WHERE id = #{updateId}
     """)
-    fun updateBestScore(score: IRBestScore)
+    fun updateBestScore(@Param("updateId") updateId: Int, score: IRBestScore)
 }
