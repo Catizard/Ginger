@@ -88,6 +88,16 @@ data class IRPlayRecord(
     val account: String
 )
 
+data class IRChartScoreQueryVo(
+    val playerData: IRPlayerData? = null,
+    val chartData: IRChartData,
+)
+
+data class IRCourseScoreQueryVo(
+    val playerData: IRPlayerData? = null,
+    // TODO: val courseData: IRCourseData,
+)
+
 enum class PlayMode(val id: Int, hint: String, player: Int, key: Int, scratchKey: Array<Int>) {
     BEAT_5K(5, "beat-5k", 1, 6, arrayOf(5)),
     BEAT_7K(7, "beat-7k", 1, 8, arrayOf(7)),

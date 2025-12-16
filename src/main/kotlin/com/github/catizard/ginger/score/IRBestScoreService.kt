@@ -14,8 +14,12 @@ class IRBestScoreService(val mapper: IRBestScoreMapper): InitializingBean, LR2IR
         LR2IRService.registerScoreDataListener(this)
     }
 
+    fun selectList(queryVo: IRBestScoreVo): List<IRBestScore> {
+        return mapper.selectList(queryVo)
+    }
+
     fun queryLR2Score(md5: String): List<IRBestScore> {
-        return mapper.queryScoreByMd5(md5, "LR2")
+        return mapper.selectList(IRBestScoreVo(md5 = md5, source = "LR2"))
     }
 
     fun insertOrUpdate(irBestScore: IRBestScore): Boolean {

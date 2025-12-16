@@ -26,6 +26,8 @@ interface IRBestScoreMapper {
     """)
     fun queryScoreByMd5(md5: String, source: String): List<IRBestScore>
 
+    fun selectList(vo: IRBestScoreVo): List<IRBestScore>
+
     @Select("""
         SELECT *
         FROM ir_best_score

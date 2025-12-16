@@ -65,6 +65,13 @@ data class IRBestScore(
     )
 }
 
+data class IRBestScoreVo(
+    val md5: String? = null,
+    val sha256: String? = null,
+    val playerId: String? = null,
+    val source: String
+)
+
 data class IRScoreLog(
     val id: Int,
     val sha256: String,

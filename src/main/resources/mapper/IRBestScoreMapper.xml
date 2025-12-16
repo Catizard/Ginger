@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.score.IRBestScoreMapper">
+    <resultMap id="IRBestScoreMap" type="com.github.catizard.ginger.score.IRBestScore">
+        <id property="id" column="id" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="playerId" column="player_id" />
+        <result property="clear" column="clear" />
+        <result property="epg" column="epg" />
+        <result property="lpg" column="lpg" />
+        <result property="egr" column="egr" />
+        <result property="lgr" column="lgr" />
+        <result property="egd" column="egd" />
+        <result property="lgd" column="lgd" />
+        <result property="epr" column="epr" />
+        <result property="lpr" column="lpr" />
+        <result property="ems" column="ems" />
+        <result property="lms" column="lms" />
+        <result property="notes" column="notes" />
+        <result property="combo" column="combo" />
+        <result property="minbp" column="minbp" />
+        <result property="device" column="device" />
+        <result property="source" column="source" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="selectList" resultMap="IRBestScoreMap">
+        SELECT *
+        FROM ir_best_score
+        <where>
+            <if test="md5 != null AND md5 != ''">
+                AND md5 = #{md5}
+            </if>
+            <if test="sha256 != null AND sha256 != ''">
+                AND sha256 = #{sha256}
+            </if>
+            <if test="playerId != null AND playerId != ''">
+                AND playerId = #{playerId}
+            </if>
+            AND source = #{source}
+        </where>
+    </select>
+</mapper>

@@ -1,5 +1,6 @@
 package com.github.catizard.ginger.ir
 
+import com.github.catizard.ginger.score.IRBestScore
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -20,6 +21,16 @@ class IRController(val service: IRService) {
         service.importIRScore(result)
         // TODO: Replace this with better return type
         return "SUCCESS"
+    }
+
+    @PostMapping("/getChartScoreData")
+    fun getChartScoreData(@RequestBody param: IRChartScoreQueryVo): List<IRBestScore> {
+        return service.queryChartScore(param)
+    }
+
+    @PostMapping("/getCourseScoreData")
+    fun getCourseScoreData(@RequestBody query: IRCourseScoreQueryVo): List<IRBestScore> {
+        TODO()
     }
 
     @GetMapping("/getRivals")
