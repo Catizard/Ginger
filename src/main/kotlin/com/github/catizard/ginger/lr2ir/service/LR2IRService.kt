@@ -59,12 +59,12 @@ class LR2IRService(val cacheHistoryService: LR2IRCacheHistoryService, val bestSc
      */
     fun getScoreData(md5: String): List<IRBestScore> {
         synchronized(md5.intern()) {
-//            if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
+            if (cacheHistoryService.needQueryScoreData(md5 = md5)) {
                 logger.info { "Need query score data again for $md5" }
                 val rawScores = doGetScoreData(md5 = md5)
                 return rawScores.map { IRBestScore(md5 = md5, score = it) }
-//            }
-//            return bestScoreService.queryLR2Score(md5 = md5)
+            }
+            return bestScoreService.queryLR2Score(md5 = md5)
         }
     }
 
