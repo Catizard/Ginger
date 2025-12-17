@@ -19,7 +19,6 @@ class IRController(val service: IRService) {
     @PostMapping("/submit")
     fun submit(@RequestBody result: IRPlayRecord): String {
         service.importIRScore(result)
-        // TODO: Replace this with better return type
         return "SUCCESS"
     }
 

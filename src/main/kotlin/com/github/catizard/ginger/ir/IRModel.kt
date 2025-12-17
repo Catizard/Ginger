@@ -94,8 +94,8 @@ data class IRScoreData(
 }
 
 data class IRChartData (
-    val md5: String? = null,
-    val sha256: String? = null,
+    val md5: String,
+    val sha256: String,
     val title: String? = null,
     val subtitle: String? = null,
     val genre: String? = null,
