@@ -15,7 +15,8 @@ data class IRLoginVo(
 
 data class IRScoreData(
     val sha256: String,
-    val lntype: Int,
+    // Unused value
+    val lntype: Int = 0,
     val player: String,
     val clear: String,
     val date: Long,
@@ -31,28 +32,30 @@ data class IRScoreData(
     val lpr: Int,
     val ems: Int,
     val lms: Int,
-    val avgjudge: Long,
+    // Unused value
+    val avgjudge: Long = 0,
     val maxcombo: Int,
     val notes: Int,
     val passnotes: Int,
     val minbp: Int,
     val option: Int,
     val seed: Long,
-    val assist: Int,
-    val gauge: Int,
+    // Unused value
+    val assist: Int = 0,
+    // Unused value
+    val gauge: Int = 0,
     val deviceType: String,
-    val judgeAlgorithm: String,
+    // Unused value
+    val judgeAlgorithm: String = "Combo",
     val rule: String,
-    val skin: String?,
+    // Unused value
+    val skin: String? = null,
 ) {
     constructor(score: IRBestScore): this(
         sha256 = score.sha256,
-        lntype = 0,
         player = score.playerName,
-        // TODO: Convert this shit
-        clear = "Easy",
-        // TODO: Record correct timestamp in score
-        date = score.updateTime?.epochSecond ?: 0,
+        clear = BeatorajaClearType.name(score.clear),
+        date = score.clientTimestamp,
         epg = score.epg,
         lpg = score.lpg,
         egr = score.egr,
@@ -65,28 +68,14 @@ data class IRScoreData(
         lpr = score.lpr,
         ems = score.ems,
         lms = score.lms,
-        // TODO: What the fuck is this
-        avgjudge = 0,
         maxcombo = score.combo,
         notes = score.notes,
-        // TODO: What the fuck is this again?
-        passnotes = 0,
+        passnotes = score.passNote,
         minbp = score.minbp,
-        // TODO: OK OK I KNOW
-        option = 0,
-        // TODO: Not again???
-        seed = 0,
-        // TODO: WTF
-        assist = 0,
-        // TODO: I'm done
-        gauge = 0,
+        option = score.option,
+        seed = score.seed.toLong(),
         deviceType = score.device,
-        // TODO: ????
-        judgeAlgorithm = "",
-        // TODO: ????
-        rule = "",
-        // NO NOBODY CARES ABOUT THIS GET OFF
-        skin = null,
+        rule = score.rule,
     )
 
     val exscore: Int
@@ -153,4 +142,23 @@ enum class PlayMode(val id: Int, hint: String, player: Int, key: Int, scratchKey
     POPN_9K(9, "popn-9k", 1, 9, arrayOf(0)),
     KEYBOARD_24K(25, "keyboard-24k", 1, 26, arrayOf(24, 25)),
     KEYBOARD_24K_DOUBLE(50, "keyboard-24k-double", 2, 52, arrayOf(24, 25, 50, 51));
+}
+
+enum class BeatorajaClearType {
+    NoPlay,
+    Failed,
+    AssistEasy,
+    LightAssistEasy,
+    Easy,
+    Normal,
+    Hard,
+    ExHard,
+    FullCombo,
+    Perfect,
+    Max;
+
+    companion object {
+        fun name(v: Int): String = entries[v].name
+        fun value(name: String): Int = BeatorajaClearType.valueOf(name).ordinal
+    }
 }

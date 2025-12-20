@@ -19,13 +19,17 @@ class IRService(val irBestScoreService: IRBestScoreService, val lr2irService: LR
     fun importIRScore(record: IRPlayRecord): Boolean {
         // NOTE: Call `getScoreData` to sync the lr2ir data
         lr2irService.getScoreData(md5 = record.chartData.md5)
-        irBestScoreService.insertOrUpdate(IRBestScore(client = record.client, playerId = record.account, score = record.scoreData))
+        irBestScoreService.insertOrUpdate(IRBestScore(client = record.client, playerId = record.account, score = record.scoreData, md5 = record.chartData.md5))
         return true
     }
 
     fun queryChartScore(queryVo: IRChartScoreQueryVo): List<IRBestScore> {
         // NOTE: Call `getScoreData` to sync the lr2ir data
         lr2irService.getScoreData(md5 = queryVo.chartData.md5)
-        return irBestScoreService.selectList(IRBestScoreVo(md5 = queryVo.chartData.md5, playerId = queryVo.playerData?.id))
+        return irBestScoreService.selectList(IRBestScoreVo(
+            sha256 = queryVo.chartData.sha256,
+            md5 = queryVo.chartData.md5,
+            playerId = queryVo.playerData?.id)
+        )
     }
 }

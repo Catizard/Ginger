@@ -10,11 +10,15 @@ import org.apache.ibatis.annotations.Update
 interface IRBestScoreMapper {
     @Insert("""
         INSERT INTO ir_best_score (
-            sha256, md5, player_id, player_name, clear, epg, lpg, egr, lgr, egd, lgd, ebd, lbd, epr, lpr, ems, lms,
-            notes, combo, minbp, device, source, update_time
+            sha256, md5, player_id, player_name, clear, seed, option, 
+            epg, lpg, egr, lgr, egd, lgd, ebd, lbd, epr, lpr, ems, lms,
+            notes, pass_note, combo, minbp, device, source, rule, 
+            client_timestamp, create_time, update_time
         ) VALUES (
-            #{sha256}, #{md5}, #{playerId}, #{playerName}, #{clear}, #{epg}, #{lpg}, #{egr}, #{lgr}, #{egd}, #{lgd}, #{ebd}, #{lbd},
-            #{epr}, #{lpr}, #{ems}, #{lms}, #{notes}, #{combo}, #{minbp}, #{device}, #{source}, #{createTime}
+            #{sha256}, #{md5}, #{playerId}, #{playerName}, #{clear}, #{seed}, #{option},
+            #{epg}, #{lpg}, #{egr}, #{lgr}, #{egd}, #{lgd}, #{ebd}, #{lbd}, #{epr}, #{lpr}, #{ems}, #{lms},
+            #{notes}, #{passNote}, #{combo}, #{minbp}, #{device}, #{source}, #{rule},
+            #{clientTimestamp}, #{createTime}, #{createTime}
         )
     """)
     fun insert(score: IRBestScore)
@@ -37,10 +41,12 @@ interface IRBestScoreMapper {
 
     @Update("""
         UPDATE ir_best_score SET
-        clear = #{score.clear}, epg = #{score.epg}, lpg = #{score.lpg}, egr = #{score.egr}, lgr = #{score.lgr},
+        clear = #{score.clear}, seed = #{score.seed}, option = #{score.option},
+        epg = #{score.epg}, lpg = #{score.lpg}, egr = #{score.egr}, lgr = #{score.lgr},
         egd = #{score.egd}, lgd = #{score.lgd}, ebd = #{score.ebd}, lbd = #{score.lbd}, 
         epr = #{score.epr}, lpr = #{score.lpr}, ems = #{score.ems}, lms = #{score.lms}, 
         notes = #{score.notes}, combo = #{score.combo}, minbp = #{score.minbp}, device = #{score.device},
+        rule = #{score.rule}, client_timestamp = #{score.clientTimestamp},
         update_time = CURRENT_TIMESTAMP
         WHERE id = #{updateId}
     """)
