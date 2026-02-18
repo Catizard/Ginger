@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 @Service
 class DownloadService(val mapper: FileEntryMapper) {
     companion object {
-        const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/d/"
+        const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/d"
     }
 
     fun queryPackage(md5: String): FileEntryDto? {
