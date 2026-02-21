@@ -1,5 +1,9 @@
 package com.github.catizard.ginger.download
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.util.HasPage
+import com.github.catizard.ginger.util.PageRequest
 import java.net.URLEncoder
 
 data class FileEntry(
@@ -10,6 +14,18 @@ data class FileEntry(
     val directoryID: String,
     val md5s: String
 )
+
+class QueryFileEntryVo(
+    @JsonProperty("pageRequest")
+    val page: PageRequest? = null,
+    val fileNameLike: String? = null,
+    val md5: String? = null,
+) : HasPage {
+    @JsonIgnore
+    override fun getPageRequest(): PageRequest? {
+        return page
+    }
+}
 
 data class FileEntryDto(
     val shardMD5: String,

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.download.mapper.FileEntryMapper">
+    <resultMap id="FileEntryMap" type="com.github.catizard.ginger.download.FileEntry">
+        <result property="shardMD5" column="shard_md5" />
+        <result property="fileName" column="file_name" />
+        <result property="localDirectory" column="local_directory" />
+        <result property="fileSize" column="file_size" />
+        <result property="directoryID" column="directory_id" />
+
+        <result property="md5s" column="md5s" />
+    </resultMap>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM file_entries
+        <where>
+            <if test='query.md5 != null and query.md5 != ""'>
+                AND FIND_IN_SET(#{query.md5}, md5s)
+            </if>
+            <if test='query.fileNameLike != null and query.fileNameLike != ""'>
+                AND file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectList" resultMap="FileEntryMap">
+        SELECT *
+        FROM file_entries
+        <where>
+            <if test='query.md5 != null and query.md5 != ""'>
+                AND FIND_IN_SET(#{query.md5}, md5s)
+            </if>
+            <if test='query.fileNameLike != null and query.fileNameLike != ""'>
+                AND file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+        </where>
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+</mapper>
