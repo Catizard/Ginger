@@ -5,6 +5,9 @@ set shell := ["bash", "-uc"]
 GINGER_VERSION := "0.0.1-SNAPSHOT"
 JAR_FILE := "ginger-" + GINGER_VERSION + ".jar"
 
+create-env:
+	cp env.template .env
+
 build:
 	@echo "[I] Building backend"
 	./gradlew -x test bootJar
