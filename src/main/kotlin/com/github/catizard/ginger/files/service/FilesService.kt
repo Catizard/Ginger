@@ -1,13 +1,14 @@
-package com.github.catizard.ginger.download.service
+package com.github.catizard.ginger.files.service
 
-import com.github.catizard.ginger.download.FileEntryDto
-import com.github.catizard.ginger.download.QueryFileEntryVo
-import com.github.catizard.ginger.download.mapper.FileEntryMapper
+import com.github.catizard.ginger.files.FileEntryDto
+import com.github.catizard.ginger.files.HealthReportDto
+import com.github.catizard.ginger.files.QueryFileEntryVo
+import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 
 @Service
-class DownloadService(val mapper: FileEntryMapper) {
+class FilesService(val mapper: FileEntryMapper) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
     }
@@ -23,5 +24,13 @@ class DownloadService(val mapper: FileEntryMapper) {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         return FileEntryDto(fileEntries[0], DOWNLOAD_URL_BASE)
+    }
+
+    fun health(): HealthReportDto {
+        // 1) Get directories under BMS/
+        // 2) Scan invidual directories
+        // 3) Compare all files
+        // 4) Generate the report
+        TODO()
     }
 }

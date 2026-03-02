@@ -1,8 +1,8 @@
-package com.github.catizard.ginger.download.mapper
+package com.github.catizard.ginger.files.mapper
 
 import org.apache.ibatis.annotations.*
-import com.github.catizard.ginger.download.FileEntry
-import com.github.catizard.ginger.download.QueryFileEntryVo
+import com.github.catizard.ginger.files.FileEntry
+import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.util.PageRequest
 
 @Mapper

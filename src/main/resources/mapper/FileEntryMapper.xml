@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.github.catizard.ginger.download.mapper.FileEntryMapper">
-    <resultMap id="FileEntryMap" type="com.github.catizard.ginger.download.FileEntry">
+<mapper namespace="com.github.catizard.ginger.files.mapper.FileEntryMapper">
+    <resultMap id="FileEntryMap" type="com.github.catizard.ginger.files.FileEntry">
         <result property="shardMD5" column="shard_md5" />
         <result property="fileName" column="file_name" />
         <result property="localDirectory" column="local_directory" />

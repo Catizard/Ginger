@@ -1,8 +1,9 @@
-package com.github.catizard.ginger.download
+package com.github.catizard.ginger.files
 
-import com.github.catizard.ginger.download.service.DownloadService
+import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
+import com.github.catizard.ginger.util.RequiresAdminToken
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/v1/files")
-class DownloadController(private val service: DownloadService) {
+class FilesController(private val service: FilesService) {
 
     @MustBePaged
     @PostMapping("/selectList")
@@ -26,5 +27,11 @@ class DownloadController(private val service: DownloadService) {
     fun queryPackage(@PathVariable md5: String): ResponseEntity<FileEntryDto> {
         val pkg = service.queryPackage(md5) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(pkg)
+    }
+
+    @RequiresAdminToken
+    @GetMapping("/health")
+    fun health(): ResponseEntity<HealthReportDto> {
+        return ResponseEntity.ok(service.health())
     }
 }
