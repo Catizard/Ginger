@@ -4,11 +4,12 @@ import com.github.catizard.ginger.files.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
+import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 
 @Service
-class FilesService(val mapper: FileEntryMapper) {
+class FilesService(val storageService: StorageService, val mapper: FileEntryMapper) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
     }
@@ -28,9 +29,33 @@ class FilesService(val mapper: FileEntryMapper) {
 
     fun health(): HealthReportDto {
         // 1) Get directories under BMS/
+        val rootNode = storageService.fsGetRoot()
         // 2) Scan invidual directories
-        // 3) Compare all files
+        val problems = rootNode.children.map { child ->
+            val inStorageButNotDatabase = mutableListOf<String>()
+            val inDatabaseButNotStorage = mutableListOf<String>()
+            if (child.type == "dir") {
+                val childNode = storageService.fsGetNode(child.path)
+                val packages = mapper.selectList(QueryFileEntryVo(directoryID = child.id))
+                // 3) Compare all files
+                val want = packages.map { it.fileName }.toSet()
+                val inHand = childNode.children.filter { it.name != ".search_index.gz" }.map { it.name }.toSet()
+                for (name in inHand) {
+                    if (!want.contains(name)) {
+                        inDatabaseButNotStorage.add(name)
+                    }
+                }
+                for (name in want) {
+                    if (!inHand.contains(name)) {
+                        inStorageButNotDatabase.add(name)
+                    }
+                }
+            }
+            return@map Pair(inStorageButNotDatabase, inDatabaseButNotStorage)
+        }.toList()
+        val inStorageButNotDatabase = problems.flatMap { it.first }
+        val inDatabaseButNotStorage = problems.flatMap { it.second }
         // 4) Generate the report
-        TODO()
+        return HealthReportDto(inStorageButNotDatabase, inDatabaseButNotStorage)
     }
 }

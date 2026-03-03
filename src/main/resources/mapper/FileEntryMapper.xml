@@ -21,6 +21,9 @@
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
                 AND file_name like concat('%', #{query.fileNameLike}, '%')
             </if>
+            <if test='query.directoryID != null and query.directoryID != ""'>
+                AND directory_id = #{query.directoryID}
+            </if>
         </where>
     </select>
 
@@ -33,6 +36,9 @@
             </if>
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
                 AND file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+            <if test='query.directoryID != null and query.directoryID != ""'>
+                AND directory_id = #{query.directoryID}
             </if>
         </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
