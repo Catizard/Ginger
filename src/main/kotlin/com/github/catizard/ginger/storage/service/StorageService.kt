@@ -23,7 +23,6 @@ class StorageService(@Value($$"${storage.api.key}") private val apiKey: String) 
     companion object {
         private const val API_ENDPOINT = "https://pixeldrain.net/api"
         private const val ROOT_DIRECTORY = "/me/BMS";
-        private const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
     }
 
     fun fsGetRoot(): FSPath {

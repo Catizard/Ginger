@@ -18,6 +18,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven { url = uri("https://jitpack.io") }
 }
 
 dependencies {
@@ -38,6 +39,9 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
     testImplementation("org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("com.github.Catizard:kbmstable-parser:1.0.0") {
+        exclude(group = "org.slf4j", module = "slf4j-simple")
+    }
 }
 
 kotlin {

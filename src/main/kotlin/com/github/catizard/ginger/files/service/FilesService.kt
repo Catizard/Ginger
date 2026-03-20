@@ -7,11 +7,16 @@ import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
+import org.springframework.web.util.UriUtils
 
 @Service
 class FilesService(val storageService: StorageService, val mapper: FileEntryMapper) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
+
+        fun buildDownloadURL(directoryID: String, fileName: String): String {
+            return "${DOWNLOAD_URL_BASE}/$directoryID/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
+        }
     }
 
     fun selectList(queryVo: QueryFileEntryVo): PageResponse<List<FileEntryDto>> {

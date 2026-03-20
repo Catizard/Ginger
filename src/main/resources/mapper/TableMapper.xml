@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.table.mapper.TableMapper">
+    <resultMap id="TableHeaderMap" type="com.github.catizard.ginger.table.TableHeader">
+        <result property="id" column="id" />
+        <result property="headerURL" column="header_url" />
+        <result property="dataURL" column="data_url" />
+        <result property="name" column="name" />
+        <result property="originalURL" column="original_url" />
+        <result property="symbol" column="symbol" />
+        <result property="levelOrders" column="level_orders" />
+        <result property="dataCount" column="data_count" />
+        <result property="missingCount" column="missing_count" />
+    </resultMap>
+
+    <resultMap id="TableDataMap" type="com.github.catizard.ginger.table.TableData">
+        <result property="id" column="id" />
+        <result property="headerID" column="header_id" />
+        <result property="artist" column="artist" />
+        <result property="comment" column="comment" />
+        <result property="level" column="level" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="title" column="title" />
+        <result property="url" column="url" />
+    </resultMap>
+
+    <resultMap id="DownloadableTableDataDtoMap" type="com.github.catizard.ginger.table.DownloadableTableDataDto">
+        <result property="id" column="id" />
+        <result property="headerID" column="header_id" />
+        <result property="artist" column="artist" />
+        <result property="comment" column="comment" />
+        <result property="level" column="level" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="title" column="title" />
+        <result property="url" column="url" />
+        <result property="shardMD5" column="shard_md5" />
+        <result property="fileName" column="file_name" />
+        <result property="fileSize" column="file_size" />
+        <result property="directoryID" column="directory_id" />
+    </resultMap>
+
+    <select id="selectHeaderList" resultMap="TableHeaderMap">
+        SELECT *
+        FROM table_header
+    </select>
+
+    <select id="selectDataCount" resultType="Integer">
+        SELECT count(1)
+        FROM table_data
+        <where>
+            <if test='query.headerID != null'>
+                AND header_id = #{query.headerID}
+            </if>
+            <if test='query.level != null and query.level != ""'>
+                AND level = #{query.level}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryMissingDataCount" resultType="Integer">
+        SELECT COUNT(1)
+        FROM table_data td
+        <where>
+            header_id = #{query.headerID}
+            AND NOT EXISTS (
+                SELECT 1
+                FROM file_entries fe
+                WHERE FIND_IN_SET(td.md5, fe.md5s) > 0
+            )
+        </where>
+    </select>
+
+    <select id="selectDataList" resultMap="DownloadableTableDataDtoMap">
+        SELECT *
+        FROM table_data td
+        LEFT JOIN (
+            select fe.*, ROW_NUMBER() OVER (PARTITION BY fe.md5s ORDER BY fe.file_name) as rn
+            FROM file_entries fe
+        ) fe on FIND_IN_SET(td.md5, fe.md5s) > 0 AND fe.rn = 1
+        <where>
+            <if test='query.headerID != null'>
+                AND header_id = #{query.headerID}
+            </if>
+            <if test='query.level != null and query.level != ""'>
+                AND level = #{query.level}
+            </if>
+        </where>
+        ORDER BY td.title
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+</mapper>

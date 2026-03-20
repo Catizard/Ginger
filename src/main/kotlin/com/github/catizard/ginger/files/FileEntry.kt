@@ -2,6 +2,7 @@ package com.github.catizard.ginger.files
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 import org.springframework.web.util.UriUtils
@@ -43,7 +44,7 @@ data class FileEntryDto(
         fileSize = fileEntry.fileSize,
         directoryID = fileEntry.directoryID,
         md5s = fileEntry.md5s,
-        downloadURL = "${baseURL}/${fileEntry.directoryID}/${UriUtils.encodePathSegment(fileEntry.fileName, "UTF-8")}"
+        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName)
     )
 }
 
