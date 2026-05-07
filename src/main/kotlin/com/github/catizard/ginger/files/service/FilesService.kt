@@ -1,8 +1,10 @@
 package com.github.catizard.ginger.files.service
 
+import com.github.catizard.ginger.files.FileEntry
 import com.github.catizard.ginger.files.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.QueryFileEntryVo
+import com.github.catizard.ginger.files.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
@@ -30,6 +32,12 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         return FileEntryDto(fileEntries[0], DOWNLOAD_URL_BASE)
+    }
+
+    fun registerPackage(candidate: RegisterPackageVo) {
+        val fileEntry = FileEntry(candidate)
+        validateBeforeInsert(fileEntry)
+        mapper.insert(fileEntry)
     }
 
     fun health(): HealthReportDto {
@@ -62,5 +70,12 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         val inDatabaseButNotStorage = problems.flatMap { it.second }
         // 4) Generate the report
         return HealthReportDto(inStorageButNotDatabase, inDatabaseButNotStorage)
+    }
+
+    private fun validateBeforeInsert(fileEntry: FileEntry) {
+        if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
+        if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
+        if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
+        if (fileEntry.md5s == "") throw IllegalArgumentException("MD5s cannot be empty")
     }
 }

@@ -30,6 +30,13 @@ class FilesController(private val service: FilesService) {
     }
 
     @RequiresAdminToken
+    @PostMapping("/register/package")
+    fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
+        service.registerPackage(queryVo);
+        return ResponseEntity.ok().build();
+    }
+
+    @RequiresAdminToken
     @GetMapping("/health")
     fun health(): ResponseEntity<HealthReportDto> {
         return ResponseEntity.ok(service.health())
