@@ -23,7 +23,7 @@ data class FileEntry(
         localDirectory = pkg.localDirectory,
         fileSize = pkg.fileSize,
         directoryID = pkg.directoryID,
-        md5s = pkg.md5s
+        md5s = pkg.md5s.joinToString(",")
     )
 }
 
@@ -58,11 +58,11 @@ class RegisterPackageVo {
     val directoryID: String = ""
 
     @JsonProperty("MD5s")
-    val md5s: String = ""
+    val md5s: List<String> = listOf()
 
     // TODO: Currently inner package entries are not maintained
     @JsonProperty("PackageEntries")
-    val packageEntries: Array<RegisterPackageEntryVo> = arrayOf()
+    val packageEntries: List<RegisterPackageEntryVo> = listOf()
 }
 
 @JsonIgnoreProperties(ignoreUnknown = true)
