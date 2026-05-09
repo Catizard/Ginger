@@ -18,6 +18,11 @@
             <if test='query.md5 != null and query.md5 != ""'>
                 AND FIND_IN_SET(#{query.md5}, md5s)
             </if>
+            <if test='query.md5s != null'>
+                <foreach collection="query.md5s" item="md5">
+                    AND FIND_IN_SET(#{md5}, md5s)
+                </foreach>
+            </if>
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
                 AND file_name like concat('%', #{query.fileNameLike}, '%')
             </if>
@@ -33,6 +38,13 @@
         <where>
             <if test='query.md5 != null and query.md5 != ""'>
                 AND FIND_IN_SET(#{query.md5}, md5s)
+            </if>
+            <if test='query.md5s != null'>
+                AND (
+                <foreach collection="query.md5s" item="md5" separator="OR">
+                    FIND_IN_SET(#{md5}, md5s)
+                </foreach>
+                )
             </if>
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
                 AND file_name like concat('%', #{query.fileNameLike}, '%')

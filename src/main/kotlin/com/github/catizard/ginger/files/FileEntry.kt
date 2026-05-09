@@ -33,6 +33,7 @@ class QueryFileEntryVo(
     val fileNameLike: String? = null,
     val md5: String? = null,
     val directoryID: String? = null,
+    val md5s: List<String>? = null,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

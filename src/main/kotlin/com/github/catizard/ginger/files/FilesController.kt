@@ -30,6 +30,14 @@ class FilesController(private val service: FilesService) {
     }
 
     @RequiresAdminToken
+    @PostMapping("/package/batch")
+    fun queryPackageBatch(@RequestBody md5s: List<String>): ResponseEntity<List<FileEntryDto>> {
+        if (md5s.isEmpty()) return ResponseEntity.ok(listOf())
+        val pkgs = service.queryPackage(md5s) ?: listOf()
+        return ResponseEntity.ok(pkgs)
+    }
+
+    @RequiresAdminToken
     @PostMapping("/register/package")
     fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
         service.registerPackage(queryVo);

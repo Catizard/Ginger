@@ -34,6 +34,18 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         return FileEntryDto(fileEntries[0], DOWNLOAD_URL_BASE)
     }
 
+    fun queryPackage(md5s: List<String>): List<FileEntryDto>? {
+        val fileEntries: List<FileEntry> = md5s.chunked(50).flatMap {
+            mapper.selectList(QueryFileEntryVo(md5s = it))
+        }
+
+        if (fileEntries.isEmpty()) return null
+        // NOTE: One md5 can be included in multiple entries, this can be viewed as an error,
+        //  but in the other perspective we didn't put any restriction on it. The clients,
+        //  should handle this situation by themselves
+        return fileEntries.map { FileEntryDto(it, DOWNLOAD_URL_BASE) }
+    }
+
     fun registerPackage(candidate: RegisterPackageVo) {
         val fileEntry = FileEntry(candidate)
         validateBeforeInsert(fileEntry)
