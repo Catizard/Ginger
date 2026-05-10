@@ -7,7 +7,8 @@ import com.github.catizard.ginger.table.QueryTableDataVo
 import com.github.catizard.ginger.table.QueryTableHeaderVo
 import com.github.catizard.ginger.table.TableData
 import com.github.catizard.ginger.table.TableHeader
-import com.github.catizard.ginger.table.TableImportVo
+import com.github.catizard.ginger.table.TableImportDataVo
+import com.github.catizard.ginger.table.TableImportURLVo
 import com.github.catizard.ginger.table.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
 import com.github.catizard.ginger.util.PageResponse
@@ -16,20 +17,25 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 class TableService(private val mapper: TableMapper) {
+
     @Transactional
-    fun importTable(importVo: TableImportVo) {
-        mapper.queryExistedHeader(importVo.url)?.let { header ->
+    fun importTable(importURLVo: TableImportURLVo) {
+        mapper.queryExistedHeader(importURLVo.url)?.let { header ->
             mapper.deleteTable(header.id)
         }
         val parser = DifficultyTableParser()
-        val table = parser.parse(importVo.url)
+        val table = parser.parse(importURLVo.url)
         val header = TableHeader(table)
         mapper.insertHeader(header)
         val headerID = header.id
-        table.elements.forEach { element ->
-            val data = TableData(headerID, element)
-            mapper.insertData(data)
-        }
+        val data = table.elements.map { TableData(headerID, it) }
+        insertDataBatch(data)
+    }
+
+    @Transactional
+    fun importTable(importDataVo: TableImportDataVo) {
+        mapper.insertHeader(importDataVo.header)
+        insertDataBatch(importDataVo.data)
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {
@@ -56,11 +62,19 @@ class TableService(private val mapper: TableMapper) {
         return PageResponse(queryVo, count, dataList)
     }
 
+    fun syncCoverage(id: Int) {
+        mapper.syncTableCoverage(id)
+    }
+
     fun syncAllTableCoverage() {
-        mapper.syncAllTableCoverage()
+        mapper.syncTableCoverage(null)
     }
 
     fun queryMissingDataCount(queryVo: QueryTableDataVo): Int {
         return mapper.queryMissingDataCount(queryVo);
+    }
+
+    private fun insertDataBatch(data: List<TableData>) {
+        data.chunked(50).forEach { mapper.insertDataBatch(it) }
     }
 }

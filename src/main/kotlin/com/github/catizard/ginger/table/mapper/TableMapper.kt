@@ -37,6 +37,9 @@ interface TableMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     fun insertData(tableData: TableData): Int
 
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    fun insertDataBatch(data: List<TableData>)
+
     @Delete("""
         DELETE FROM table_header
         WHERE id = #{id};
@@ -45,23 +48,7 @@ interface TableMapper {
     """)
     fun deleteTable(id: Int): Int
 
-    @Update("""
-        UPDATE table_header th
-        SET data_count = (
-       	    SELECT COUNT(1)
-            from table_data td
-            where td.header_id = th.id 
-        ), missing_count = (
-            SELECT COUNT(1)
-            FROM table_data td
-            WHERE td.header_id = th.id AND NOT EXISTS (
-                SELECT 1
-                FROM file_entries fe 
-                WHERE FIND_IN_SET(td.md5, fe.md5s) > 0 
-       	    )
-        ) 
-    """)
-    fun syncAllTableCoverage()
+    fun syncTableCoverage(id: Int?)
 
     @Select("""
         SELECT * FROM table_header

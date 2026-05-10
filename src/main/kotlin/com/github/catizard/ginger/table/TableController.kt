@@ -17,10 +17,23 @@ import org.springframework.web.bind.annotation.RestController
 class TableController(private val service: TableService) {
 
     @RequiresAdminToken
-    @PostMapping("/import")
-    fun importTable(@RequestBody importVo: TableImportVo): ResponseEntity<Unit> {
+    @PostMapping("/import/url")
+    fun importTable(@RequestBody importVo: TableImportURLVo): ResponseEntity<Unit> {
         service.importTable(importVo)
         return ResponseEntity.ok().build()
+    }
+
+    @RequiresAdminToken
+    @PostMapping("/import/data")
+    fun importTable(@RequestBody importVo: TableImportDataVo): ResponseEntity<Unit> {
+        service.importTable(importVo)
+        return ResponseEntity.ok().build()
+    }
+
+    @RequiresAdminToken
+    @PostMapping("/append/data")
+    fun appendTableData(@RequestBody appendDataVo: TableAppendDataVo): ResponseEntity<Unit> {
+        TODO()
     }
 
     @PostMapping("/selectHeaderList")
@@ -40,6 +53,13 @@ class TableController(private val service: TableService) {
     fun selectDataList(@RequestBody queryVo: QueryTableDataVo): ResponseEntity<PageResponse<List<DownloadableTableDataDto>>> {
         val response = service.selectDataList(queryVo)
         return ResponseEntity.ok(response)
+    }
+
+    @RequiresAdminToken
+    @GetMapping("/sync/coverage/{id}")
+    fun syncCoverage(@PathVariable id: Int): ResponseEntity<Unit> {
+        service.syncCoverage(id)
+        return ResponseEntity.ok().build()
     }
 
     @RequiresAdminToken

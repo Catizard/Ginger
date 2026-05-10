@@ -8,7 +8,16 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 
-class TableImportVo(val url: String)
+class TableImportURLVo(val url: String)
+
+class TableImportDataVo(
+    val header: TableHeader = TableHeader(),
+    val data: List<TableData> = listOf()
+)
+
+class TableAppendDataVo(
+    val data: List<TableData> = listOf()
+)
 
 class TableHeader(
     var id: Int = 0,

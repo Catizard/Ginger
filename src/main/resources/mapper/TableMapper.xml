@@ -41,6 +41,15 @@
         <result property="directoryID" column="directory_id" />
     </resultMap>
 
+    <insert id="insertDataBatch">
+        INSERT INTO table_data (
+            header_id, artist, comment, level, sha256, md5, title, url
+        ) VALUES
+        <foreach collection="data" open="(" separator="," close=")" item="item">
+            #{data.headerID}, #{data.artist}, #{data.comment}, #{data.level}, #{data.sha256}, #{data.md5}, #{data.title}, #{data.url}
+        </foreach>
+    </insert>
+
     <select id="selectHeaderList" resultMap="TableHeaderMap">
         SELECT *
         FROM table_header
@@ -93,4 +102,26 @@
             LIMIT #{page.pageSize} OFFSET #{offset}
         </if>
     </select>
+
+    <update id="syncTableCoverage">
+        UPDATE table_header th
+        SET data_count = (
+            SELECT COUNT(1)
+            from table_data td
+            where td.header_id = th.id
+        ), missing_count = (
+            SELECT COUNT(1)
+            FROM table_data td
+            WHERE td.header_id = th.id AND NOT EXISTS (
+                SELECT 1
+                FROM file_entries fe
+                WHERE FIND_IN_SET(td.md5, fe.md5s) > 0
+            )
+        )
+        <where>
+            <if test="id != null">
+                AND th.id = #{id}
+            </if>
+        </where>
+    </update>
 </mapper>
