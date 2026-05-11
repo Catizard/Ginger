@@ -19,9 +19,9 @@ import org.apache.ibatis.annotations.Update
 interface TableMapper {
     @Insert("""
         INSERT INTO table_header (
-            header_url, data_url, name, original_url, symbol, level_orders 
+            header_url, data_url, name, original_url, symbol, level_orders, type 
         ) VALUES (
-            #{headerURL}, #{dataURL}, #{name}, #{originalURL}, #{symbol}, #{levelOrders}
+            #{headerURL}, #{dataURL}, #{name}, #{originalURL}, #{symbol}, #{levelOrders}, #{type}
         )
     """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
@@ -37,8 +37,7 @@ interface TableMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     fun insertData(tableData: TableData): Int
 
-    @Options(useGeneratedKeys = true, keyProperty = "id")
-    fun insertDataBatch(data: List<TableData>)
+    fun insertDataBatch(@Param("data") data: List<TableData>)
 
     @Delete("""
         DELETE FROM table_header

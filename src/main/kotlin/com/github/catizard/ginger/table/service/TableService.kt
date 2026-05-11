@@ -34,8 +34,12 @@ class TableService(private val mapper: TableMapper) {
 
     @Transactional
     fun importTable(importDataVo: TableImportDataVo) {
-        mapper.insertHeader(importDataVo.header)
-        insertDataBatch(importDataVo.data)
+        val header = importDataVo.header
+        mapper.insertHeader(header)
+        val headerID = header.id
+        val data = importDataVo.data
+        data.forEach { data -> data.headerID = headerID }
+        insertDataBatch(data)
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {

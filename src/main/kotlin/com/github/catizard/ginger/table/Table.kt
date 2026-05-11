@@ -29,6 +29,7 @@ class TableHeader(
     val levelOrders: String = "",
     val dataCount: Int = 0,
     val missingCount: Int = 0,
+    val type: String = "",
 ) {
     constructor(table: DifficultyTable): this(
         headerURL = table.headerURL,
@@ -36,10 +37,12 @@ class TableHeader(
         name = table.name,
         originalURL = table.originalURL ?: "",
         symbol = table.symbol ?: "",
-        levelOrders = table.levelOrder?.joinToString { "," } ?: ""
+        levelOrders = table.levelOrder?.joinToString { "," } ?: "",
+        type = "TABLE"
     )
 }
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 open class TableData {
     var id: Int = 0
     var headerID: Int = 0
@@ -51,10 +54,12 @@ open class TableData {
     var title: String = ""
     var url: String = ""
 
-    constructor() {
+    constructor()
 
-    }
-
+    // This annotation here is necessary. Jackson will prefer the constructor with
+    //  parameters and this behavior will lead to a fatal exception that is caused by
+    //  the restriction of 'element' is non-null
+    @JsonIgnore
     constructor(headerID: Int, element: DifficultyTableElement) {
         this.headerID = headerID
         this.artist = element.artist ?: ""
@@ -74,6 +79,10 @@ class DownloadableTableDataDto(
     val fileSize: Long,
     val directoryID: String,
 ): TableData() {
+    // This empty constructor is necessary for mybatis to work too
+    constructor(): this(
+        "", "", "", 0, ""
+    )
 }
 
 class TableLevelEntry(
@@ -83,7 +92,7 @@ class TableLevelEntry(
 )
 
 class QueryTableHeaderVo(
-
+    val type: String = "",
 )
 
 class QueryTableDataVo(

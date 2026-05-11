@@ -11,6 +11,7 @@
         <result property="levelOrders" column="level_orders" />
         <result property="dataCount" column="data_count" />
         <result property="missingCount" column="missing_count" />
+        <result property="type" column="type" />
     </resultMap>
 
     <resultMap id="TableDataMap" type="com.github.catizard.ginger.table.TableData">
@@ -30,7 +31,7 @@
         <result property="headerID" column="header_id" />
         <result property="artist" column="artist" />
         <result property="comment" column="comment" />
-        <result property="level" column="level" />
+        <result property="level" column="level" jdbcType="VARCHAR" />
         <result property="sha256" column="sha256" />
         <result property="md5" column="md5" />
         <result property="title" column="title" />
@@ -45,14 +46,19 @@
         INSERT INTO table_data (
             header_id, artist, comment, level, sha256, md5, title, url
         ) VALUES
-        <foreach collection="data" open="(" separator="," close=")" item="item">
-            #{data.headerID}, #{data.artist}, #{data.comment}, #{data.level}, #{data.sha256}, #{data.md5}, #{data.title}, #{data.url}
+        <foreach collection="data"  separator="," item="item">
+            (#{item.headerID}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url})
         </foreach>
     </insert>
 
     <select id="selectHeaderList" resultMap="TableHeaderMap">
         SELECT *
-        FROM table_header
+        FROM table_header th
+        <where>
+            <if test='query.type != null and query.type != ""'>
+                AND th.type = #{query.type}
+            </if>
+        </where>
     </select>
 
     <select id="selectDataCount" resultType="Integer">
