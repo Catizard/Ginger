@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     kotlin("jvm") version "2.2.21"
     kotlin("plugin.spring") version "2.2.21"
@@ -52,4 +54,10 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    val envFile = rootProject.file(".env")
+    if (envFile.exists()) {
+        val properties = Properties()
+        envFile.inputStream().use { properties.load(it) }
+        environment(properties.map { it.key.toString() to it.value.toString() }.toMap())
+    }
 }
