@@ -70,6 +70,10 @@ open class TableData {
         this.title = element.title ?: ""
         this.url = element.url ?: ""
     }
+
+    fun hasSameHash(rhs: TableData): Boolean  {
+        return this.md5 == rhs.md5 && this.sha256 == rhs.sha256
+    }
 }
 
 class DownloadableTableDataDto(

@@ -1,0 +1,80 @@
+package com.github.catizard.ginger.schedule.service
+
+import com.github.catizard.ginger.schedule.mapper.ScheduleLogMapper
+import com.github.catizard.ginger.schedule.model.ScheduleLog
+import com.github.catizard.ginger.table.QueryTableHeaderVo
+import com.github.catizard.ginger.table.TableHeader
+import com.github.catizard.ginger.table.service.TableService
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.scheduling.annotation.Scheduled
+import org.springframework.stereotype.Service
+
+/**
+ * Configuring the schedule tasks for table module
+ */
+@Service
+class TableScheduleService(
+    val mapper: ScheduleLogMapper,
+    val tableService: TableService
+) {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
+
+    /**
+     * Sync all table's contents and its coverage. A table can be failed to sync contents but it won't affect the
+     *  process of recalculating its coverage and other tables' process.
+     */
+    @Scheduled(cron = "0 0 0 * * ?")
+    fun syncTableData() {
+        logger.info { "Begin to sync all table data" }
+        val headers = mutableListOf<TableHeader>()
+        try {
+            headers.addAll(tableService.selectHeaderList(QueryTableHeaderVo()))
+        } catch (ex: Exception) {
+            logger.error(ex) { "Failed to query table list, aborting table sync process" }
+            return
+        }
+
+        if (headers.isEmpty()) {
+            logger.info { "No table header found, skipping table sync process" }
+            return
+        }
+
+        headers.forEach { header ->
+            logger.info { "Begin to sync ${header.name}'s data" }
+
+            // TODO: How to mark self-hosted tables?
+            if (header.headerURL != "" && header.dataURL != "") {
+                val syncContentLog = ScheduleLog.createSyncTableContentsLog(header.id)
+                mapper.insert(syncContentLog)
+                try {
+                    tableService.syncTableContent(header.id, header.headerURL)
+                    syncContentLog.markSuccess()
+                } catch (ex: Exception) {
+                    logger.error(ex) { "Failed to sync ${header.name}'s contents" }
+                    syncContentLog.recordException(ex)
+                }
+                mapper.update(syncContentLog)
+            }
+
+            val syncCoverageLog = ScheduleLog.createSyncTableCoverageLog(header.id)
+            mapper.insert(syncCoverageLog)
+            try {
+                tableService.syncCoverage(header.id)
+                syncCoverageLog.markSuccess()
+            } catch (ex: Exception) {
+                logger.error(ex) { "Failed to refresh ${header.name}'s coverage" }
+                syncCoverageLog.recordException(ex)
+            }
+            mapper.update(syncCoverageLog)
+
+            logger.info { "End to sync ${header.name}'s data" }
+        }
+    }
+
+
+    fun insert(log: ScheduleLog) {
+        mapper.insert(log)
+    }
+}

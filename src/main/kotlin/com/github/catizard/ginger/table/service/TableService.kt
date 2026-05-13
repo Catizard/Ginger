@@ -14,6 +14,7 @@ import com.github.catizard.ginger.table.mapper.TableMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import kotlin.collections.emptyList
 
 @Service
 class TableService(private val mapper: TableMapper) {
@@ -40,6 +41,44 @@ class TableService(private val mapper: TableMapper) {
         val data = importDataVo.data
         data.forEach { data -> data.headerID = headerID }
         insertDataBatch(data)
+    }
+
+    /**
+     * Sync one specified table's contents. This function will only compare sabuns' hash
+     *  and level field. Other fields are not necessary to be updated.
+     *
+     * There're two possible changes:
+     *
+     * - A sabun that exists in remote, but not in database => should be inserted
+     * - A sabun that exists in database's, but not in remote => should be deleted
+     */
+    @Transactional
+    fun syncTableContent(id: Int, url: String) {
+        val parser = DifficultyTableParser()
+        val table = parser.parse(url)
+
+        val want = table.elements.map { TableData(id, it) }
+        val hand = mapper.selectDataList(QueryTableDataVo(headerID = id))
+
+        val leveledWant = want.groupBy(TableData::level)
+        val leveledHand = hand.groupBy(TableData::level)
+
+        val insertCandidate = leveledWant.flatMap { (level, want) ->
+            val hand = leveledHand[level].orEmpty()
+            want.filter { hand.none { rhs -> it.hasSameHash(rhs) } }
+        }
+
+        val deleteCandidate = leveledHand.flatMap { (level, hand) ->
+            val want = leveledWant[level].orEmpty()
+            hand.filter { want.none { rhs -> it.hasSameHash(rhs) } }
+        }
+
+        if (insertCandidate.isNotEmpty()) {
+            this.insertDataBatch(insertCandidate)
+        }
+        if (deleteCandidate.isNotEmpty()) {
+            mapper.deleteDataBatch(deleteCandidate.map { it.id })
+        }
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {
@@ -79,6 +118,6 @@ class TableService(private val mapper: TableMapper) {
     }
 
     private fun insertDataBatch(data: List<TableData>) {
-        data.chunked(50).forEach { mapper.insertDataBatch(it) }
+        data.chunked(50).filter { it.isNotEmpty() }.forEach { mapper.insertDataBatch(it) }
     }
 }

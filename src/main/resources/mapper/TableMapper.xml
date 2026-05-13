@@ -130,4 +130,13 @@
             </if>
         </where>
     </update>
+
+    <delete id="deleteDataBatch">
+        DELETE FROM
+        table_data
+        WHERE id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
 </mapper>

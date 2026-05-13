@@ -39,6 +39,8 @@ interface TableMapper {
 
     fun insertDataBatch(@Param("data") data: List<TableData>)
 
+    fun deleteDataBatch(@Param("ids") ids: List<Int>)
+
     @Delete("""
         DELETE FROM table_header
         WHERE id = #{id};
