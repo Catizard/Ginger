@@ -1,11 +1,10 @@
 package com.github.catizard.ginger.table.mapper
 
-import com.github.catizard.ginger.table.DownloadableTableDataDto
-import com.github.catizard.ginger.table.QueryTableDataVo
-import com.github.catizard.ginger.table.QueryTableHeaderVo
-import com.github.catizard.ginger.table.TableData
-import com.github.catizard.ginger.table.TableHeader
-import com.github.catizard.ginger.table.TableLevelEntry
+import com.github.catizard.ginger.table.model.DownloadableTableDataDto
+import com.github.catizard.ginger.table.model.QueryTableDataVo
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
+import com.github.catizard.ginger.table.model.TableData
+import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.util.PageRequest
 import org.apache.ibatis.annotations.Delete
 import org.apache.ibatis.annotations.Insert
@@ -13,7 +12,6 @@ import org.apache.ibatis.annotations.Mapper
 import org.apache.ibatis.annotations.Options
 import org.apache.ibatis.annotations.Param
 import org.apache.ibatis.annotations.Select
-import org.apache.ibatis.annotations.Update
 
 @Mapper
 interface TableMapper {

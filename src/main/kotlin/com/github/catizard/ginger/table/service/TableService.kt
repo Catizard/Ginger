@@ -2,14 +2,14 @@ package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
 import com.github.catizard.ginger.files.service.FilesService
-import com.github.catizard.ginger.table.DownloadableTableDataDto
-import com.github.catizard.ginger.table.QueryTableDataVo
-import com.github.catizard.ginger.table.QueryTableHeaderVo
-import com.github.catizard.ginger.table.TableData
-import com.github.catizard.ginger.table.TableHeader
-import com.github.catizard.ginger.table.TableImportDataVo
-import com.github.catizard.ginger.table.TableImportURLVo
-import com.github.catizard.ginger.table.TableLevelEntry
+import com.github.catizard.ginger.table.model.DownloadableTableDataDto
+import com.github.catizard.ginger.table.model.QueryTableDataVo
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
+import com.github.catizard.ginger.table.model.TableData
+import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.table.model.TableImportDataVo
+import com.github.catizard.ginger.table.model.TableImportURLVo
+import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service

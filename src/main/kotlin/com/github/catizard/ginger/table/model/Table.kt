@@ -1,4 +1,4 @@
-package com.github.catizard.ginger.table
+package com.github.catizard.ginger.table.model
 
 import bms.table.DifficultyTable
 import bms.table.DifficultyTableElement

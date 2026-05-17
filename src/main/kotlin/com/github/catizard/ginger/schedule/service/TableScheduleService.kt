@@ -2,8 +2,8 @@ package com.github.catizard.ginger.schedule.service
 
 import com.github.catizard.ginger.schedule.mapper.ScheduleLogMapper
 import com.github.catizard.ginger.schedule.model.ScheduleLog
-import com.github.catizard.ginger.table.QueryTableHeaderVo
-import com.github.catizard.ginger.table.TableHeader
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
+import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.table.service.TableService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.scheduling.annotation.Scheduled

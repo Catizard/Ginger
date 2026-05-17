@@ -40,8 +40,8 @@ class FilesController(private val service: FilesService) {
     @RequiresAdminToken
     @PostMapping("/register/package")
     fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
-        service.registerPackage(queryVo);
-        return ResponseEntity.ok().build();
+        service.registerPackage(queryVo)
+        return ResponseEntity.ok().build()
     }
 
     @RequiresAdminToken

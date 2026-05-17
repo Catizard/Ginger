@@ -1,5 +1,13 @@
 package com.github.catizard.ginger.table
 
+import com.github.catizard.ginger.table.model.DownloadableTableDataDto
+import com.github.catizard.ginger.table.model.QueryTableDataVo
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
+import com.github.catizard.ginger.table.model.TableAppendDataVo
+import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.table.model.TableImportDataVo
+import com.github.catizard.ginger.table.model.TableImportURLVo
+import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.service.TableService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
