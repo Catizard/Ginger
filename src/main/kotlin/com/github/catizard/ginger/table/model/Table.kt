@@ -56,8 +56,9 @@ class TableHeaderDto(
     val missingCount: Int = 0,
     val type: String = "",
     val categoryName: String = "",
+    val categoryOrder: Int = 0,
 ) {
-    constructor(header: TableHeader, categoryName: String): this(
+    constructor(header: TableHeader, categoryName: String, categoryOrder: Int): this(
         id = header.id,
         categoryID = header.categoryID,
         headerURL = header.headerURL,
@@ -68,7 +69,8 @@ class TableHeaderDto(
         dataCount = header.dataCount,
         missingCount = header.missingCount,
         type = header.type,
-        categoryName = categoryName
+        categoryName = categoryName,
+        categoryOrder = categoryOrder,
     )
 }
 

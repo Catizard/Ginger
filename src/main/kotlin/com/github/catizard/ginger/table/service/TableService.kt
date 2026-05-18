@@ -1,6 +1,7 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
+import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.table.model.DownloadableTableDataDto
 import com.github.catizard.ginger.table.model.QueryTableDataVo
@@ -22,7 +23,8 @@ import kotlin.collections.emptyList
 @Service
 class TableService(
     private val categoryService: TableCategoryService,
-    private val mapper: TableMapper
+    private val mapper: TableMapper,
+    private val lR2IRCacheHistoryService: LR2IRCacheHistoryService
 ) {
 
     @Transactional
@@ -103,8 +105,15 @@ class TableService(
         val entityList = mapper.selectHeaderList(queryVo)
         val categoryGroup = categoryService.selectList().associateBy(TableCategory::id)
         return entityList.map { header ->
-            val categoryName = categoryGroup[header.categoryID]?.name ?: "Others"
-            TableHeaderDto(header, categoryName)
+            val category = categoryGroup[header.categoryID]
+            val categoryName = category?.name ?: "Others"
+            val categoryOrder = category?.orderIndex ?: -1
+            TableHeaderDto(header, categoryName, categoryOrder)
+        }.sortedWith { lhs, rhs ->
+            when {
+                lhs.categoryOrder != rhs.categoryOrder -> lhs.categoryOrder - rhs.categoryOrder
+                else -> lhs.name.compareTo(rhs.name)
+            }
         }
     }
 
