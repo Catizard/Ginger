@@ -5,6 +5,7 @@ import com.github.catizard.ginger.table.model.QueryTableDataVo
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
 import com.github.catizard.ginger.table.model.TableData
 import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
 import com.github.catizard.ginger.util.PageRequest
 import org.apache.ibatis.annotations.Delete
 import org.apache.ibatis.annotations.Insert
@@ -67,4 +68,6 @@ interface TableMapper {
     fun selectDataCount(@Param("query") queryParam: QueryTableDataVo): Int
 
     fun queryMissingDataCount(@Param("query") queryParam: QueryTableDataVo): Int
+
+    fun updateHeader(@Param("param") updateParam: UpdateTableHeaderVo)
 }

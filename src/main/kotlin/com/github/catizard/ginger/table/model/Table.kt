@@ -140,3 +140,9 @@ class QueryTableDataVo(
         return page
     }
 }
+
+class UpdateTableHeaderVo(
+    val id: Int = 0,
+    val name: String? = null,
+    val categoryID: Int? = null
+)

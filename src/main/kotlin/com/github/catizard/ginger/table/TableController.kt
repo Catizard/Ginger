@@ -9,6 +9,7 @@ import com.github.catizard.ginger.table.model.TableHeaderDto
 import com.github.catizard.ginger.table.model.TableImportDataVo
 import com.github.catizard.ginger.table.model.TableImportURLVo
 import com.github.catizard.ginger.table.model.TableLevelEntry
+import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
 import com.github.catizard.ginger.table.service.TableService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
@@ -75,6 +76,13 @@ class TableController(private val service: TableService) {
     @GetMapping("/syncAllTableCoverage")
     fun syncAllTableCoverage(): ResponseEntity<Unit> {
         service.syncAllTableCoverage()
+        return ResponseEntity.ok().build()
+    }
+
+    @RequiresAdminToken
+    @PostMapping("/update/header")
+    fun updateHeaders(@RequestBody updateParam: UpdateTableHeaderVo): ResponseEntity<Unit> {
+        service.updateHeader(updateParam)
         return ResponseEntity.ok().build()
     }
 }

@@ -13,6 +13,7 @@ import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
 import com.github.catizard.ginger.table.model.TableCategory
 import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -121,6 +122,10 @@ class TableService(
 
     fun syncAllTableCoverage() {
         mapper.syncTableCoverage(null)
+    }
+
+    fun updateHeader(updateParam: UpdateTableHeaderVo) {
+        mapper.updateHeader(updateParam)
     }
 
     fun queryMissingDataCount(queryVo: QueryTableDataVo): Int {

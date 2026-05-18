@@ -148,4 +148,17 @@
             #{id}
         </foreach>
     </delete>
+
+    <update id="updateHeader">
+        UPDATE table_header th
+        <set>
+            <if test='param.name != null and param.name != ""'>
+                th.name = #{param.name},
+            </if>
+            <if test='param.categoryID != null'>
+                th.category_id = #{param.categoryID},
+            </if>
+        </set>
+        WHERE th.id = #{param.id}
+    </update>
 </mapper>
