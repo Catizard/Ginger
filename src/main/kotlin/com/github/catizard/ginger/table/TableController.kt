@@ -5,6 +5,7 @@ import com.github.catizard.ginger.table.model.QueryTableDataVo
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
 import com.github.catizard.ginger.table.model.TableAppendDataVo
 import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.table.model.TableHeaderDto
 import com.github.catizard.ginger.table.model.TableImportDataVo
 import com.github.catizard.ginger.table.model.TableImportURLVo
 import com.github.catizard.ginger.table.model.TableLevelEntry
@@ -45,7 +46,7 @@ class TableController(private val service: TableService) {
     }
 
     @PostMapping("/selectHeaderList")
-    fun selectHeaderList(@RequestBody queryVo: QueryTableHeaderVo): ResponseEntity<List<TableHeader>> {
+    fun selectHeaderList(@RequestBody queryVo: QueryTableHeaderVo): ResponseEntity<List<TableHeaderDto>> {
         val headers = service.selectHeaderList(queryVo)
         return ResponseEntity.ok(headers)
     }

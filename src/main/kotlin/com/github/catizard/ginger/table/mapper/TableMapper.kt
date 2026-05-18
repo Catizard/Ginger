@@ -15,14 +15,6 @@ import org.apache.ibatis.annotations.Select
 
 @Mapper
 interface TableMapper {
-    @Insert("""
-        INSERT INTO table_header (
-            header_url, data_url, name, original_url, symbol, level_orders, type 
-        ) VALUES (
-            #{headerURL}, #{dataURL}, #{name}, #{originalURL}, #{symbol}, #{levelOrders}, #{type}
-        )
-    """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     fun insertHeader(tableHeader: TableHeader)
 
     @Insert("""

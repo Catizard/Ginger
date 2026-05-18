@@ -4,6 +4,7 @@
     <resultMap id="TableHeaderMap" type="com.github.catizard.ginger.table.model.TableHeader">
         <result property="id" column="id" />
         <result property="headerURL" column="header_url" />
+        <result property="categoryID" column="category_id" />
         <result property="dataURL" column="data_url" />
         <result property="name" column="name" />
         <result property="originalURL" column="original_url" />
@@ -41,6 +42,14 @@
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
     </resultMap>
+
+    <insert id="insertHeader" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO table_header (
+            category_id, header_url, data_url, name, original_url, symbol, level_orders, type
+        ) VALUES (
+            #{categoryID}, #{headerURL}, #{dataURL}, #{name}, #{originalURL}, #{symbol}, #{levelOrders}, #{type}
+        )
+    </insert>
 
     <insert id="insertDataBatch">
         INSERT INTO table_data (

@@ -21,6 +21,7 @@ class TableAppendDataVo(
 
 class TableHeader(
     var id: Int = 0,
+    var categoryID: Int = 0,
     val headerURL: String = "",
     val dataURL: String = "",
     val name: String = "",
@@ -39,6 +40,35 @@ class TableHeader(
         symbol = table.symbol ?: "",
         levelOrders = table.levelOrder?.joinToString { "," } ?: "",
         type = "TABLE"
+    )
+}
+
+class TableHeaderDto(
+    var id: Int = 0,
+    var categoryID: Int = 0,
+    val headerURL: String = "",
+    val dataURL: String = "",
+    val name: String = "",
+    val originalURL: String = "",
+    val symbol: String = "",
+    val levelOrders: String = "",
+    val dataCount: Int = 0,
+    val missingCount: Int = 0,
+    val type: String = "",
+    val categoryName: String = "",
+) {
+    constructor(header: TableHeader, categoryName: String): this(
+        id = header.id,
+        categoryID = header.categoryID,
+        headerURL = header.headerURL,
+        dataURL = header.dataURL,
+        name = header.name,
+        symbol = header.symbol,
+        levelOrders = header.levelOrders,
+        dataCount = header.dataCount,
+        missingCount = header.missingCount,
+        type = header.type,
+        categoryName = categoryName
     )
 }
 

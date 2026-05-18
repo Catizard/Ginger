@@ -11,13 +11,18 @@ import com.github.catizard.ginger.table.model.TableImportDataVo
 import com.github.catizard.ginger.table.model.TableImportURLVo
 import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.model.TableCategory
+import com.github.catizard.ginger.table.model.TableHeaderDto
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import kotlin.collections.emptyList
 
 @Service
-class TableService(private val mapper: TableMapper) {
+class TableService(
+    private val categoryService: TableCategoryService,
+    private val mapper: TableMapper
+) {
 
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
@@ -93,8 +98,13 @@ class TableService(private val mapper: TableMapper) {
         }
     }
 
-    fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeader> {
-        return mapper.selectHeaderList(queryVo)
+    fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
+        val entityList = mapper.selectHeaderList(queryVo)
+        val categoryGroup = categoryService.selectList().associateBy(TableCategory::id)
+        return entityList.map { header ->
+            val categoryName = categoryGroup[header.categoryID]?.name ?: "Others"
+            TableHeaderDto(header, categoryName)
+        }
     }
 
     fun selectDataList(queryVo: QueryTableDataVo): PageResponse<List<DownloadableTableDataDto>> {
