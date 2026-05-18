@@ -21,7 +21,7 @@ class TableAppendDataVo(
 
 class TableHeader(
     var id: Int = 0,
-    var categoryID: Int = 0,
+    var categoryID: Int = -1,
     val headerURL: String = "",
     val dataURL: String = "",
     val name: String = "",
