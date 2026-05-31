@@ -89,13 +89,13 @@ class TableController(private val service: TableService) {
         return ResponseEntity.ok().build()
     }
 
-    @GetMapping("/meta/header/{id}")
+    @GetMapping("/meta/header/{id}.json")
     fun exportHeaderMeta(@PathVariable id: Int): ResponseEntity<TableHeaderExportDto> {
         val header = service.exportHeaderMeta(id) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(header)
     }
 
-    @GetMapping("/meta/data/{id}")
+    @GetMapping("/meta/data/{id}.json")
     fun exportDataMeta(@PathVariable id: Int): ResponseEntity<List<TableDataExportDto>> {
         val data = service.exportDataMeta(id) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(data)

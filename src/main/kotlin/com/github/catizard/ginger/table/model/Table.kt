@@ -31,6 +31,7 @@ class TableHeader(
     val dataCount: Int = 0,
     val missingCount: Int = 0,
     val type: String = "",
+    val selfhostFlag: Boolean = false,
 ) {
     constructor(table: DifficultyTable): this(
         headerURL = table.headerURL,
@@ -57,6 +58,7 @@ class TableHeaderDto(
     val type: String = "",
     val categoryName: String = "",
     val categoryOrder: Int = 0,
+    val selfhostFlag: Boolean = false
 ) {
     constructor(header: TableHeader, categoryName: String, categoryOrder: Int): this(
         id = header.id,
@@ -71,6 +73,7 @@ class TableHeaderDto(
         type = header.type,
         categoryName = categoryName,
         categoryOrder = categoryOrder,
+        selfhostFlag = header.selfhostFlag
     )
 }
 

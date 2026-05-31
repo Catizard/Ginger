@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonProperty
 
 object TableExportHelper {
     fun constructHeaderURL(header: TableHeader): String {
-        return "https://gingerrush.com/api/v1/table/meta/header/${header.id}"
+        return "https://gingerrush.com/api/v1/table/meta/header/${header.id}.json"
     }
 
     fun constructDataURL(header: TableHeader): String {
-        return "https://gingerrush.com/api/v1/table/meta/data/${header.id}"
+        return "https://gingerrush.com/api/v1/table/meta/data/${header.id}.json"
     }
 }
 

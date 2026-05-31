@@ -13,6 +13,7 @@
         <result property="dataCount" column="data_count" />
         <result property="missingCount" column="missing_count" />
         <result property="type" column="type" />
+        <result property="selfhostFlag" column="selfhost_flag" />
     </resultMap>
 
     <resultMap id="TableDataMap" type="com.github.catizard.ginger.table.model.TableData">
