@@ -13,7 +13,9 @@ import com.github.catizard.ginger.table.model.TableImportURLVo
 import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
 import com.github.catizard.ginger.table.model.TableCategory
+import com.github.catizard.ginger.table.model.TableDataExportDto
 import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.model.TableHeaderExportDto
 import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
@@ -139,6 +141,17 @@ class TableService(
 
     fun queryMissingDataCount(queryVo: QueryTableDataVo): Int {
         return mapper.queryMissingDataCount(queryVo);
+    }
+
+    fun exportHeaderMeta(id: Int): TableHeaderExportDto? {
+        val header = mapper.queryHeaderByID(id) ?: return null
+        return TableHeaderExportDto(header)
+    }
+
+    fun exportDataMeta(id: Int): List<TableDataExportDto>? {
+        val data = mapper.selectDataList(QueryTableDataVo(headerID = id))
+        if (data.isEmpty()) return null
+        return data.map { TableDataExportDto(it) }
     }
 
     private fun insertDataBatch(data: List<TableData>) {

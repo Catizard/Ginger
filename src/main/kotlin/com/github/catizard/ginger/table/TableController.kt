@@ -4,8 +4,11 @@ import com.github.catizard.ginger.table.model.DownloadableTableDataDto
 import com.github.catizard.ginger.table.model.QueryTableDataVo
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
 import com.github.catizard.ginger.table.model.TableAppendDataVo
+import com.github.catizard.ginger.table.model.TableData
+import com.github.catizard.ginger.table.model.TableDataExportDto
 import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.model.TableHeaderExportDto
 import com.github.catizard.ginger.table.model.TableImportDataVo
 import com.github.catizard.ginger.table.model.TableImportURLVo
 import com.github.catizard.ginger.table.model.TableLevelEntry
@@ -84,5 +87,17 @@ class TableController(private val service: TableService) {
     fun updateHeaders(@RequestBody updateParam: UpdateTableHeaderVo): ResponseEntity<Unit> {
         service.updateHeader(updateParam)
         return ResponseEntity.ok().build()
+    }
+
+    @GetMapping("/meta/header/{id}")
+    fun exportHeaderMeta(@PathVariable id: Int): ResponseEntity<TableHeaderExportDto> {
+        val header = service.exportHeaderMeta(id) ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(header)
+    }
+
+    @GetMapping("/meta/data/{id}")
+    fun exportDataMeta(@PathVariable id: Int): ResponseEntity<List<TableDataExportDto>> {
+        val data = service.exportDataMeta(id) ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(data)
     }
 }
