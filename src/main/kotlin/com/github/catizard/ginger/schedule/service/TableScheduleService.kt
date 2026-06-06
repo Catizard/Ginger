@@ -3,8 +3,8 @@ package com.github.catizard.ginger.schedule.service
 import com.github.catizard.ginger.schedule.mapper.ScheduleLogMapper
 import com.github.catizard.ginger.schedule.model.ScheduleLog
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
-import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.service.TableMissingDataService
 import com.github.catizard.ginger.table.service.TableService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.scheduling.annotation.Scheduled
@@ -16,7 +16,8 @@ import org.springframework.stereotype.Service
 @Service
 class TableScheduleService(
     val mapper: ScheduleLogMapper,
-    val tableService: TableService
+    val tableService: TableService,
+    val tableMissingDataService: TableMissingDataService
 ) {
     companion object {
         private val logger = KotlinLogging.logger {}
@@ -25,6 +26,7 @@ class TableScheduleService(
     /**
      * Sync all table's contents and its coverage. A table can be failed to sync contents but it won't affect the
      *  process of recalculating its coverage and other tables' process.
+     * After all table's contents are synced. The missing sabuns list will be updated.
      */
     @Scheduled(cron = "0 0 0 * * ?")
     fun syncTableData() {
@@ -45,8 +47,7 @@ class TableScheduleService(
         headers.forEach { header ->
             logger.info { "Begin to sync ${header.name}'s data" }
 
-            // TODO: How to mark self-hosted tables?
-            if (header.headerURL != "" && header.dataURL != "") {
+            if (!header.selfhostFlag) {
                 val syncContentLog = ScheduleLog.createSyncTableContentsLog(header.id)
                 mapper.insert(syncContentLog)
                 try {
@@ -72,8 +73,22 @@ class TableScheduleService(
 
             logger.info { "End to sync ${header.name}'s data" }
         }
-    }
 
+        logger.info { "Begin to update missing sabuns" }
+
+        val recordMissingSabunsLog = ScheduleLog.createRecordMissingSabunsLog()
+        mapper.insert(recordMissingSabunsLog)
+        try {
+            tableMissingDataService.updateMissingSabuns()
+            recordMissingSabunsLog.markSuccess()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Failed to query missing sabuns" }
+            recordMissingSabunsLog.recordException(ex)
+        }
+        mapper.update(recordMissingSabunsLog)
+
+        logger.info { "End to update missing sabuns" }
+    }
 
     fun insert(log: ScheduleLog) {
         mapper.insert(log)

@@ -3,24 +3,11 @@ package com.github.catizard.ginger.table.service
 import bms.table.DifficultyTableParser
 import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.files.service.FilesService
-import com.github.catizard.ginger.table.model.DownloadableTableDataDto
-import com.github.catizard.ginger.table.model.QueryTableDataVo
-import com.github.catizard.ginger.table.model.QueryTableHeaderVo
-import com.github.catizard.ginger.table.model.TableData
-import com.github.catizard.ginger.table.model.TableHeader
-import com.github.catizard.ginger.table.model.TableImportDataVo
-import com.github.catizard.ginger.table.model.TableImportURLVo
-import com.github.catizard.ginger.table.model.TableLevelEntry
 import com.github.catizard.ginger.table.mapper.TableMapper
-import com.github.catizard.ginger.table.model.TableCategory
-import com.github.catizard.ginger.table.model.TableDataExportDto
-import com.github.catizard.ginger.table.model.TableHeaderDto
-import com.github.catizard.ginger.table.model.TableHeaderExportDto
-import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
+import com.github.catizard.ginger.table.model.*
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import kotlin.collections.emptyList
 
 @Service
 class TableService(

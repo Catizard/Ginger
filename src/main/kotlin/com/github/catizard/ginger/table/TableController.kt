@@ -1,33 +1,20 @@
 package com.github.catizard.ginger.table
 
-import com.github.catizard.ginger.table.model.DownloadableTableDataDto
-import com.github.catizard.ginger.table.model.QueryTableDataVo
-import com.github.catizard.ginger.table.model.QueryTableHeaderVo
-import com.github.catizard.ginger.table.model.TableAppendDataVo
-import com.github.catizard.ginger.table.model.TableData
-import com.github.catizard.ginger.table.model.TableDataExportDto
-import com.github.catizard.ginger.table.model.TableHeader
-import com.github.catizard.ginger.table.model.TableHeaderDto
-import com.github.catizard.ginger.table.model.TableHeaderExportDto
-import com.github.catizard.ginger.table.model.TableImportDataVo
-import com.github.catizard.ginger.table.model.TableImportURLVo
-import com.github.catizard.ginger.table.model.TableLevelEntry
-import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
+import com.github.catizard.ginger.table.model.*
+import com.github.catizard.ginger.table.service.TableMissingDataService
 import com.github.catizard.ginger.table.service.TableService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
 import com.github.catizard.ginger.util.RequiresAdminToken
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/v1/table")
-class TableController(private val service: TableService) {
+class TableController(
+    private val service: TableService,
+    private val missingDataService: TableMissingDataService,
+) {
 
     @RequiresAdminToken
     @PostMapping("/import/url")
@@ -99,5 +86,12 @@ class TableController(private val service: TableService) {
     fun exportDataMeta(@PathVariable id: Int): ResponseEntity<List<TableDataExportDto>> {
         val data = service.exportDataMeta(id) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(data)
+    }
+
+    @MustBePaged
+    @PostMapping("/selectMissingDataList")
+    fun selectMissingDataList(@RequestBody queryVo: QueryTableMissingDataVo): ResponseEntity<PageResponse<List<TableMissingData>>> {
+        val response = missingDataService.selectList(queryVo)
+        return ResponseEntity.ok(response)
     }
 }

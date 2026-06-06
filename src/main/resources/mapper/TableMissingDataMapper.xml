@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.table.mapper.TableMissingDataMapper">
+    <resultMap id="TableMissingDataMap" type="com.github.catizard.ginger.table.model.TableMissingData">
+        <result property="id" column="id" />
+        <result property="headerName" column="header_name" />
+        <result property="headerSymbol" column="header_symbol" />
+        <result property="artist" column="artist" />
+        <result property="comment" column="comment" />
+        <result property="level" column="level" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="title" column="title" />
+        <result property="url" column="url" />
+    </resultMap>
+
+    <insert id="insertMissingData">
+        INSERT INTO table_missing_data (
+            header_name, header_symbol, artist, comment, level, sha256, md5, title, url
+        ) VALUES
+        <foreach collection="data"  separator="," item="item">
+            (#{item.headerName}, #{item.headerSymbol}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url})
+        </foreach>
+    </insert>
+
+    <select id="queryMissingSabuns" resultMap="TableMissingDataMap">
+        SELECT *, th.name as header_name, th.symbol as header_symbol
+        FROM table_data td
+        LEFT JOIN (
+            SELECT fe.*, ROW_NUMBER() OVER (PARTITION BY fe.md5s ORDER BY fe.file_name) as rn
+            FROM file_entries fe
+        ) fe on FIND_IN_SET(td.md5, fe.md5s) > 0 AND fe.rn = 1
+        LEFT JOIN table_header th on td.header_id = th.id
+        WHERE fe.file_name IS NULL
+    </select>
+</mapper>
