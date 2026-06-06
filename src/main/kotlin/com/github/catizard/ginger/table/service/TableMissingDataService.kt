@@ -20,7 +20,7 @@ class TableMissingDataService(
     }
 
     fun selectList(queryVo: QueryTableMissingDataVo): PageResponse<List<TableMissingData>> {
-        val dataList = mapper.selectList()
+        val dataList = mapper.selectList(queryVo)
         if (dataList.isEmpty()) return PageResponse(queryVo, 0, listOf<TableMissingData>())
         val count = mapper.selectDataCount()
         return PageResponse(queryVo, count, dataList)

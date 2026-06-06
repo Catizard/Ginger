@@ -33,4 +33,13 @@
         LEFT JOIN table_header th on td.header_id = th.id
         WHERE fe.file_name IS NULL
     </select>
+
+    <select id="selectList" resultMap="TableMissingDataMap">
+        SELECT *
+        FROM table_missing_data
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
 </mapper>
