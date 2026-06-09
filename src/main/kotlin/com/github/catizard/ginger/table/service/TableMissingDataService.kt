@@ -4,8 +4,10 @@ import com.github.catizard.ginger.table.mapper.TableMissingDataMapper
 import com.github.catizard.ginger.table.model.QueryTableMissingDataVo
 import com.github.catizard.ginger.table.model.TableMissingData
 import com.github.catizard.ginger.util.PageResponse
+import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.util.concurrent.Executors
 
 @Service
 class TableMissingDataService(

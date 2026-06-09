@@ -49,4 +49,11 @@ class FilesController(private val service: FilesService) {
     fun health(): ResponseEntity<HealthReportDto> {
         return ResponseEntity.ok(service.health())
     }
+
+    @RequiresAdminToken
+    @PostMapping("/delete")
+    fun delete(@RequestBody md5s: List<String>): ResponseEntity<Unit> {
+        service.delete(md5s)
+        return ResponseEntity.ok().build()
+    }
 }

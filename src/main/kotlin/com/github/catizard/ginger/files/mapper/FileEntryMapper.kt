@@ -19,4 +19,6 @@ interface FileEntryMapper {
         )
     """)
     fun insert(fileEntry: FileEntry)
+
+    fun delete(@Param("data") md5s: List<String>)
 }

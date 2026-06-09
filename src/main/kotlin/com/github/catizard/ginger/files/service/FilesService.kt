@@ -84,6 +84,11 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         return HealthReportDto(inStorageButNotDatabase, inDatabaseButNotStorage)
     }
 
+    fun delete(md5s: List<String>) {
+        if (md5s.isEmpty()) return
+        return mapper.delete(md5s)
+    }
+
     private fun validateBeforeInsert(fileEntry: FileEntry) {
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")

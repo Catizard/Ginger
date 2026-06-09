@@ -16,6 +16,7 @@ class TableMissingData(
     var md5: String = "",
     var title: String = "",
     var url: String = "",
+    var urlDiff: String = "",
 )
 
 class QueryTableMissingDataVo(

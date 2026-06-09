@@ -7,6 +7,7 @@ import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
 import com.github.catizard.ginger.util.RequiresAdminToken
 import org.springframework.http.ResponseEntity
+import org.springframework.scheduling.annotation.Async
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -63,6 +64,13 @@ class TableController(
     }
 
     @RequiresAdminToken
+    @GetMapping("/sync/contents/{id}")
+    fun syncContents(@PathVariable id: Int): ResponseEntity<Unit> {
+        service.syncTableContent(id)
+        return ResponseEntity.ok().build()
+    }
+
+    @RequiresAdminToken
     @GetMapping("/syncAllTableCoverage")
     fun syncAllTableCoverage(): ResponseEntity<Unit> {
         service.syncAllTableCoverage()
@@ -93,5 +101,12 @@ class TableController(
     fun selectMissingDataList(@RequestBody queryVo: QueryTableMissingDataVo): ResponseEntity<PageResponse<List<TableMissingData>>> {
         val response = missingDataService.selectList(queryVo)
         return ResponseEntity.ok(response)
+    }
+
+    @Async
+    @RequiresAdminToken
+    @GetMapping("/update/missingSabuns")
+    fun updateMissingSabuns() {
+        missingDataService.updateMissingSabuns()
     }
 }

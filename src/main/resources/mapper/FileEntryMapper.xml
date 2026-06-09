@@ -58,4 +58,18 @@
             LIMIT #{page.pageSize} OFFSET #{offset}
         </if>
     </select>
+
+    <delete id="delete">
+        DELETE FROM file_entries
+        <where>
+            <if test="data != null and data.size() > 0">
+                <foreach collection="data" separator="or" item="item">
+                    FIND_IN_SET(#{item}, md5s) > 0
+                </foreach>
+            </if>
+            <if test="data == null or data.size() == 0">
+                1 = 0
+            </if>
+        </where>
+    </delete>
 </mapper>

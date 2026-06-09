@@ -26,6 +26,7 @@
         <result property="md5" column="md5" />
         <result property="title" column="title" />
         <result property="url" column="url" />
+        <result property="urlDiff" column="url_diff" />
     </resultMap>
 
     <resultMap id="DownloadableTableDataDtoMap" type="com.github.catizard.ginger.table.model.DownloadableTableDataDto">
@@ -38,11 +39,18 @@
         <result property="md5" column="md5" />
         <result property="title" column="title" />
         <result property="url" column="url" />
+        <result property="urlDiff" column="url_diff" />
         <result property="shardMD5" column="shard_md5" />
         <result property="fileName" column="file_name" />
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
     </resultMap>
+
+    <select id="queryHeaderByID" resultMap="TableHeaderMap">
+        SELECT *
+        FROM table_header
+        WHERE id = #{id}
+    </select>
 
     <insert id="insertHeader" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO table_header (
@@ -54,10 +62,10 @@
 
     <insert id="insertDataBatch">
         INSERT INTO table_data (
-            header_id, artist, comment, level, sha256, md5, title, url
+            header_id, artist, comment, level, sha256, md5, title, url, url_diff
         ) VALUES
         <foreach collection="data"  separator="," item="item">
-            (#{item.headerID}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url})
+            (#{item.headerID}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
         </foreach>
     </insert>
 

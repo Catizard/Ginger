@@ -12,14 +12,15 @@
         <result property="md5" column="md5" />
         <result property="title" column="title" />
         <result property="url" column="url" />
+        <result property="urlDiff" column="url_diff" />
     </resultMap>
 
     <insert id="insertMissingData">
         INSERT INTO table_missing_data (
-            header_name, header_symbol, artist, comment, level, sha256, md5, title, url
+            header_name, header_symbol, artist, comment, level, sha256, md5, title, url, url_diff
         ) VALUES
         <foreach collection="data"  separator="," item="item">
-            (#{item.headerName}, #{item.headerSymbol}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url})
+            (#{item.headerName}, #{item.headerSymbol}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
         </foreach>
     </insert>
 
@@ -36,7 +37,15 @@
 
     <select id="selectList" resultMap="TableMissingDataMap">
         SELECT *
-        FROM table_missing_data
+        FROM table_missing_data tmd
+        <where>
+            <if test="query.headerID != null">
+                tmd.header_id = #{query.headerID}
+            </if>
+            <if test='query.level != null and query.level != ""'>
+                tmd.level = #{query.level}
+            </if>
+        </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}

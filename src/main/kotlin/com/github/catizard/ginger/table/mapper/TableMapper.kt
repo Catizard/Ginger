@@ -48,10 +48,6 @@ interface TableMapper {
     """)
     fun queryExistedHeader(header_url: String): TableHeader?
 
-    @Select("""
-        SELECT * FROM table_header
-        where id = #{id}
-    """)
     fun queryHeaderByID(id: Int): TableHeader?
 
     @Select("""

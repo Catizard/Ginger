@@ -88,6 +88,7 @@ open class TableData {
     var md5: String = ""
     var title: String = ""
     var url: String = ""
+    var urlDiff: String = ""
 
     constructor()
 
@@ -104,6 +105,7 @@ open class TableData {
         this.md5 = element.md5 ?: ""
         this.title = element.title ?: ""
         this.url = element.url ?: ""
+        this.urlDiff = element.urlDiff ?: ""
     }
 
     fun hasSameHash(rhs: TableData): Boolean  {

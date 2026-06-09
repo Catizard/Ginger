@@ -40,6 +40,13 @@ class TableService(
         insertDataBatch(data)
     }
 
+    @Transactional
+    fun syncTableContent(id: Int) {
+        val header = mapper.queryHeaderByID(id) ?: return
+        if (header.headerURL.isEmpty()) return
+        return syncTableContent(id, header.headerURL)
+    }
+
     /**
      * Sync one specified table's contents. This function will only compare sabuns' hash
      *  and level field. Other fields are not necessary to be updated.
