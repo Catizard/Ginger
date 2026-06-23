@@ -117,7 +117,7 @@ class TableService(
         val dataList = mapper.selectDataList(queryVo)
         if (dataList.isEmpty()) return PageResponse(queryVo, 0,listOf())
         val count = mapper.selectDataCount(queryVo)
-        dataList.forEach { data -> data.downloadURL = FilesService.buildDownloadURL(data.directoryID, data.fileName) }
+        dataList.filter { it.shardMD5 != "" }.forEach { it.downloadURL = FilesService.buildDownloadURL(it.directoryID, it.fileName) }
         return PageResponse(queryVo, count, dataList)
     }
 
