@@ -4,6 +4,8 @@ import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
 import com.github.catizard.ginger.util.RequiresAdminToken
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -27,6 +29,14 @@ class FilesController(private val service: FilesService) {
     fun queryPackage(@PathVariable md5: String): ResponseEntity<FileEntryDto> {
         val pkg = service.queryPackage(md5) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(pkg)
+    }
+
+    @GetMapping("/package/direct/{md5}")
+    fun directDownloadPackage(@PathVariable md5: String): ResponseEntity<Void> {
+        val pkg = service.queryPackage(md5) ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.status(HttpStatus.FOUND)
+            .header(HttpHeaders.LOCATION, pkg.downloadURL)
+            .build()
     }
 
     @RequiresAdminToken
