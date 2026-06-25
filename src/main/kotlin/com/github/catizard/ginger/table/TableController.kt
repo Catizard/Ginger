@@ -37,6 +37,12 @@ class TableController(
         TODO()
     }
 
+    @GetMapping("selectOneHeader/{id}")
+    fun selectOneHeader(@PathVariable id: Int): ResponseEntity<TableHeader> {
+        val header = service.selectOneHeader(id) ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(header)
+    }
+
     @PostMapping("/selectHeaderList")
     fun selectHeaderList(@RequestBody queryVo: QueryTableHeaderVo): ResponseEntity<List<TableHeaderDto>> {
         val headers = service.selectHeaderList(queryVo)

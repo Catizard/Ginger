@@ -97,6 +97,10 @@ class TableService(
         }
     }
 
+    fun selectOneHeader(headerID: Int): TableHeader? {
+        return mapper.queryHeaderByID(headerID)
+    }
+
     fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
         val entityList = mapper.selectHeaderList(queryVo)
         val categoryGroup = categoryService.selectList().associateBy(TableCategory::id)
