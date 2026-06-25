@@ -10,6 +10,7 @@ import org.springframework.web.util.UriUtils
 import java.net.URLEncoder
 
 data class FileEntry(
+    val id: Int = 0,
     val shardMD5: String,
     val fileName: String,
     val localDirectory: String,
@@ -60,31 +61,6 @@ class RegisterPackageVo {
 
     @JsonProperty("MD5s")
     val md5s: List<String> = listOf()
-
-    // TODO: Currently inner package entries are not maintained
-    @JsonProperty("PackageEntries")
-    val packageEntries: List<RegisterPackageEntryVo> = listOf()
-}
-
-@JsonIgnoreProperties(ignoreUnknown = true)
-class RegisterPackageEntryVo {
-    @JsonProperty("Title")
-    val title: String = ""
-
-    @JsonProperty("Artist")
-    val artist: String = ""
-
-    @JsonProperty("Genre")
-    val genre: String = ""
-
-    @JsonProperty("MD5")
-    val md5: String = ""
-
-    @JsonProperty("SHA256")
-    val sha256: String = ""
-
-    @JsonProperty("Type")
-    val type: String = ""
 }
 
 data class FileEntryDto(
