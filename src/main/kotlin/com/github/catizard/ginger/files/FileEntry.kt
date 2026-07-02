@@ -4,10 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.catizard.ginger.files.service.FilesService
+import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
-import org.springframework.web.util.UriUtils
-import java.net.URLEncoder
 
 data class FileEntry(
     val id: Int = 0,
@@ -16,22 +15,32 @@ data class FileEntry(
     val localDirectory: String,
     val fileSize: Long,
     val directoryID: String,
-    val md5s: String
 ) {
+    // Make mybatis happy
+    constructor(): this(shardMD5 = "", fileName = "", localDirectory = "", fileSize = 0, directoryID = "")
+
     constructor(pkg: RegisterPackageVo): this(
         shardMD5 = pkg.shardMD5,
         fileName = pkg.fileName,
         localDirectory = pkg.localDirectory,
         fileSize = pkg.fileSize,
         directoryID = pkg.directoryID,
-        md5s = pkg.md5s.joinToString(",")
     )
 }
 
+/**
+ * Query object for table file_entries
+ */
 class QueryFileEntryVo(
     @JsonProperty("pageRequest")
     val page: PageRequest? = null,
+
+    // fuzzy fields
     val fileNameLike: String? = null,
+
+    // difficult table related
+    val tableID: Int? = null,
+
     val md5: String? = null,
     val directoryID: String? = null,
     val md5s: List<String>? = null,
@@ -59,8 +68,8 @@ class RegisterPackageVo {
     @JsonProperty("DirectoryID")
     val directoryID: String = ""
 
-    @JsonProperty("MD5s")
-    val md5s: List<String> = listOf()
+    @JsonProperty("models")
+    val models: List<SongData> = emptyList()
 }
 
 data class FileEntryDto(
@@ -68,7 +77,6 @@ data class FileEntryDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
-    val md5s: String,
     val downloadURL: String
 ) {
     constructor(fileEntry: FileEntry, baseURL: String) : this(
@@ -76,7 +84,6 @@ data class FileEntryDto(
         fileName = fileEntry.fileName,
         fileSize = fileEntry.fileSize,
         directoryID = fileEntry.directoryID,
-        md5s = fileEntry.md5s,
         downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName)
     )
 }

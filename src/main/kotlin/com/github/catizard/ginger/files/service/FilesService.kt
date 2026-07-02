@@ -6,13 +6,19 @@ import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.files.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
+import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.util.UriUtils
 
 @Service
-class FilesService(val storageService: StorageService, val mapper: FileEntryMapper) {
+class FilesService(
+    val mapper: FileEntryMapper,
+    val storageService: StorageService,
+    val songDataMapper: SongDataMapper
+) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
 
@@ -28,28 +34,44 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         return PageResponse(queryVo, count, fileEntries.map { FileEntryDto(it, DOWNLOAD_URL_BASE)})
     }
 
+    /**
+     * Query one package by a sabun's md5. If one sabun is included in multiple packages, one of them will be returned.
+     *  This can be viewed as an error, but at the server's view it's not necessary to forbid it explictly. Because in
+     *  most cases this won't lead to a notable issue
+     */
     fun queryPackage(md5: String): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         return FileEntryDto(fileEntries[0], DOWNLOAD_URL_BASE)
     }
 
+    /**
+     * Query multiple packages by multiple sabuns' md5. Similar to the single package query one, this function returns
+     *  one of the multiple packages that share one sabun. However, this behavior won't cause it returns duplicated
+     *  packages.
+     *
+     * @apiNote This function is forced to split queries into chunks.
+     */
     fun queryPackage(md5s: List<String>): List<FileEntryDto>? {
         val fileEntries: List<FileEntry> = md5s.chunked(50).flatMap {
             mapper.selectList(QueryFileEntryVo(md5s = it))
         }
 
         if (fileEntries.isEmpty()) return null
-        // NOTE: One md5 can be included in multiple entries, this can be viewed as an error,
-        //  but in the other perspective we didn't put any restriction on it. The clients,
-        //  should handle this situation by themselves
         return fileEntries.map { FileEntryDto(it, DOWNLOAD_URL_BASE) }
     }
 
+    /**
+     * Register a package. This will create one entry into table `file_entries` and one or more entries into table
+     *  `song_data`
+     */
+    @Transactional
     fun registerPackage(candidate: RegisterPackageVo) {
         val fileEntry = FileEntry(candidate)
         validateBeforeInsert(fileEntry)
-        mapper.insert(fileEntry)
+        val entryID = mapper.insert(fileEntry)
+        candidate.models.forEach { it.entryID = entryID }
+        songDataMapper.insertBatch(candidate.models)
     }
 
     fun health(): HealthReportDto {
@@ -93,6 +115,5 @@ class FilesService(val storageService: StorageService, val mapper: FileEntryMapp
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
         if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
-        if (fileEntry.md5s == "") throw IllegalArgumentException("MD5s cannot be empty")
     }
 }

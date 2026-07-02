@@ -4,7 +4,7 @@ class SongData(
     val id: Int = 0,
     val md5: String = "",
     val sha256: String = "",
-    val entryID: Int = 0,
+    var entryID: Int = 0,
     val title: String = "",
     val subTitle: String = "",
     val artist: String = "",

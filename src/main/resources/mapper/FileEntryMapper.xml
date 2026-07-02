@@ -8,50 +8,86 @@
         <result property="localDirectory" column="local_directory" />
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
-
-        <result property="md5s" column="md5s" />
     </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO file_entries (
+            shard_md5, file_name, local_directory, file_size, directory_id
+        ) VALUES (
+            #{shardMD5}, #{fileName}, #{localDirectory}, #{fileSize}, #{directoryID}
+        )
+    </insert>
 
     <select id="selectCount" resultType="Integer">
         SELECT count(1)
-        FROM file_entries
+        FROM file_entries fe
         <where>
-            <if test='query.md5 != null and query.md5 != ""'>
-                AND FIND_IN_SET(#{query.md5}, md5s)
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+                EXISTS (
+                SELECT 1
+                FROM song_data sd
+                <if test="query.tableID != null">
+                    INNER JOIN table_data td ON sd.id = td.song_id
+                    INNER JOIN table_header th ON th.id = td.header_id
+                </if>
+                WHERE sd.entry_id = fe.id
+                <if test='query.md5 != null and query.md5 != ""'>
+                    AND sd.md5 = #{query.md5}
+                </if>
+                <if test='query.md5s != null'>
+                    AND sd.md5 IN
+                    <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
+                        #{md5, type=VARCHAR}
+                    </foreach>
+                </if>
+                <if test="query.tableID != null">
+                    AND th.id = #{query.tableID}
+                </if>
+                )
             </if>
-            <if test='query.md5s != null'>
-                <foreach collection="query.md5s" item="md5">
-                    AND FIND_IN_SET(#{md5}, md5s)
-                </foreach>
-            </if>
+
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
-                AND file_name like concat('%', #{query.fileNameLike}, '%')
+                AND fe.file_name LIKE concat('%', #{query.fileNameLike}, '%')
             </if>
             <if test='query.directoryID != null and query.directoryID != ""'>
-                AND directory_id = #{query.directoryID}
+                AND fe.directory_id = #{query.directoryID}
             </if>
         </where>
     </select>
 
     <select id="selectList" resultMap="FileEntryMap">
         SELECT *
-        FROM file_entries
+        FROM file_entries fe
         <where>
-            <if test='query.md5 != null and query.md5 != ""'>
-                AND FIND_IN_SET(#{query.md5}, md5s)
-            </if>
-            <if test='query.md5s != null'>
-                AND (
-                <foreach collection="query.md5s" item="md5" separator="OR">
-                    FIND_IN_SET(#{md5}, md5s)
-                </foreach>
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+                EXISTS (
+                SELECT 1
+                FROM song_data sd
+                <if test="query.tableID != null">
+                    INNER JOIN table_data td ON sd.id = td.song_id
+                    INNER JOIN table_header th ON th.id = td.header_id
+                </if>
+                WHERE sd.entry_id = fe.id
+                <if test='query.md5 != null and query.md5 != ""'>
+                    AND sd.md5 = #{query.md5}
+                </if>
+                <if test='query.md5s != null'>
+                    AND sd.md5 IN
+                    <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
+                        #{md5, type=VARCHAR}
+                    </foreach>
+                </if>
+                <if test="query.tableID != null">
+                    AND th.id = #{query.tableID}
+                </if>
                 )
             </if>
+
             <if test='query.fileNameLike != null and query.fileNameLike != ""'>
-                AND file_name like concat('%', #{query.fileNameLike}, '%')
+                AND fe.file_name LIKE concat('%', #{query.fileNameLike}, '%')
             </if>
             <if test='query.directoryID != null and query.directoryID != ""'>
-                AND directory_id = #{query.directoryID}
+                AND fe.directory_id = #{query.directoryID}
             </if>
         </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
@@ -64,8 +100,9 @@
         DELETE FROM file_entries
         <where>
             <if test="data != null and data.size() > 0">
-                <foreach collection="data" separator="or" item="item">
-                    FIND_IN_SET(#{item}, md5s) > 0
+                id in
+                <foreach collection="data" separator="," item="item" open="(" close=")">
+                    #{item, jdbcType=VARCHAR}
                 </foreach>
             </if>
             <if test="data == null or data.size() == 0">
