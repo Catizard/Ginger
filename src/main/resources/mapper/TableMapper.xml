@@ -96,22 +96,15 @@
         SELECT COUNT(1)
         FROM table_data td
         <where>
-            header_id = #{query.headerID}
-            AND NOT EXISTS (
-                SELECT 1
-                FROM file_entries fe
-                WHERE FIND_IN_SET(td.md5, fe.md5s) > 0
-            )
+            td.header_id = #{query.headerID} AND td.song_id is null
         </where>
     </select>
 
     <select id="selectDataList" resultMap="DownloadableTableDataDtoMap">
         SELECT *
         FROM table_data td
-        LEFT JOIN (
-            select fe.*, ROW_NUMBER() OVER (PARTITION BY fe.md5s ORDER BY fe.file_name) as rn
-            FROM file_entries fe
-        ) fe on FIND_IN_SET(td.md5, fe.md5s) > 0 AND fe.rn = 1
+        LEFT JOIN song_data sd on td.song_id = sd.id
+        LEFT JOIN file_entries fe on fe.id = sd.entry_id
         <where>
             <if test='query.headerID != null'>
                 AND header_id = #{query.headerID}
@@ -136,11 +129,7 @@
         ), missing_count = (
             SELECT COUNT(1)
             FROM table_data td
-            WHERE td.header_id = th.id AND NOT EXISTS (
-                SELECT 1
-                FROM file_entries fe
-                WHERE FIND_IN_SET(td.md5, fe.md5s) > 0
-            )
+            WHERE td.header_id = th.id AND td.song_id is null
         )
         <where>
             <if test="id != null">
@@ -169,5 +158,12 @@
             </if>
         </set>
         WHERE th.id = #{param.id}
+    </update>
+
+    <update id="syncSongID">
+        UPDATE table_data td
+        LEFT JOIN song_data sd on td.md5 = sd.md5 or td.sha256 = sd.sha256
+        SET td.song_id = sd.id
+        WHERE td.header_id = #{id}
     </update>
 </mapper>

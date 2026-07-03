@@ -66,4 +66,6 @@ interface TableMapper {
     fun queryMissingDataCount(@Param("query") queryParam: QueryTableDataVo): Int
 
     fun updateHeader(@Param("param") updateParam: UpdateTableHeaderVo)
+
+    fun syncSongID(@Param("id") id: Int)
 }

@@ -79,8 +79,8 @@ class FilesService(
     fun registerPackage(candidate: RegisterPackageVo) {
         val fileEntry = FileEntry(candidate)
         validateBeforeInsert(fileEntry)
-        val entryID = mapper.insert(fileEntry)
-        val songs = candidate.models.map { SongData(entryID, it) }
+        mapper.insert(fileEntry)
+        val songs = candidate.models.map { SongData(fileEntry.id, it) }
         songDataMapper.insertBatch(songs)
     }
 
@@ -116,9 +116,13 @@ class FilesService(
         return HealthReportDto(inStorageButNotDatabase, inDatabaseButNotStorage)
     }
 
+    @Transactional
     fun delete(md5s: List<String>) {
         if (md5s.isEmpty()) return
-        return mapper.delete(md5s)
+        val entries = mapper.selectList(QueryFileEntryVo(md5s = md5s))
+        val ids = entries.map { it.id }
+        mapper.delete(ids)
+        songDataMapper.deleteByEntryIDs(ids)
     }
 
     private fun validateBeforeInsert(fileEntry: FileEntry) {

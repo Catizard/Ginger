@@ -60,6 +60,17 @@ class TableScheduleService(
                 mapper.update(syncContentLog)
             }
 
+            val syncSongIDLog = ScheduleLog.createSyncSongIDLog(header.id)
+            mapper.insert(syncSongIDLog)
+            try {
+                tableService.syncSongID(header.id)
+                syncSongIDLog.markSuccess()
+            } catch (ex: Exception) {
+                logger.error(ex) { "Failed to sync ${header.name}'s song id" }
+                syncSongIDLog.recordException(ex)
+            }
+            mapper.update(syncSongIDLog)
+
             val syncCoverageLog = ScheduleLog.createSyncTableCoverageLog(header.id)
             mapper.insert(syncCoverageLog)
             try {

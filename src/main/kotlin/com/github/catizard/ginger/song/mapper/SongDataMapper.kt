@@ -8,5 +8,8 @@ import org.apache.ibatis.annotations.Param
 @Mapper
 interface SongDataMapper {
     fun insertBatch(@Param("data") data: List<SongData>)
+
     fun selectList(@Param("query") query: QuerySongDataVo): List<SongData>
+
+    fun deleteByEntryIDs(@Param("ids") ids: List<Int>)
 }

@@ -47,15 +47,6 @@ class TableService(
         return syncTableContent(id, header.headerURL)
     }
 
-    /**
-     * Sync one specified table's contents. This function will only compare sabuns' hash
-     *  and level field. Other fields are not necessary to be updated.
-     *
-     * There're two possible changes:
-     *
-     * - A sabun that exists in remote, but not in database => should be inserted
-     * - A sabun that exists in database's, but not in remote => should be deleted
-     */
     @Transactional
     fun syncTableContent(id: Int, url: String) {
         val parser = DifficultyTableParser()
@@ -83,6 +74,11 @@ class TableService(
         if (deleteCandidate.isNotEmpty()) {
             mapper.deleteDataBatch(deleteCandidate.map { it.id })
         }
+    }
+
+    @Transactional
+    fun syncSongID(id: Int) {
+        mapper.syncSongID(id)
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {

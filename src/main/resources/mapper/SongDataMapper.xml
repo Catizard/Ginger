@@ -14,10 +14,10 @@
 
     <insert id="insertBatch">
         INSERT INTO song_data (
-            id, md5, sha256, entry_id, title, sub_title, artist, sub_artist
+            md5, sha256, entry_id, title, sub_title, artist, sub_artist
         ) VALUES
         <foreach collection="data" separator="," item="item">
-            (#{item.id}, #{item.md5}, #{item.sha256}, #{item.entryID}, #{item.title}, #{item.subTitle}, #{item.artist}, #{item.subArtist})
+            (#{item.md5}, #{item.sha256}, #{item.entryID}, #{item.title}, #{item.subTitle}, #{item.artist}, #{item.subArtist})
         </foreach>
     </insert>
 
@@ -36,4 +36,19 @@
             </if>
         </where>
     </select>
+
+    <delete id="deleteByEntryIDs">
+        DELETE FROM song_data
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                id in
+                <foreach collection="ids" separator="," item="item" open="(" close=")">
+                    #{item, jdbcType=VARCHAR}
+                </foreach>
+            </if>
+            <if test="ids == null or ids.size() == 0">
+                1 = 0
+            </if>
+        </where>
+    </delete>
 </mapper>

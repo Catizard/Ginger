@@ -11,7 +11,7 @@ interface FileEntryMapper {
 
     fun selectList(@Param("query") queryParam: QueryFileEntryVo, @Param("page") page: PageRequest? = queryParam.page): List<FileEntry>
 
-    fun insert(fileEntry: FileEntry): Int
+    fun insert(fileEntry: FileEntry)
 
-    fun delete(@Param("data") md5s: List<String>)
+    fun delete(@Param("ids") ids: List<Int>)
 }

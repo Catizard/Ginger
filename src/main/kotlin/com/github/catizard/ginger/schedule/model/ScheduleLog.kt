@@ -44,6 +44,10 @@ class ScheduleLog(
         fun createRecordMissingSabunsLog(): ScheduleLog {
             return ScheduleLog(type = ScheduleTaskType.RECORD_MISSING_SABUNS)
         }
+
+        fun createSyncSongIDLog(headerID: Int): ScheduleLog {
+            return ScheduleLog(affectID = headerID, type = ScheduleTaskType.SYNC_SONG_ID)
+        }
     }
 }
 
@@ -51,6 +55,7 @@ enum class ScheduleTaskType {
     ERROR,
     SYNC_TABLE_CONTENTS,
     SYNC_TABLE_COVERAGE,
-    RECORD_MISSING_SABUNS
+    RECORD_MISSING_SABUNS,
+    SYNC_SONG_ID
 }
 
