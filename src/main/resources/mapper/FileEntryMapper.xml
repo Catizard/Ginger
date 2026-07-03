@@ -37,7 +37,7 @@
                 <if test='query.md5s != null'>
                     AND sd.md5 IN
                     <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
-                        #{md5, type=VARCHAR}
+                        #{md5, jdbcType=VARCHAR}
                     </foreach>
                 </if>
                 <if test="query.tableID != null">
@@ -74,7 +74,7 @@
                 <if test='query.md5s != null'>
                     AND sd.md5 IN
                     <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
-                        #{md5, type=VARCHAR}
+                        #{md5, jdbcType=VARCHAR}
                     </foreach>
                 </if>
                 <if test="query.tableID != null">

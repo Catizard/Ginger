@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.song.model
 
+import com.github.catizard.ginger.files.RegisterModelVo
+
 class SongData(
     val id: Int = 0,
     val md5: String = "",
@@ -9,6 +11,22 @@ class SongData(
     val subTitle: String = "",
     val artist: String = "",
     val subArtist: String = "",
-    val keyMode: String = "",
 ) {
+
+    constructor(entryID: Int, registerModelVo: RegisterModelVo): this(
+        md5 = registerModelVo.md5,
+        sha256 = registerModelVo.sha256,
+        title = registerModelVo.title,
+        subTitle = registerModelVo.subTitle,
+        artist = registerModelVo.artist,
+        subArtist = registerModelVo.subArtist,
+        entryID = entryID,
+    )
+}
+
+class QuerySongDataVo(
+    val entryID: Int? = null,
+    val entryIDs: List<Int>? = null,
+) {
+
 }

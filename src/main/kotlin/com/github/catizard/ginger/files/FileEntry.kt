@@ -68,8 +68,29 @@ class RegisterPackageVo {
     @JsonProperty("DirectoryID")
     val directoryID: String = ""
 
-    @JsonProperty("models")
-    val models: List<SongData> = emptyList()
+    @JsonProperty("Models")
+    val models: List<RegisterModelVo> = emptyList()
+}
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+class RegisterModelVo {
+    @JsonProperty("MD5")
+    val md5: String = ""
+
+    @JsonProperty("SHA256")
+    val sha256: String = ""
+
+    @JsonProperty("Title")
+    val title: String = ""
+
+    @JsonProperty("SubTitle")
+    val subTitle: String = ""
+
+    @JsonProperty("Artist")
+    val artist: String = ""
+
+    @JsonProperty("SubArtist")
+    val subArtist: String = ""
 }
 
 data class FileEntryDto(
@@ -77,14 +98,16 @@ data class FileEntryDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
-    val downloadURL: String
+    val downloadURL: String,
+    val songs: List<SongData> = emptyList(),
 ) {
-    constructor(fileEntry: FileEntry, baseURL: String) : this(
+    constructor(fileEntry: FileEntry, songs: List<SongData>, baseURL: String) : this(
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
         fileSize = fileEntry.fileSize,
         directoryID = fileEntry.directoryID,
-        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName)
+        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName),
+        songs = songs,
     )
 }
 

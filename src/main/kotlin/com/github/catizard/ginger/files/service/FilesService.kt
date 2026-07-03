@@ -7,6 +7,8 @@ import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.files.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.song.mapper.SongDataMapper
+import com.github.catizard.ginger.song.model.QuerySongDataVo
+import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
@@ -31,7 +33,7 @@ class FilesService(
         val fileEntries = mapper.selectList(queryVo)
         if (fileEntries.isEmpty()) return PageResponse(queryVo, 0, listOf())
         val count = mapper.selectCount(queryVo)
-        return PageResponse(queryVo, count, fileEntries.map { FileEntryDto(it, DOWNLOAD_URL_BASE)})
+        return PageResponse(queryVo, count, fileEntries.map { FileEntryDto(it, emptyList(), DOWNLOAD_URL_BASE)})
     }
 
     /**
@@ -42,7 +44,9 @@ class FilesService(
     fun queryPackage(md5: String): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
-        return FileEntryDto(fileEntries[0], DOWNLOAD_URL_BASE)
+        val entry = fileEntries.first()
+        val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
+        return FileEntryDto(entry, songs, DOWNLOAD_URL_BASE)
     }
 
     /**
@@ -58,20 +62,26 @@ class FilesService(
         }
 
         if (fileEntries.isEmpty()) return null
-        return fileEntries.map { FileEntryDto(it, DOWNLOAD_URL_BASE) }
+        val songs = songDataMapper.selectList(
+            QuerySongDataVo(
+            entryIDs = fileEntries.map { it.id }
+        ))
+        return fileEntries.map { FileEntryDto(it, songs, DOWNLOAD_URL_BASE) }
     }
 
     /**
-     * Register a package. This will create one entry into table `file_entries` and one or more entries into table
-     *  `song_data`
+     * Register a package. This will create an entry into table `file_entries`, which represents the package itself
+     *  and one or more entries into table `song_data`, which are the sabuns.
+     *
+     * Please note this function wouldn't update the entries in difficult tables too. They are updated at daily jobs.
      */
     @Transactional
     fun registerPackage(candidate: RegisterPackageVo) {
         val fileEntry = FileEntry(candidate)
         validateBeforeInsert(fileEntry)
         val entryID = mapper.insert(fileEntry)
-        candidate.models.forEach { it.entryID = entryID }
-        songDataMapper.insertBatch(candidate.models)
+        val songs = candidate.models.map { SongData(entryID, it) }
+        songDataMapper.insertBatch(songs)
     }
 
     fun health(): HealthReportDto {
