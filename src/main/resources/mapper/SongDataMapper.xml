@@ -41,7 +41,7 @@
         DELETE FROM song_data
         <where>
             <if test="ids != null and ids.size() > 0">
-                id in
+                entry_id in
                 <foreach collection="ids" separator="," item="item" open="(" close=")">
                     #{item, jdbcType=VARCHAR}
                 </foreach>
