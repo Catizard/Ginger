@@ -82,6 +82,11 @@ class TableController(
         return ResponseEntity.ok().build()
     }
 
+    /**
+     * Refresh all table's song_id
+     *
+     * Don't use it, it's too slow that locks the entire table!
+     */
     @RequiresAdminToken
     @GetMapping("/syncAllTableSongID")
     fun syncSongID(): ResponseEntity<Unit> {

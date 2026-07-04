@@ -66,7 +66,7 @@ class FilesService(
             QuerySongDataVo(
             entryIDs = fileEntries.map { it.id }
         ))
-        return fileEntries.map { FileEntryDto(it, songs, DOWNLOAD_URL_BASE) }
+        return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }, DOWNLOAD_URL_BASE) }
     }
 
     /**
