@@ -22,11 +22,23 @@
         SELECT count(1)
         FROM file_entries fe
         <where>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
-                EXISTS (
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR EXISTS (
+                        SELECT 1
+                        FROM song_data sd
+                        WHERE sd.entry_id = fe.id
+                        AND sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        AND sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    )
+                )
+            </if>
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+                AND EXISTS (
                 SELECT 1
                 FROM song_data sd
-                <if test="query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                <if test="query.tableID != null">
                     INNER JOIN table_data td ON sd.id = td.song_id
                     INNER JOIN table_header th ON th.id = td.header_id
                 </if>
@@ -42,13 +54,6 @@
                 </if>
                 <if test="query.tableID != null">
                     AND th.id = #{query.tableID}
-                </if>
-                <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
-                    AND (
-                        sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        or sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                    )
                 </if>
                 )
             </if>
@@ -66,8 +71,20 @@
         SELECT *
         FROM file_entries fe
         <where>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
-                EXISTS (
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR EXISTS (
+                        SELECT 1
+                        FROM song_data sd
+                        WHERE sd.entry_id = fe.id
+                        AND sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        AND sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    )
+                )
+            </if>
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+                AND EXISTS (
                 SELECT 1
                 FROM song_data sd
                 <if test="query.tableID != null">
@@ -86,13 +103,6 @@
                 </if>
                 <if test="query.tableID != null">
                     AND th.id = #{query.tableID}
-                </if>
-                <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
-                    AND (
-                        sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        or sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                    )
                 </if>
                 )
             </if>
