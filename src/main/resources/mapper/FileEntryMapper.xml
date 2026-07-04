@@ -45,8 +45,8 @@
                 </if>
                 <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
                     AND (
-                        concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        or sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                         or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     )
                 </if>
@@ -89,9 +89,9 @@
                 </if>
                 <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
                     AND (
-                    concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                    or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                    or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        or sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     )
                 </if>
                 )
