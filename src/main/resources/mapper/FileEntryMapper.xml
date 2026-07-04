@@ -47,6 +47,7 @@
                     AND (
                         concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                         or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     )
                 </if>
                 )
@@ -90,6 +91,7 @@
                     AND (
                     concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    or fe.file_name like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     )
                 </if>
                 )

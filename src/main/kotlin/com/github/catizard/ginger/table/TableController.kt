@@ -10,6 +10,9 @@ import org.springframework.http.ResponseEntity
 import org.springframework.scheduling.annotation.Async
 import org.springframework.web.bind.annotation.*
 
+/**
+ * TableController serves for managing the difficult table data on server
+ */
 @RestController
 @RequestMapping("/api/v1/table")
 class TableController(
@@ -17,6 +20,9 @@ class TableController(
     private val missingDataService: TableMissingDataService,
 ) {
 
+    /**
+     * Create a difficult table by importing its URL
+     */
     @RequiresAdminToken
     @PostMapping("/import/url")
     fun importTable(@RequestBody importVo: TableImportURLVo): ResponseEntity<Unit> {
