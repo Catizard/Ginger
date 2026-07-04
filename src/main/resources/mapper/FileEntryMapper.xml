@@ -22,11 +22,11 @@
         SELECT count(1)
         FROM file_entries fe
         <where>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
                 EXISTS (
                 SELECT 1
                 FROM song_data sd
-                <if test="query.tableID != null">
+                <if test="query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
                     INNER JOIN table_data td ON sd.id = td.song_id
                     INNER JOIN table_header th ON th.id = td.header_id
                 </if>
@@ -42,6 +42,12 @@
                 </if>
                 <if test="query.tableID != null">
                     AND th.id = #{query.tableID}
+                </if>
+                <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                    AND (
+                        concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    )
                 </if>
                 )
             </if>
@@ -59,7 +65,7 @@
         SELECT *
         FROM file_entries fe
         <where>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
                 EXISTS (
                 SELECT 1
                 FROM song_data sd
@@ -79,6 +85,12 @@
                 </if>
                 <if test="query.tableID != null">
                     AND th.id = #{query.tableID}
+                </if>
+                <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                    AND (
+                    concat(sd.title, sd.sub_title) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    or concat(sd.artist, sd.sub_artist) like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    )
                 </if>
                 )
             </if>

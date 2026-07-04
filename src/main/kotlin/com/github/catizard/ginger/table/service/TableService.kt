@@ -129,6 +129,10 @@ class TableService(
         mapper.syncTableCoverage(null)
     }
 
+    fun syncAllTableSongID() {
+        mapper.syncSongID(null)
+    }
+
     fun updateHeader(updateParam: UpdateTableHeaderVo) {
         mapper.updateHeader(updateParam)
     }

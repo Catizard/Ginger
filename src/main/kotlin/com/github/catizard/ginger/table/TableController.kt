@@ -77,6 +77,13 @@ class TableController(
     }
 
     @RequiresAdminToken
+    @GetMapping("/syncAllTableSongID")
+    fun syncSongID(): ResponseEntity<Unit> {
+        service.syncAllTableSongID()
+        return ResponseEntity.ok().build()
+    }
+
+    @RequiresAdminToken
     @GetMapping("/syncAllTableCoverage")
     fun syncAllTableCoverage(): ResponseEntity<Unit> {
         service.syncAllTableCoverage()

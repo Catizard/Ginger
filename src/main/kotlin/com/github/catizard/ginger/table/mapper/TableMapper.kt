@@ -67,5 +67,5 @@ interface TableMapper {
 
     fun updateHeader(@Param("param") updateParam: UpdateTableHeaderVo)
 
-    fun syncSongID(@Param("id") id: Int)
+    fun syncSongID(@Param("id") id: Int?)
 }

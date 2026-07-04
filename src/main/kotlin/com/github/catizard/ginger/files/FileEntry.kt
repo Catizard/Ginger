@@ -37,6 +37,7 @@ class QueryFileEntryVo(
 
     // fuzzy fields
     val fileNameLike: String? = null,
+    val fuzzyKeyword: String? = null,
 
     // difficult table related
     val tableID: Int? = null,
