@@ -21,6 +21,22 @@
         </foreach>
     </insert>
 
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(1)
+        FROM song_data sd
+        <where>
+            <if test='query.entryID != null'>
+                AND sd.entry_id = #{query.entryID}
+            </if>
+            <if test='query.entryIDs != null'>
+                AND sd.entry_id IN
+                <foreach collection="query.entryIDs" item="entryID" open="(" close=")" separator=",">
+                    #{entryID}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
     <select id="selectList" resultMap="SongDataMap">
         SELECT *
         FROM song_data sd

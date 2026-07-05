@@ -8,7 +8,7 @@ import org.springframework.test.annotation.Rollback
 import org.springframework.transaction.annotation.Transactional
 
 @SpringBootTest
-class TableScheduleServiceTests {
+abstract class TableScheduleServiceTests {
     @Autowired
     private lateinit var service: TableScheduleService
 

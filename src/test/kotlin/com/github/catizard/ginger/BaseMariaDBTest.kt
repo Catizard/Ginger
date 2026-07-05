@@ -1,0 +1,138 @@
+package com.github.catizard.ginger
+
+import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.DefaultTestDataPattern
+import com.github.catizard.ginger.files.FileEntry
+import com.github.catizard.ginger.files.mapper.FileEntryMapper
+import com.github.catizard.ginger.song.mapper.SongDataMapper
+import com.github.catizard.ginger.song.model.SongData
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.core.io.ClassPathResource
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.containers.MariaDBContainer
+import org.testcontainers.utility.DockerImageName
+import kotlin.test.assertEquals
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+abstract class BaseMariaDBTest {
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    private lateinit var fileEntryMapper: FileEntryMapper
+
+    @Autowired
+    private lateinit var songDataMapper: SongDataMapper
+
+    companion object {
+        val mariaDB = MariaDBContainer(DockerImageName.parse("mariadb:11"))
+            .apply {
+                withDatabaseName("ginger_test")
+                withUsername("test")
+                withPassword("test")
+                // Use this you can perserve the data in the container, use it wisely :)
+                // withReuse(true)
+            }
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun dataSourceProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url", mariaDB::getJdbcUrl)
+            registry.add("spring.datasource.username", mariaDB::getUsername)
+            registry.add("spring.datasource.password", mariaDB::getPassword)
+        }
+
+        @JvmStatic
+        @BeforeAll
+        fun startContainer() {
+            mariaDB.start()
+
+            val schemaSql = ClassPathResource("schema.sql").inputStream.bufferedReader().readText()
+            mariaDB.createConnection("?allowMultiQueries").use { conn ->
+                conn.createStatement().use { stmt -> stmt.execute(schemaSql) }
+            }
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun stopContainer() {
+            mariaDB.stop()
+        }
+    }
+
+    /**
+     * Defines the field pattern for the test data.
+     */
+    data class TestDataPattern(
+        val fileName: String,
+        val shardMD5: String,
+        val localDirectory: String,
+        val directoryID: String,
+        val md5: String,
+        val sha256: String,
+        val title: String,
+        val subTitle: String,
+        val artist: String,
+        val subArtist: String,
+    ) {
+        companion object {
+            val DefaultTestDataPattern = TestDataPattern(
+                fileName = "TEST-FILENAME",
+                shardMD5 = "TEST-SHARDMD5",
+                localDirectory = "TEST-LOCALDIRECTORY",
+                directoryID = "TEST-DIRECTORYID",
+                md5 = "TEST-MD5",
+                sha256 = "TEST-SHA256",
+                title = "TEST-TITLE",
+                subTitle = "TEST-SUBTITLE",
+                artist = "TEST-ARTIST",
+                subArtist = "TEST-SUBARTIST",
+            )
+        }
+    }
+
+    @BeforeEach
+    fun `verify database connection`() {
+        val result = jdbcTemplate.queryForObject<Int>("SELECT 1")
+        assertEquals(1, result)
+    }
+
+    /**
+     * Insert empty file indexes into database.
+     *
+     * @param fileCount how many files you want to create, defaults to 1
+     * @param songCount how many songs each file should have, defaults to 1
+     */
+    fun createEmptyFileEntries(fileCount: Int = 1, songCount: Int = 1, dataPattern: TestDataPattern = DefaultTestDataPattern) {
+        for (i in 0..< fileCount) {
+            val fe = FileEntry(
+                shardMD5 = "${dataPattern.shardMD5}-${i}",
+                fileName = "${dataPattern.fileName}-${i}",
+                localDirectory = "${dataPattern.localDirectory}-${i}",
+                fileSize = 10L,
+                directoryID = "${dataPattern.directoryID}-${i}",
+            )
+            fileEntryMapper.insert(fe)
+
+            val songs: List<SongData> = (0..< songCount).map { j ->
+                SongData(
+                    md5 = "${dataPattern.md5}-${i}-${j}",
+                    sha256 = "${dataPattern.sha256}-${i}-${j}",
+                    title = "${dataPattern.title}-${i}-${j}",
+                    subTitle = "${dataPattern.subTitle}-${i}-${j}",
+                    artist = "${dataPattern.artist}-${i}-${j}",
+                    subArtist = "${dataPattern.subArtist}-${i}-${j}",
+                    entryID = fe.id
+                )
+            }
+            songDataMapper.insertBatch(songs)
+        }
+    }
+}

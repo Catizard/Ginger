@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 @SpringBootTest
 @Transactional
 @Rollback
-class TableCategoryServiceTests {
+class TableCategoryServiceTests : BaseMariaDBTest() {
     @Autowired
     private lateinit var service: TableCategoryService
 

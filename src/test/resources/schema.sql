@@ -1,0 +1,109 @@
+CREATE TABLE `file_entries`
+(
+    `id`              int(11)     NOT NULL AUTO_INCREMENT,
+    `shard_md5`       varchar(50) NOT NULL,
+    `file_name`       text    DEFAULT NULL,
+    `local_directory` text    DEFAULT NULL,
+    `file_size`       int(11) DEFAULT NULL,
+    `directory_id`    varchar(50) NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `file_entries_UN` (`directory_id`,`shard_md5`),
+    FULLTEXT          KEY `ft_file_name`(`file_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=14030 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `schedule_log`
+(
+    `id`          int(11)     NOT NULL AUTO_INCREMENT,
+    `type`        varchar(50) NOT NULL,
+    `affect_id`   int(11)     NOT NULL,
+    `state`       varchar(10) NOT NULL,
+    `message`     text                 DEFAULT NULL,
+    `exception`   text                 DEFAULT NULL,
+    `create_time` datetime    NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
+    `update_time` datetime    NOT NULL COMMENT 'last update time',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2954 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='scheduled tasks execute logs';
+
+CREATE TABLE `song_data`
+(
+    `id`         int(11) NOT NULL AUTO_INCREMENT,
+    `md5`        text    NOT NULL,
+    `sha256`     text    NOT NULL,
+    `entry_id`   int(11)    DEFAULT NULL,
+    `title`      text    NOT NULL,
+    `sub_title`  text    NOT NULL,
+    `artist`     text    NOT NULL,
+    `sub_artist` text    NOT NULL,
+    `miss_flag`  varchar(1) DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `song_data_SHA256_UN` (`sha256`) USING HASH,
+    UNIQUE KEY `song_data_MD5_UN` (`md5`) USING HASH,
+    FULLTEXT     KEY `ft_title`(`title`
+) ,
+  FULLTEXT KEY `ft_sub_title` (`sub_title`),
+  FULLTEXT KEY `ft_artist` (`artist`),
+  FULLTEXT KEY `ft_sub_artist` (`sub_artist`)
+) ENGINE=InnoDB AUTO_INCREMENT=135102 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `table_category`
+(
+    `id`          int(11)     NOT NULL AUTO_INCREMENT,
+    `name`        varchar(25) NOT NULL,
+    `order_index` int(11) DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='table category';
+
+CREATE TABLE `table_data`
+(
+    `id`        int(11)     NOT NULL AUTO_INCREMENT,
+    `header_id` int(11)     NOT NULL,
+    `artist`    text        NOT NULL,
+    `level`     varchar(10) NOT NULL,
+    `url`       text        NOT NULL,
+    `sha256`    text        NOT NULL,
+    `md5`       text        NOT NULL,
+    `title`     text        NOT NULL,
+    `comment`   text        NOT NULL,
+    `url_diff`  text        NOT NULL,
+    `song_id`   int(11) DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY         `table_data_song_id_IDX`(`song_id`
+) USING BTREE,
+  KEY `table_data_header_id_IDX` (`header_id`) USING BTREE,
+  KEY `table_data_md5_IDX` (`md5`(768)) USING BTREE,
+  KEY `table_data_sha256_IDX` (`sha256`(768)) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=45642 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `table_header`
+(
+    `id`            int(11)      NOT NULL AUTO_INCREMENT,
+    `header_url`    varchar(60)  NOT NULL,
+    `data_url`      varchar(60)  NOT NULL,
+    `name`          varchar(60)  NOT NULL,
+    `original_url`  varchar(60)  NOT NULL,
+    `symbol`        varchar(10)  NOT NULL,
+    `level_orders`  varchar(128) NOT NULL,
+    `data_count`    int(11)     DEFAULT 0,
+    `missing_count` int(11)     DEFAULT 0,
+    `type`          varchar(10) DEFAULT 'TABLE' COMMENT '"TABLE" | "EVENT"',
+    `selfhost_flag` int(11)     DEFAULT 0,
+    `category_id`   int(11)     DEFAULT -1,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `table_missing_data`
+(
+    `id`            int(11) NOT NULL AUTO_INCREMENT,
+    `url`           text        DEFAULT NULL,
+    `url_diff`      text        DEFAULT NULL,
+    `title`         text        DEFAULT NULL,
+    `level`         varchar(10) DEFAULT NULL,
+    `artist`        text        DEFAULT NULL,
+    `sha256`        text    NOT NULL,
+    `md5`           text    NOT NULL,
+    `comment`       text    NOT NULL,
+    `header_name`   varchar(60) DEFAULT NULL,
+    `header_symbol` varchar(10) DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=75414 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+

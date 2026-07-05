@@ -34,16 +34,24 @@ dependencies {
     implementation("io.github.pdvrieze.xmlutil:core-jdk:0.91.3")
     implementation("io.github.pdvrieze.xmlutil:serialization:0.91.3")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.3")
+    implementation("com.github.Catizard:kbmstable-parser:1.0.0") {
+        exclude(group = "org.slf4j", module = "slf4j-simple")
+    }
+
     runtimeOnly("org.mariadb.jdbc:mariadb-java-client")
+
+    // Basic test stuff
     testImplementation("org.springframework.boot:spring-boot-starter-webclient-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
+    // Mybatis
     testImplementation("org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.0")
+    // Test database connection
+    testImplementation("org.testcontainers:testcontainers:2.0.5")
+    testImplementation("org.testcontainers:mariadb:1.17.4")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation("com.github.Catizard:kbmstable-parser:1.0.0") {
-        exclude(group = "org.slf4j", module = "slf4j-simple")
-    }
 }
 
 kotlin {

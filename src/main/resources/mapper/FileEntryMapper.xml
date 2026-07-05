@@ -29,8 +29,10 @@
                         SELECT 1
                         FROM song_data sd
                         WHERE sd.entry_id = fe.id
-                        AND sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        AND sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        AND (
+                            sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        )
                     )
                 )
             </if>
@@ -78,8 +80,10 @@
                         SELECT 1
                         FROM song_data sd
                         WHERE sd.entry_id = fe.id
-                        AND sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
-                        AND sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        AND (
+                            sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                        )
                     )
                 )
             </if>
