@@ -81,6 +81,7 @@ class TableHeaderDto(
 open class TableData {
     var id: Int = 0
     var headerID: Int = 0
+    var songID: Int = 0
     var artist: String = ""
     var comment: String = ""
     var level: String = ""

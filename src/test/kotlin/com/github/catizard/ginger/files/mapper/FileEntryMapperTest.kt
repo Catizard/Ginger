@@ -5,6 +5,8 @@ import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.Defa
 import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
+import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -14,7 +16,7 @@ import kotlin.test.assertEquals
 
 @Transactional
 @SpringBootTest
-class FileEntryMapperTest : BaseMariaDBTest() {
+class FileEntryMapperTest(@Autowired private val tableMapper: TableMapper) : BaseMariaDBTest() {
     @Autowired
     lateinit var fileEntryMapper: FileEntryMapper
 
@@ -24,7 +26,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
     @Test
     fun smokeTest() {
         // create 2 files with 3 songs
-        createEmptyFileEntries(2, 3)
+        createMockPackages(2, 3)
         assertEquals(2, fileEntryMapper.selectCount(QueryFileEntryVo()))
         val fileEntries = fileEntryMapper.selectList(QueryFileEntryVo())
         assertEquals(2, fileEntries.size)
@@ -38,7 +40,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
     inner class QueryParameterTests {
         @Test
         fun `simple file name queries`() {
-            createEmptyFileEntries(2, 3)
+            createMockPackages(2, 3)
 
             assertEquals(
                 2, fileEntryMapper.selectCount(
@@ -72,7 +74,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
 
         @Test
         fun `fuzzy title name queries`() {
-            createEmptyFileEntries(2, 3)
+            createMockPackages(2, 3)
             assertEquals(2, fileEntryMapper.selectCount(
                 QueryFileEntryVo(
                     titleLike = DefaultTestDataPattern.title
@@ -98,7 +100,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
 
         @Test
         fun `fuzzy artist name queries`() {
-            createEmptyFileEntries(2, 3)
+            createMockPackages(2, 3)
             assertEquals(2, fileEntryMapper.selectCount(
                 QueryFileEntryVo(
                     artistLike = DefaultTestDataPattern.artist
@@ -123,7 +125,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
 
         @Test
         fun `simple fuzzy keyword queries`() {
-            createEmptyFileEntries(2, 3)
+            createMockPackages(2, 3)
             assertEquals(
                 2, fileEntryMapper.selectCount(
                     QueryFileEntryVo(
@@ -156,7 +158,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
 
         @Test
         fun `fuzzy keyword matched on songs`() {
-            createEmptyFileEntries(2, 3)
+            createMockPackages(2, 3)
             assertEquals(2, fileEntryMapper.selectCount(
                 QueryFileEntryVo(
                     fuzzyKeyword = DefaultTestDataPattern.title,
@@ -200,6 +202,57 @@ class FileEntryMapperTest : BaseMariaDBTest() {
                     fuzzyKeyword = DefaultTestDataPattern.subArtist,
                 )
             ).size)
+        }
+
+        @Test
+        fun `fuzzy keyword with 2 groups`() {
+            val groupA = TestDataPattern.createPrefixedTestDataPattern("GROUP-A")
+            val groupB = TestDataPattern.createPrefixedTestDataPattern("GROUP-B")
+
+            createMockPackages(2, 3, groupA)
+            createMockPackages(2, 3, groupB)
+
+            assertEquals(2, fileEntryMapper.selectCount(QueryFileEntryVo(
+                fuzzyKeyword = "GROUP-A"
+            )))
+            assertEquals(2, fileEntryMapper.selectList(QueryFileEntryVo(
+                fuzzyKeyword = "GROUP-A"
+            )).size)
+
+            assertEquals(2, fileEntryMapper.selectCount(QueryFileEntryVo(
+                fuzzyKeyword = "GROUP-B"
+            )))
+            assertEquals(2, fileEntryMapper.selectList(QueryFileEntryVo(
+                fuzzyKeyword = "GROUP-B"
+            )).size)
+        }
+
+        @Test
+        fun `simple table id queries`() {
+            val groupA = TestDataPattern.createPrefixedTestDataPattern("GROUP-A")
+            val groupB = TestDataPattern.createPrefixedTestDataPattern("GROUP-B")
+
+            createMockPackages(1, 3, groupA)
+            createMockPackages(1, 3, groupB)
+
+            val fileEntries = fileEntryMapper.selectList(QueryFileEntryVo())
+            assertEquals(2, fileEntries.size)
+
+            val songsA = songDataMapper.selectList(QuerySongDataVo(entryID = fileEntries[0].id))
+            val songsB = songDataMapper.selectList(QuerySongDataVo(entryID = fileEntries[1].id))
+
+            createMockTable(1, 3, groupA, songsA.map { it.id })
+            createMockTable(1, 3, groupB, songsB.map { it.id })
+
+            val headers = tableMapper.selectHeaderList(QueryTableHeaderVo())
+            assertEquals(2, headers.size)
+
+            assertEquals(1, fileEntryMapper.selectCount(QueryFileEntryVo(
+                tableID = headers.first().id,
+            )))
+            assertEquals(1, fileEntryMapper.selectList(QueryFileEntryVo(
+                tableID = headers.first().id,
+            )).size)
         }
     }
 }

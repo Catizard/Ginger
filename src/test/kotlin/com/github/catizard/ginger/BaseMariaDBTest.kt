@@ -1,10 +1,14 @@
 package com.github.catizard.ginger
 
+import bms.table.DifficultyTableElement
 import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.DefaultTestDataPattern
 import com.github.catizard.ginger.files.FileEntry
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.SongData
+import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.model.TableData
+import com.github.catizard.ginger.table.model.TableHeader
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -27,6 +31,9 @@ abstract class BaseMariaDBTest {
 
     @Autowired
     private lateinit var fileEntryMapper: FileEntryMapper
+
+    @Autowired
+    private lateinit var tableMapper: TableMapper
 
     @Autowired
     private lateinit var songDataMapper: SongDataMapper
@@ -83,18 +90,22 @@ abstract class BaseMariaDBTest {
         val subArtist: String,
     ) {
         companion object {
-            val DefaultTestDataPattern = TestDataPattern(
-                fileName = "TEST-FILENAME",
-                shardMD5 = "TEST-SHARDMD5",
-                localDirectory = "TEST-LOCALDIRECTORY",
-                directoryID = "TEST-DIRECTORYID",
-                md5 = "TEST-MD5",
-                sha256 = "TEST-SHA256",
-                title = "TEST-TITLE",
-                subTitle = "TEST-SUBTITLE",
-                artist = "TEST-ARTIST",
-                subArtist = "TEST-SUBARTIST",
-            )
+            val DefaultTestDataPattern = createPrefixedTestDataPattern("TEST")
+
+            fun createPrefixedTestDataPattern(prefix: String): TestDataPattern {
+                return TestDataPattern(
+                    fileName = "${prefix}-FILENAME",
+                    shardMD5 = "${prefix}-SHARDMD5",
+                    localDirectory = "${prefix}-LOCALDIRECTORY",
+                    directoryID = "${prefix}-DIRECTORYID",
+                    md5 = "${prefix}-MD5",
+                    sha256 = "${prefix}-SHA256",
+                    title = "${prefix}-TITLE",
+                    subTitle = "${prefix}-SUBTITLE",
+                    artist = "${prefix}-ARTIST",
+                    subArtist = "${prefix}-SUBARTIST",
+                )
+            }
         }
     }
 
@@ -105,12 +116,16 @@ abstract class BaseMariaDBTest {
     }
 
     /**
-     * Insert empty file indexes into database.
+     * Register mock packages into database.
      *
-     * @param fileCount how many files you want to create, defaults to 1
-     * @param songCount how many songs each file should have, defaults to 1
+     * @param fileCount how many packages you want to create, defaults to 1
+     * @param songCount how many songs each package should have, defaults to 1
      */
-    fun createEmptyFileEntries(fileCount: Int = 1, songCount: Int = 1, dataPattern: TestDataPattern = DefaultTestDataPattern) {
+    fun createMockPackages(
+        fileCount: Int = 1,
+        songCount: Int = 1,
+        dataPattern: TestDataPattern = DefaultTestDataPattern
+    ) {
         for (i in 0..< fileCount) {
             val fe = FileEntry(
                 shardMD5 = "${dataPattern.shardMD5}-${i}",
@@ -133,6 +148,42 @@ abstract class BaseMariaDBTest {
                 )
             }
             songDataMapper.insertBatch(songs)
+        }
+    }
+
+    /**
+     * Create mock difficult tables into database.
+     *
+     * @param headerCount how many tables you want to create, defaults to 1
+     * @param songCount how many songs each table should have, defaults to 1
+     */
+    fun createMockTable(
+        headerCount: Int = 1,
+        songCount: Int = 1,
+        dataPattern: TestDataPattern = DefaultTestDataPattern,
+        songIDs: List<Int>? = null,
+    ) {
+        if (songIDs != null) {
+            assert(songIDs.size == songCount)
+        }
+        for (i in 0..<headerCount) {
+            val th = TableHeader()
+            tableMapper.insertHeader(th)
+            val data = (0..<songCount).map { j ->
+                TableData(
+                    th.id, DifficultyTableElement(
+                        title = "${dataPattern.title}-${i}-${j}",
+                        artist = "${dataPattern.artist}-${i}-${j}",
+                        md5 = "${dataPattern.md5}-${i}-${j}",
+                        sha256 = "${dataPattern.sha256}-${i}-${j}",
+                    )
+                ).also {
+                    if (songIDs != null) {
+                        it.songID = songIDs[j]
+                    }
+                }
+            }
+            tableMapper.insertDataBatch(data)
         }
     }
 }

@@ -19,6 +19,7 @@
     <resultMap id="TableDataMap" type="com.github.catizard.ginger.table.model.TableData">
         <result property="id" column="id" />
         <result property="headerID" column="header_id" />
+        <result property="songID" column="song_id" />
         <result property="artist" column="artist" />
         <result property="comment" column="comment" />
         <result property="level" column="level" />
@@ -32,6 +33,7 @@
     <resultMap id="DownloadableTableDataDtoMap" type="com.github.catizard.ginger.table.model.DownloadableTableDataDto">
         <result property="id" column="id" />
         <result property="headerID" column="header_id" />
+        <result property="songID" column="song_id" />
         <result property="artist" column="artist" />
         <result property="comment" column="comment" />
         <result property="level" column="level" jdbcType="VARCHAR" />
@@ -62,10 +64,10 @@
 
     <insert id="insertDataBatch">
         INSERT INTO table_data (
-            header_id, artist, comment, level, sha256, md5, title, url, url_diff
+            header_id, song_id, artist, comment, level, sha256, md5, title, url, url_diff
         ) VALUES
         <foreach collection="data"  separator="," item="item">
-            (#{item.headerID}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
+            (#{item.headerID}, #{item.songID}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
         </foreach>
     </insert>
 
