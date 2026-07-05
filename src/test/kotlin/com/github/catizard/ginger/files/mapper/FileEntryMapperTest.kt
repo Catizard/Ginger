@@ -71,6 +71,57 @@ class FileEntryMapperTest : BaseMariaDBTest() {
         }
 
         @Test
+        fun `fuzzy title name queries`() {
+            createEmptyFileEntries(2, 3)
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
+                    titleLike = DefaultTestDataPattern.title
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    titleLike = DefaultTestDataPattern.title
+                )
+            ).size)
+
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
+                    titleLike = DefaultTestDataPattern.subTitle
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    titleLike = DefaultTestDataPattern.subTitle
+                )
+            ).size)
+        }
+
+        @Test
+        fun `fuzzy artist name queries`() {
+            createEmptyFileEntries(2, 3)
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
+                    artistLike = DefaultTestDataPattern.artist
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    artistLike = DefaultTestDataPattern.artist
+                )
+            ).size)
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
+                    artistLike = DefaultTestDataPattern.subArtist
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    artistLike = DefaultTestDataPattern.subArtist
+                )
+            ).size)
+        }
+
+        @Test
         fun `simple fuzzy keyword queries`() {
             createEmptyFileEntries(2, 3)
             assertEquals(
@@ -119,12 +170,34 @@ class FileEntryMapperTest : BaseMariaDBTest() {
 
             assertEquals(2, fileEntryMapper.selectCount(
                 QueryFileEntryVo(
+                    fuzzyKeyword = DefaultTestDataPattern.subTitle,
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    fuzzyKeyword = DefaultTestDataPattern.subTitle,
+                )
+            ).size)
+
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
                     fuzzyKeyword = DefaultTestDataPattern.artist,
                 )
             ))
             assertEquals(2, fileEntryMapper.selectList(
                 QueryFileEntryVo(
                     fuzzyKeyword = DefaultTestDataPattern.artist,
+                )
+            ).size)
+
+            assertEquals(2, fileEntryMapper.selectCount(
+                QueryFileEntryVo(
+                    fuzzyKeyword = DefaultTestDataPattern.subArtist,
+                )
+            ))
+            assertEquals(2, fileEntryMapper.selectList(
+                QueryFileEntryVo(
+                    fuzzyKeyword = DefaultTestDataPattern.subArtist,
                 )
             ).size)
         }

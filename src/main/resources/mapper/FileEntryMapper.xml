@@ -31,12 +31,14 @@
                         WHERE sd.entry_id = fe.id
                         AND (
                             sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                             OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                         )
                     )
                 )
             </if>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.titleLike != null and query.titleLike != '' or query.artistLike != null and query.artistLike != ''">
                 AND EXISTS (
                 SELECT 1
                 FROM song_data sd
@@ -56,6 +58,18 @@
                 </if>
                 <if test="query.tableID != null">
                     AND th.id = #{query.tableID}
+                </if>
+                <if test="query.titleLike != null and query.titleLike != ''">
+                    AND (
+                        sd.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                        OR sd.sub_title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                    )
+                </if>
+                <if test="query.artistLike != null and query.artistLike != ''">
+                    AND (
+                        sd.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                        OR sd.sub_artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                    )
                 </if>
                 )
             </if>
@@ -82,32 +96,46 @@
                         WHERE sd.entry_id = fe.id
                         AND (
                             sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                             OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                         )
                     )
                 )
             </if>
-            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null">
+            <if test="query.md5 != null and query.md5 != '' or query.md5s != null or query.tableID != null or query.titleLike != null and query.titleLike != '' or query.artistLike != null and query.artistLike != ''">
                 AND EXISTS (
-                SELECT 1
-                FROM song_data sd
-                <if test="query.tableID != null">
-                    INNER JOIN table_data td ON sd.id = td.song_id
-                    INNER JOIN table_header th ON th.id = td.header_id
-                </if>
-                WHERE sd.entry_id = fe.id
-                <if test='query.md5 != null and query.md5 != ""'>
-                    AND sd.md5 = #{query.md5}
-                </if>
-                <if test='query.md5s != null'>
-                    AND sd.md5 IN
-                    <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
-                        #{md5, jdbcType=VARCHAR}
-                    </foreach>
-                </if>
-                <if test="query.tableID != null">
-                    AND th.id = #{query.tableID}
-                </if>
+                    SELECT 1
+                    FROM song_data sd
+                    <if test="query.tableID != null">
+                        INNER JOIN table_data td ON sd.id = td.song_id
+                        INNER JOIN table_header th ON th.id = td.header_id
+                    </if>
+                    WHERE sd.entry_id = fe.id
+                    <if test='query.md5 != null and query.md5 != ""'>
+                        AND sd.md5 = #{query.md5}
+                    </if>
+                    <if test='query.md5s != null'>
+                        AND sd.md5 IN
+                        <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
+                            #{md5, jdbcType=VARCHAR}
+                        </foreach>
+                    </if>
+                    <if test="query.tableID != null">
+                        AND th.id = #{query.tableID}
+                    </if>
+                    <if test="query.titleLike != null and query.titleLike != ''">
+                        AND (
+                            sd.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                        )
+                    </if>
+                    <if test="query.artistLike != null and query.artistLike != ''">
+                        AND (
+                            sd.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                            OR sd.sub_artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                        )
+                    </if>
                 )
             </if>
 

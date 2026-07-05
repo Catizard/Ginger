@@ -37,6 +37,9 @@ class QueryFileEntryVo(
 
     // fuzzy fields
     val fileNameLike: String? = null,
+    val titleLike: String? = null,
+    val artistLike: String? = null,
+    // fuzzyKeyword is equals to use fileNameLike, titleLike and artistLike at the same time
     val fuzzyKeyword: String? = null,
 
     // difficult table related
