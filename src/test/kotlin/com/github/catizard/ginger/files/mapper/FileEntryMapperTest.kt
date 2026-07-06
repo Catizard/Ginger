@@ -15,13 +15,16 @@ import org.springframework.transaction.annotation.Transactional
 import kotlin.test.assertEquals
 
 @Transactional
-@SpringBootTest
-class FileEntryMapperTest(@Autowired private val tableMapper: TableMapper) : BaseMariaDBTest() {
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class FileEntryMapperTest : BaseMariaDBTest() {
     @Autowired
     lateinit var fileEntryMapper: FileEntryMapper
 
     @Autowired
     lateinit var songDataMapper: SongDataMapper
+
+    @Autowired
+    lateinit var tableMapper: TableMapper
 
     @Test
     fun smokeTest() {

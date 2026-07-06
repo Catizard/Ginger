@@ -141,7 +141,12 @@ class QueryTableDataVo(
     @JsonProperty("pageRequest")
     val page: PageRequest? = null,
     val headerID: Int? = null,
-    val level: String? = null
+    val level: String? = null,
+
+    // Fuzzy search parameters
+    val fuzzyKeyword: String? = null,
+    val titleLike: String? = null,
+    val artistLike: String? = null,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

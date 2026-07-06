@@ -34,6 +34,26 @@
                     #{entryID}
                 </foreach>
             </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND (
+                    sd.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                )
+            </if>
+            <if test="query.artistLike != null and query.artistLike != ''">
+                AND (
+                    sd.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                )
+            </if>
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                )
+            </if>
         </where>
     </select>
 
@@ -49,6 +69,26 @@
                 <foreach collection="query.entryIDs" item="entryID" open="(" close=")" separator=",">
                     #{entryID}
                 </foreach>
+            </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND (
+                    sd.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+                )
+            </if>
+            <if test="query.artistLike != null and query.artistLike != ''">
+                AND (
+                    sd.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+                )
+            </if>
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    sd.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                )
             </if>
         </where>
     </select>

@@ -83,13 +83,25 @@
 
     <select id="selectDataCount" resultType="Integer">
         SELECT count(1)
-        FROM table_data
+        FROM table_data td
         <where>
             <if test='query.headerID != null'>
-                AND header_id = #{query.headerID}
+                AND td.header_id = #{query.headerID}
             </if>
             <if test='query.level != null and query.level != ""'>
-                AND level = #{query.level}
+                AND td.level = #{query.level}
+            </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND td.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+            </if>
+            <if test="query.artistLike != null and query.artistLike != ''">
+                AND td.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+            </if>
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    td.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR td.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                )
             </if>
         </where>
     </select>
@@ -109,10 +121,22 @@
         LEFT JOIN file_entries fe on fe.id = sd.entry_id
         <where>
             <if test='query.headerID != null'>
-                AND header_id = #{query.headerID}
+                AND td.header_id = #{query.headerID}
             </if>
             <if test='query.level != null and query.level != ""'>
-                AND level = #{query.level}
+                AND td.level = #{query.level}
+            </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND td.title like concat("%", #{query.titleLike, jdbcType=VARCHAR}, "%")
+            </if>
+            <if test="query.artistLike != null and query.artistLike != ''">
+                AND td.artist like concat("%", #{query.artistLike, jdbcType=VARCHAR}, "%")
+            </if>
+            <if test="query.fuzzyKeyword != null and query.fuzzyKeyword != ''">
+                AND (
+                    td.title like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                    OR td.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
+                )
             </if>
         </where>
         ORDER BY td.title

@@ -27,6 +27,12 @@ class SongData(
 class QuerySongDataVo(
     val entryID: Int? = null,
     val entryIDs: List<Int>? = null,
+
+    // fuzzy fields
+    val titleLike: String? = null,
+    val artistLike: String? = null,
+    // fuzzyKeyword is equals to use titleLike and artistLike at the same time
+    val fuzzyKeyword: String? = null,
 ) {
 
 }
