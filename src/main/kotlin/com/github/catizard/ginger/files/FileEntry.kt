@@ -98,6 +98,7 @@ class RegisterModelVo {
 }
 
 data class FileEntryDto(
+    val id: Int,
     val shardMD5: String,
     val fileName: String,
     val fileSize: Long,
@@ -106,6 +107,7 @@ data class FileEntryDto(
     val songs: List<SongData> = emptyList(),
 ) {
     constructor(fileEntry: FileEntry, songs: List<SongData>, baseURL: String) : this(
+        id = fileEntry.id,
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
         fileSize = fileEntry.fileSize,
