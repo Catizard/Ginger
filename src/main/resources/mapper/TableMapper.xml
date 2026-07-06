@@ -139,7 +139,7 @@
                 )
             </if>
         </where>
-        ORDER BY td.title
+        ORDER BY td.level, td.title
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
