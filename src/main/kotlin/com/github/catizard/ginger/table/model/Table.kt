@@ -58,8 +58,8 @@ class TableHeaderDto(
     val dataCount: Int = 0,
     val missingCount: Int = 0,
     val type: String = "",
-    val categoryName: String = "",
-    val categoryOrder: Int = 0,
+    var categoryName: String? = null,
+    var categoryOrder: Int? = null,
     val selfhostFlag: Boolean = false,
     val tagID: Int? = null,
     val tagName: String = "",
@@ -83,6 +83,16 @@ class TableHeaderDto(
         tagColor = tag?.tagColor ?: "",
         tagTextColor = tag?.tagTextColor ?: "",
     )
+
+    /**
+     * Set the category's name to 'Others' if this header is not related to any category
+     */
+    fun writeDefaultCategory() {
+        if (categoryName == null) {
+            categoryName = "Others"
+            categoryOrder = Int.MAX_VALUE
+        }
+    }
 }
 
 @JsonIgnoreProperties(ignoreUnknown = true)

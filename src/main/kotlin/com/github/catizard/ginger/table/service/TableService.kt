@@ -5,7 +5,6 @@ import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.*
-import com.github.catizard.ginger.tags.ColorTag
 import com.github.catizard.ginger.tags.mapper.ColorTagMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
@@ -95,11 +94,12 @@ class TableService(
     }
 
     fun selectOneHeader(headerID: Int): TableHeaderDto? {
-        return headerMapper.queryHeaderByIDWithFullInfo(headerID)
+        return headerMapper.queryHeaderByIDWithFullInfo(headerID).also { it?.writeDefaultCategory() }
     }
 
     fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
         return headerMapper.selectListWithFullInfo(queryVo)
+            .also { it.forEach { header -> header.writeDefaultCategory() } }
     }
 
     fun selectDataList(queryVo: QueryTableDataVo): PageResponse<List<DownloadableTableDataDto>> {

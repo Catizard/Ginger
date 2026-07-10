@@ -63,7 +63,7 @@
     </select>
 
     <select id="selectListWithFullInfo" resultMap="TableHeaderDtoMap">
-        SELECT *
+        SELECT *, tc.name as category_name, tc.order_index as category_order
         FROM table_header th
         LEFT JOIN table_category tc on tc.id = th.category_id
         LEFT JOIN color_tags tags on tags.id = th.tag_id
@@ -75,7 +75,7 @@
     </select>
 
     <select id="queryHeaderByIDWithFullInfo" resultMap="TableHeaderDtoMap">
-        SELECT *
+        SELECT *, tc.name as category_name, tc.order_index as category_order
         FROM table_header th
         LEFT JOIN table_category tc on tc.id = th.category_id
         LEFT JOIN color_tags tags on tags.id = th.tag_id
