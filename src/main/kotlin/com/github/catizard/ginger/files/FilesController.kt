@@ -55,6 +55,8 @@ class FilesController(private val service: FilesService) {
      * @apiNote this endpoint can be very slow, the calling side must considers chunk its queries into batches.
      *  Otherwise, it's very easy to trigger the time wall of cloudflare that aborts the connection early
      * @param md5s md5 list of the querying sabuns
+     *
+     * TODO: Use async instead
      */
     @RequiresAdminToken
     @PostMapping("/package/batch")
