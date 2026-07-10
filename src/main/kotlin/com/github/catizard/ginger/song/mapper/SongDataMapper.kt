@@ -13,5 +13,7 @@ interface SongDataMapper {
 
     fun selectCount(@Param("query") query: QuerySongDataVo): Long
 
+    fun deleteByEntryID(@Param("id") id: Int)
+
     fun deleteByEntryIDs(@Param("ids") ids: List<Int>)
 }

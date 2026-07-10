@@ -1,30 +1,31 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
-import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.files.service.FilesService
-import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.mapper.TableDataMapper
+import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.*
+import com.github.catizard.ginger.tags.ColorTag
+import com.github.catizard.ginger.tags.mapper.ColorTagMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class TableService(
-    private val categoryService: TableCategoryService,
-    private val mapper: TableMapper,
-    private val lR2IRCacheHistoryService: LR2IRCacheHistoryService
+    private val headerMapper: TableHeaderMapper,
+    private val dataMapper: TableDataMapper,
+    private val colorTagMapper: ColorTagMapper
 ) {
-
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
-        mapper.queryExistedHeader(importURLVo.url)?.let { header ->
-            mapper.deleteTable(header.id)
+        headerMapper.queryExistedHeader(importURLVo.url)?.let { header ->
+            headerMapper.deleteTable(header.id)
         }
         val parser = DifficultyTableParser()
         val table = parser.parse(importURLVo.url)
         val header = TableHeader(table)
-        mapper.insertHeader(header)
+        headerMapper.insert(header)
         val headerID = header.id
         val data = table.elements.map { TableData(headerID, it) }
         insertDataBatch(data)
@@ -33,7 +34,7 @@ class TableService(
     @Transactional
     fun importTable(importDataVo: TableImportDataVo) {
         val header = importDataVo.header
-        mapper.insertHeader(header)
+        headerMapper.insert(header)
         val headerID = header.id
         val data = importDataVo.data
         data.forEach { data -> data.headerID = headerID }
@@ -42,7 +43,7 @@ class TableService(
 
     @Transactional
     fun syncTableContent(id: Int) {
-        val header = mapper.queryHeaderByID(id) ?: return
+        val header = headerMapper.queryHeaderByID(id) ?: return
         if (header.headerURL.isEmpty()) return
         return syncTableContent(id, header.headerURL)
     }
@@ -53,7 +54,7 @@ class TableService(
         val table = parser.parse(url)
 
         val want = table.elements.map { TableData(id, it) }
-        val hand = mapper.selectDataList(QueryTableDataVo(headerID = id))
+        val hand = dataMapper.selectList(QueryTableDataVo(headerID = id))
 
         val leveledWant = want.groupBy(TableData::level)
         val leveledHand = hand.groupBy(TableData::level)
@@ -72,18 +73,18 @@ class TableService(
             this.insertDataBatch(insertCandidate)
         }
         if (deleteCandidate.isNotEmpty()) {
-            mapper.deleteDataBatch(deleteCandidate.map { it.id })
+            dataMapper.deleteDataBatch(deleteCandidate.map { it.id })
         }
     }
 
     @Transactional
     fun syncSongID(id: Int) {
-        mapper.syncSongID(id)
+        dataMapper.syncSongID(id)
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {
-        val header = mapper.queryHeaderByID(id) ?: return emptyList()
-        val levels = mapper.selectLevels(id)
+        val header = headerMapper.queryHeaderByID(id) ?: return emptyList()
+        val levels = dataMapper.selectLevels(id)
         return levels.map { level ->
             TableLevelEntry(
                 id,
@@ -93,66 +94,54 @@ class TableService(
         }
     }
 
-    fun selectOneHeader(headerID: Int): TableHeader? {
-        return mapper.queryHeaderByID(headerID)
+    fun selectOneHeader(headerID: Int): TableHeaderDto? {
+        return headerMapper.queryHeaderByIDWithFullInfo(headerID)
     }
 
     fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
-        val entityList = mapper.selectHeaderList(queryVo)
-        val categoryGroup = categoryService.selectList().associateBy(TableCategory::id)
-        return entityList.map { header ->
-            val category = categoryGroup[header.categoryID]
-            val categoryName = category?.name ?: "Others"
-            val categoryOrder = category?.orderIndex ?: -1
-            TableHeaderDto(header, categoryName, categoryOrder)
-        }.sortedWith { lhs, rhs ->
-            when {
-                lhs.categoryOrder != rhs.categoryOrder -> lhs.categoryOrder - rhs.categoryOrder
-                else -> lhs.name.compareTo(rhs.name)
-            }
-        }
+        return headerMapper.selectListWithFullInfo(queryVo)
     }
 
     fun selectDataList(queryVo: QueryTableDataVo): PageResponse<List<DownloadableTableDataDto>> {
-        val dataList = mapper.selectDataList(queryVo)
+        val dataList = dataMapper.selectList(queryVo)
         if (dataList.isEmpty()) return PageResponse(queryVo, 0,listOf())
-        val count = mapper.selectDataCount(queryVo)
+        val count = dataMapper.selectCount(queryVo)
         dataList.filter { it.shardMD5 != "" }.forEach { it.downloadURL = FilesService.buildDownloadURL(it.directoryID, it.fileName) }
         return PageResponse(queryVo, count, dataList)
     }
 
     fun syncCoverage(id: Int) {
-        mapper.syncTableCoverage(id)
+        headerMapper.syncTableCoverage(id)
     }
 
     fun syncAllTableCoverage() {
-        mapper.syncTableCoverage(null)
+        headerMapper.syncTableCoverage(null)
     }
 
     fun syncAllTableSongID() {
-        mapper.syncSongID(null)
+        dataMapper.syncSongID(null)
     }
 
     fun updateHeader(updateParam: UpdateTableHeaderVo) {
-        mapper.updateHeader(updateParam)
+        headerMapper.update(updateParam)
     }
 
     fun queryMissingDataCount(queryVo: QueryTableDataVo): Int {
-        return mapper.queryMissingDataCount(queryVo);
+        return dataMapper.queryMissingDataCount(queryVo);
     }
 
     fun exportHeaderMeta(id: Int): TableHeaderExportDto? {
-        val header = mapper.queryHeaderByID(id) ?: return null
+        val header = headerMapper.queryHeaderByID(id) ?: return null
         return TableHeaderExportDto(header)
     }
 
     fun exportDataMeta(id: Int): List<TableDataExportDto>? {
-        val data = mapper.selectDataList(QueryTableDataVo(headerID = id))
+        val data = dataMapper.selectList(QueryTableDataVo(headerID = id))
         if (data.isEmpty()) return null
         return data.map { TableDataExportDto(it) }
     }
 
     private fun insertDataBatch(data: List<TableData>) {
-        data.chunked(50).filter { it.isNotEmpty() }.forEach { mapper.insertDataBatch(it) }
+        data.chunked(50).filter { it.isNotEmpty() }.forEach { dataMapper.insertBatch(it) }
     }
 }

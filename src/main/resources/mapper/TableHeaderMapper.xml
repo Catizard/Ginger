@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.table.mapper.TableHeaderMapper">
+    <resultMap id="TableHeaderMap" type="com.github.catizard.ginger.table.model.TableHeader">
+        <result property="id" column="id" />
+        <result property="headerURL" column="header_url" />
+        <result property="categoryID" column="category_id" />
+        <result property="dataURL" column="data_url" />
+        <result property="name" column="name" />
+        <result property="originalURL" column="original_url" />
+        <result property="symbol" column="symbol" />
+        <result property="levelOrders" column="level_orders" />
+        <result property="dataCount" column="data_count" />
+        <result property="missingCount" column="missing_count" />
+        <result property="type" column="type" />
+        <result property="selfhostFlag" column="selfhost_flag" />
+        <result property="tagID" column="tag_id" />
+    </resultMap>
+
+    <resultMap id="TableHeaderDtoMap" type="com.github.catizard.ginger.table.model.TableHeaderDto">
+        <result property="id" column="id" />
+        <result property="headerURL" column="header_url" />
+        <result property="categoryID" column="category_id" />
+        <result property="dataURL" column="data_url" />
+        <result property="name" column="name" />
+        <result property="originalURL" column="original_url" />
+        <result property="symbol" column="symbol" />
+        <result property="levelOrders" column="level_orders" />
+        <result property="dataCount" column="data_count" />
+        <result property="missingCount" column="missing_count" />
+        <result property="type" column="type" />
+        <result property="selfhostFlag" column="selfhost_flag" />
+        <result property="tagID" column="tag_id" />
+        <result property="tagName" column="tag_name" />
+        <result property="categoryName" column="category_name" />
+        <result property="categoryOrder" column="category_order" />
+        <result property="tagColor" column="tag_color" />
+        <result property="tagTextColor" column="tag_text_color" />
+    </resultMap>
+
+    <select id="queryHeaderByID" resultMap="TableHeaderMap">
+        SELECT *
+        FROM table_header
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO table_header (
+            category_id, header_url, data_url, name, original_url, symbol, level_orders, type, tag_id
+        ) VALUES (
+            #{categoryID}, #{headerURL}, #{dataURL}, #{name}, #{originalURL}, #{symbol}, #{levelOrders}, #{type}, #{tagID}
+        )
+    </insert>
+
+    <select id="selectList" resultMap="TableHeaderMap">
+        SELECT *
+        FROM table_header th
+        <where>
+            <if test='query.type != null and query.type != ""'>
+                AND th.type = #{query.type}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectListWithFullInfo" resultMap="TableHeaderDtoMap">
+        SELECT *
+        FROM table_header th
+        LEFT JOIN table_category tc on tc.id = th.category_id
+        LEFT JOIN color_tags tags on tags.id = th.tag_id
+        <where>
+            <if test='query.type != null and query.type != ""'>
+                AND th.type = #{query.type}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryHeaderByIDWithFullInfo" resultMap="TableHeaderDtoMap">
+        SELECT *
+        FROM table_header th
+        LEFT JOIN table_category tc on tc.id = th.category_id
+        LEFT JOIN color_tags tags on tags.id = th.tag_id
+        WHERE th.id = #{id}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM table_header th
+        <where>
+            <if test='query.type != null and query.type != ""'>
+                AND th.type = #{query.type}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryExistedHeader">
+        SELECT *
+        FROM table_header th
+        WHERE th.header_url = #{headerURL}
+    </select>
+
+    <update id="syncTableCoverage">
+        UPDATE table_header th
+        SET data_count = (
+        SELECT COUNT(1)
+        from table_data td
+        where td.header_id = th.id
+        ), missing_count = (
+        SELECT COUNT(1)
+        FROM table_data td
+        WHERE td.header_id = th.id AND td.song_id is null
+        )
+        <where>
+            <if test="id != null">
+                AND th.id = #{id}
+            </if>
+        </where>
+    </update>
+
+    <update id="update">
+        UPDATE table_header th
+        <set>
+            th.name = #{param.name},
+            th.symbol = #{param.symbol},
+            th.category_id = #{param.categoryID},
+            th.tag_id = #{param.tagID}
+        </set>
+        WHERE th.id = #{param.id}
+    </update>
+
+    <delete id="deleteTable">
+        DELETE FROM table_header
+        WHERE id = #{id};
+        DELETE FROM table_data
+        WHERE header_id = #{id}
+    </delete>
+</mapper>

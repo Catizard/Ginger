@@ -58,7 +58,7 @@ CREATE TABLE `table_data`
     `id`        int(11)     NOT NULL AUTO_INCREMENT,
     `header_id` int(11)     NOT NULL,
     `artist`    text        NOT NULL,
-    `level`     varchar(10) NOT NULL,
+    `level` varchar(128) NOT NULL,
     `url`       text        NOT NULL,
     `sha256`    text        NOT NULL,
     `md5`       text        NOT NULL,
@@ -77,8 +77,8 @@ CREATE TABLE `table_data`
 CREATE TABLE `table_header`
 (
     `id`            int(11)      NOT NULL AUTO_INCREMENT,
-    `header_url`    varchar(60)  NOT NULL,
-    `data_url`      varchar(60)  NOT NULL,
+    `header_url` varchar(128) NOT NULL,
+    `data_url`   varchar(128) NOT NULL,
     `name`          varchar(60)  NOT NULL,
     `original_url`  varchar(60)  NOT NULL,
     `symbol`        varchar(10)  NOT NULL,
@@ -88,6 +88,7 @@ CREATE TABLE `table_header`
     `type`          varchar(10) DEFAULT 'TABLE' COMMENT '"TABLE" | "EVENT"',
     `selfhost_flag` int(11)     DEFAULT 0,
     `category_id`   int(11)     DEFAULT -1,
+    `tag_id` int(11) DEFAULT -1,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -97,7 +98,7 @@ CREATE TABLE `table_missing_data`
     `url`           text        DEFAULT NULL,
     `url_diff`      text        DEFAULT NULL,
     `title`         text        DEFAULT NULL,
-    `level`         varchar(10) DEFAULT NULL,
+    `level` varchar(128) DEFAULT NULL,
     `artist`        text        DEFAULT NULL,
     `sha256`        text    NOT NULL,
     `md5`           text    NOT NULL,
@@ -107,3 +108,12 @@ CREATE TABLE `table_missing_data`
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=75414 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `color_tags`
+(
+    `id`             int(11)      NOT NULL AUTO_INCREMENT,
+    `tag_name`       varchar(128) NOT NULL,
+    `tag_color`      varchar(10)  NOT NULL,
+    `tag_text_color` varchar(10)  NOT NULL,
+    `tag_comment`    varchar(128) DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci

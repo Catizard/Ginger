@@ -44,11 +44,20 @@ class TableController(
     }
 
     @GetMapping("/selectOneHeader/{id}")
-    fun selectOneHeader(@PathVariable id: Int): ResponseEntity<TableHeader> {
+    fun selectOneHeader(@PathVariable id: Int): ResponseEntity<TableHeaderDto> {
         val header = service.selectOneHeader(id) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(header)
     }
 
+    /**
+     * Returns a list of the difficult table headers on the server. The data returned have
+     *  two extra modules' info: category and tag. The first splits the headers into multiple
+     *  categories, and the latter is two hex-color strings that indicates the color for tag
+     *  component's color in frontend.
+     *
+     * Considering the amount of the headers are very short, there's no pagination query
+     *  endpoint of the headers.
+     */
     @PostMapping("/selectHeaderList")
     fun selectHeaderList(@RequestBody queryVo: QueryTableHeaderVo): ResponseEntity<List<TableHeaderDto>> {
         val headers = service.selectHeaderList(queryVo)

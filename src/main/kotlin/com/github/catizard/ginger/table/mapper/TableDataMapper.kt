@@ -1,0 +1,31 @@
+package com.github.catizard.ginger.table.mapper
+
+import com.github.catizard.ginger.table.model.DownloadableTableDataDto
+import com.github.catizard.ginger.table.model.QueryTableDataVo
+import com.github.catizard.ginger.table.model.TableData
+import com.github.catizard.ginger.util.PageRequest
+import org.apache.ibatis.annotations.Mapper
+import org.apache.ibatis.annotations.Param
+
+@Mapper
+interface TableDataMapper {
+
+    fun insert(data: TableData)
+
+    fun insertBatch(@Param("data") data: List<TableData>)
+
+    fun selectList(@Param("query") queryParam: QueryTableDataVo, @Param("page") page: PageRequest? = queryParam.page): List<DownloadableTableDataDto>
+
+    fun selectCount(@Param("query") queryParam: QueryTableDataVo): Int
+
+    fun deleteDataBatch(@Param("ids") ids: List<Int>)
+
+    /**
+     * Query unique levels inside a difficult table. The result's order is unpredictable
+     */
+    fun selectLevels(headerID: Int): List<String>
+
+    fun syncSongID(id: Int?)
+
+    fun queryMissingDataCount(@Param("query") queryVo: QueryTableDataVo): Int
+}

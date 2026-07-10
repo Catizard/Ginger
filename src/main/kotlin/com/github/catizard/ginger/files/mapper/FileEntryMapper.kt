@@ -13,5 +13,7 @@ interface FileEntryMapper {
 
     fun insert(fileEntry: FileEntry)
 
-    fun delete(@Param("ids") ids: List<Int>)
+    fun delete(@Param("id") id: Int)
+
+    fun deleteBatch(@Param("ids") ids: List<Int>)
 }

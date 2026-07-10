@@ -5,7 +5,8 @@ import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.Defa
 import com.github.catizard.ginger.files.QueryFileEntryVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
-import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.mapper.TableDataMapper
+import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -24,7 +25,10 @@ class FileEntryMapperTest : BaseMariaDBTest() {
     lateinit var songDataMapper: SongDataMapper
 
     @Autowired
-    lateinit var tableMapper: TableMapper
+    lateinit var headerMapper: TableHeaderMapper
+
+    @Autowired
+    lateinit var dataMapper: TableDataMapper
 
     @Test
     fun smokeTest() {
@@ -247,7 +251,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
             createMockTable(1, 3, groupA, songsA.map { it.id })
             createMockTable(1, 3, groupB, songsB.map { it.id })
 
-            val headers = tableMapper.selectHeaderList(QueryTableHeaderVo())
+            val headers = headerMapper.selectList(QueryTableHeaderVo())
             assertEquals(2, headers.size)
 
             assertEquals(1, fileEntryMapper.selectCount(QueryFileEntryVo(

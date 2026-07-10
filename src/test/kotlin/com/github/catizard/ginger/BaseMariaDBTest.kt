@@ -6,9 +6,12 @@ import com.github.catizard.ginger.files.FileEntry
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.SongData
-import com.github.catizard.ginger.table.mapper.TableMapper
+import com.github.catizard.ginger.table.mapper.TableDataMapper
+import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.TableData
 import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.tags.ColorTag
+import com.github.catizard.ginger.tags.mapper.ColorTagMapper
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -33,10 +36,16 @@ abstract class BaseMariaDBTest {
     private lateinit var fileEntryMapper: FileEntryMapper
 
     @Autowired
-    private lateinit var tableMapper: TableMapper
+    private lateinit var headerMapper: TableHeaderMapper
+
+    @Autowired
+    private lateinit var dataMapper: TableDataMapper
 
     @Autowired
     private lateinit var songDataMapper: SongDataMapper
+
+    @Autowired
+    private lateinit var tagMapper: ColorTagMapper
 
     companion object {
         val mariaDB = MariaDBContainer(DockerImageName.parse("mariadb:11"))
@@ -168,7 +177,7 @@ abstract class BaseMariaDBTest {
         }
         for (i in 0..<headerCount) {
             val th = TableHeader()
-            tableMapper.insertHeader(th)
+            headerMapper.insert(th)
             val data = (0..<songCount).map { j ->
                 TableData(
                     th.id, DifficultyTableElement(
@@ -183,7 +192,36 @@ abstract class BaseMariaDBTest {
                     }
                 }
             }
-            tableMapper.insertDataBatch(data)
+            dataMapper.insertBatch(data)
         }
+    }
+
+    /**
+     * Create one tag into database and returns it
+     */
+    fun createOneMockTag(): ColorTag {
+        val tag = ColorTag(
+            tagName = "TEST-TAGNAME",
+            tagColor = "#77FF77",
+            tagTextColor = "#00AAFF",
+            tagComment = "TEST-COMMENT",
+        )
+
+        tagMapper.insert(tag)
+
+        return tag
+    }
+
+    /**
+     * Create one difficult table header into database and returns it
+      */
+    fun createOneMockHeader(): TableHeader {
+        val header = TableHeader(
+            name = "TEST-NAME",
+        )
+
+        headerMapper.insert(header)
+
+        return header
     }
 }

@@ -5,6 +5,7 @@ import bms.table.DifficultyTableElement
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.tags.ColorTag
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 
@@ -32,6 +33,7 @@ class TableHeader(
     val missingCount: Int = 0,
     val type: String = "",
     val selfhostFlag: Boolean = false,
+    val tagID: Int? = null,
 ) {
     constructor(table: DifficultyTable): this(
         headerURL = table.headerURL,
@@ -58,9 +60,13 @@ class TableHeaderDto(
     val type: String = "",
     val categoryName: String = "",
     val categoryOrder: Int = 0,
-    val selfhostFlag: Boolean = false
+    val selfhostFlag: Boolean = false,
+    val tagID: Int? = null,
+    val tagName: String = "",
+    val tagColor: String = "",
+    val tagTextColor: String = "",
 ) {
-    constructor(header: TableHeader, categoryName: String, categoryOrder: Int): this(
+    constructor(header: TableHeader, categoryName: String = "", categoryOrder: Int = 0, tag: ColorTag? = null): this(
         id = header.id,
         categoryID = header.categoryID,
         headerURL = header.headerURL,
@@ -73,7 +79,9 @@ class TableHeaderDto(
         type = header.type,
         categoryName = categoryName,
         categoryOrder = categoryOrder,
-        selfhostFlag = header.selfhostFlag
+        selfhostFlag = header.selfhostFlag,
+        tagColor = tag?.tagColor ?: "",
+        tagTextColor = tag?.tagTextColor ?: "",
     )
 }
 
@@ -156,6 +164,8 @@ class QueryTableDataVo(
 
 class UpdateTableHeaderVo(
     val id: Int = 0,
-    val name: String? = null,
-    val categoryID: Int? = null
+    val name: String,
+    val categoryID: Int? = null,
+    val tagID: Int? = null,
+    val symbol: String,
 )

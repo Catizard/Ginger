@@ -93,6 +93,11 @@
         </where>
     </select>
 
+    <delete id="deleteByEntryID">
+        DELETE FROM song_data
+        WHERE entry_id = #{id}
+    </delete>
+
     <delete id="deleteByEntryIDs">
         DELETE FROM song_data
         <where>

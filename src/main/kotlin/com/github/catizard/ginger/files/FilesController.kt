@@ -117,4 +117,11 @@ class FilesController(private val service: FilesService) {
         service.delete(md5s)
         return ResponseEntity.ok().build()
     }
+
+    @RequiresAdminToken
+    @GetMapping("/delete/{id}")
+    fun delete(@PathVariable id: Int): ResponseEntity<Unit> {
+        service.delete(id)
+        return ResponseEntity.ok().build()
+    }
 }

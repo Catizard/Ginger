@@ -121,8 +121,14 @@ class FilesService(
         if (md5s.isEmpty()) return
         val entries = mapper.selectList(QueryFileEntryVo(md5s = md5s))
         val ids = entries.map { it.id }
-        mapper.delete(ids)
+        mapper.deleteBatch(ids)
         songDataMapper.deleteByEntryIDs(ids)
+    }
+
+    @Transactional
+    fun delete(id: Int) {
+        mapper.delete(id)
+        songDataMapper.deleteByEntryID(id)
     }
 
     private fun validateBeforeInsert(fileEntry: FileEntry) {

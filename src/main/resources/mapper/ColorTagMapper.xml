@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.tags.mapper.ColorTagMapper">
+    <resultMap id="ColorTagMap" type="com.github.catizard.ginger.tags.ColorTag">
+        <result property="id" column="id" />
+        <result property="tagName" column="tag_name" />
+        <result property="tagColor" column="tag_color" />
+        <result property="tagTextColor" column="tag_text_color" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO color_tags (
+            tag_name, tag_color, tag_text_color
+        ) VALUES (
+            #{tagName}, #{tagColor}, #{tagTextColor}
+        )
+    </insert>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM color_tags
+    </select>
+
+    <select id="selectList" resultMap="ColorTagMap">
+        SELECT *
+        FROM color_tags
+    </select>
+
+    <select id="findByID" resultMap="ColorTagMap">
+        SELECT *
+        FROM color_tags ct
+        WHERE ct.id = #{id}
+    </select>
+
+    <delete id="delete">
+        DELETE FROM color_tags
+        where id = #{id}
+    </delete>
+</mapper>

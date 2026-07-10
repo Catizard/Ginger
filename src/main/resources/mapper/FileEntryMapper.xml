@@ -154,6 +154,11 @@
 
     <delete id="delete">
         DELETE FROM file_entries
+        WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteBatch">
+        DELETE FROM file_entries
         <where>
             <if test="ids != null and ids.size() > 0">
                 id in
