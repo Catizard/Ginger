@@ -6,13 +6,14 @@
         <result property="tagName" column="tag_name" />
         <result property="tagColor" column="tag_color" />
         <result property="tagTextColor" column="tag_text_color" />
+        <result property="tagComment" column="tag_comment" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO color_tags (
-            tag_name, tag_color, tag_text_color
+            tag_name, tag_color, tag_text_color, tag_comment
         ) VALUES (
-            #{tagName}, #{tagColor}, #{tagTextColor}
+            #{tagName}, #{tagColor}, #{tagTextColor}, #{tagComment}
         )
     </insert>
 
@@ -31,6 +32,17 @@
         FROM color_tags ct
         WHERE ct.id = #{id}
     </select>
+
+    <update id="update">
+        UPDATE color_tags ct
+        <set>
+            ct.tag_name = #{param.tagName},
+            ct.tag_color = #{param.tagColor},
+            ct.tag_text_color = #{param.tagTextColor},
+            ct.tag_comment = #{param.tagComment}
+        </set>
+        WHERE ct.id = #{param.id}
+    </update>
 
     <delete id="delete">
         DELETE FROM color_tags

@@ -135,10 +135,6 @@
         UPDATE table_data td
         LEFT JOIN song_data sd on td.md5 = sd.md5 or td.sha256 = sd.sha256
         SET td.song_id = sd.id
-        <where>
-            <if test="id != null">
-                td.header_id = #{id}
-            </if>
-        </where>
+        WHERE td.header_id = #{id}
     </update>
 </mapper>

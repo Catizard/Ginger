@@ -1,17 +1,40 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.github.catizard.ginger.table.mapper.TableCategoryMapper">
-    <resultMap id="TableHeaderMap" type="com.github.catizard.ginger.table.model.TableCategory">
+    <resultMap id="TableCategoryMap" type="com.github.catizard.ginger.table.model.TableCategory">
         <result property="id" column="id" />
         <result property="name" column="name" />
         <result property="orderIndex" column="order_index" />
     </resultMap>
 
-    <select id="selectList" resultMap="TableHeaderMap">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO table_category (
+            name, order_index
+        ) VALUES (
+            #{name}, #{orderIndex}
+        )
+    </insert>
+
+    <select id="selectList" resultMap="TableCategoryMap">
         SELECT *
         FROM table_category tc
         order by tc.order_index
     </select>
+
+    <select id="findByID" resultMap="TableCategoryMap">
+        SELECT *
+        FROM table_category tc
+        WHERE tc.id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE table_category tc
+        <set>
+            tc.name = #{param.name},
+            tc.orderIndex = #{param.orderIndex},
+        </set>
+        WHERE tc.id = #{param.id}
+    </update>
 
     <update id="updateSorts">
         <foreach collection="params" item="item" separator=";">
@@ -20,4 +43,9 @@
             WHERE id = #{item.id}
         </foreach>
     </update>
+
+    <delete id="delete">
+        DELETE FROM table_category
+        WHERE id = #{id}
+    </delete>
 </mapper>

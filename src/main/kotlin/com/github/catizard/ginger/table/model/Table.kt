@@ -12,8 +12,8 @@ import com.github.catizard.ginger.util.PageRequest
 class TableImportURLVo(val url: String)
 
 class TableImportDataVo(
-    val header: TableHeader = TableHeader(),
-    val data: List<TableData> = listOf()
+    val header: TableHeader,
+    val data: List<TableData>
 )
 
 class TableAppendDataVo(
@@ -33,7 +33,7 @@ class TableHeader(
     val missingCount: Int = 0,
     val type: String = "",
     val selfhostFlag: Boolean = false,
-    val tagID: Int? = null,
+    val tagID: Int = -1,
 ) {
     constructor(table: DifficultyTable): this(
         headerURL = table.headerURL,
@@ -61,7 +61,7 @@ class TableHeaderDto(
     var categoryName: String? = null,
     var categoryOrder: Int? = null,
     val selfhostFlag: Boolean = false,
-    val tagID: Int? = null,
+    val tagID: Int = -1,
     val tagName: String = "",
     val tagColor: String = "",
     val tagTextColor: String = "",
@@ -152,7 +152,7 @@ class TableLevelEntry(
 )
 
 class QueryTableHeaderVo(
-    val type: String = "",
+    val type: String? = null,
 )
 
 class QueryTableDataVo(
@@ -175,7 +175,11 @@ class QueryTableDataVo(
 class UpdateTableHeaderVo(
     val id: Int = 0,
     val name: String,
-    val categoryID: Int? = null,
-    val tagID: Int? = null,
     val symbol: String,
+)
+
+class SwitchTableFlagsVo(
+    val id: Int = 0,
+    val type: Boolean = false,
+    val selfhostFlag: Boolean = false,
 )

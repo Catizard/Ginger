@@ -25,7 +25,13 @@ interface TableDataMapper {
      */
     fun selectLevels(headerID: Int): List<String>
 
-    fun syncSongID(id: Int?)
+    /**
+     * Sync difficult table's song_id data with song_data
+     *
+     * @param id table's id, shouldn't be null to update all data because it's too slow that
+     *  can lock up the whole database
+     */
+    fun syncSongID(id: Int)
 
     fun queryMissingDataCount(@Param("query") queryVo: QueryTableDataVo): Int
 }

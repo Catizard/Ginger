@@ -1,7 +1,10 @@
 package com.github.catizard.ginger.table.mapper
 
+import com.github.catizard.ginger.table.model.InsertTableCategoryVo
+import com.github.catizard.ginger.table.model.QueryTableCategoryVo
 import com.github.catizard.ginger.table.model.TableCategory
 import com.github.catizard.ginger.table.model.UpdateSortsVo
+import com.github.catizard.ginger.table.model.UpdateTableCategoryVo
 import org.apache.ibatis.annotations.Insert
 import org.apache.ibatis.annotations.Mapper
 import org.apache.ibatis.annotations.Options
@@ -11,17 +14,15 @@ import org.apache.ibatis.annotations.Update
 
 @Mapper
 interface TableCategoryMapper {
-    @Insert("""
-        INSERT INTO table_category (
-            name, order_index
-        ) VALUES (
-            #{name}, #{orderIndex}
-        )
-    """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     fun insert(tableCategory: TableCategory)
+
+    fun update(@Param("param") param: UpdateTableCategoryVo)
 
     fun updateSorts(@Param("params") params: List<UpdateSortsVo>)
 
-    fun selectList(): List<TableCategory>
+    fun selectList(@Param("query") query: QueryTableCategoryVo): List<TableCategory>
+
+    fun delete(@Param("id") id: Int)
+
+    fun findByID(@Param("id") id: Int): TableCategory?
 }

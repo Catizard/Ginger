@@ -1,5 +1,6 @@
-package com.github.catizard.ginger.util
+package com.github.catizard.ginger.admin
 
+import com.github.catizard.ginger.admin.service.JWTHelper
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value
@@ -10,17 +11,24 @@ import org.springframework.web.servlet.HandlerInterceptor
 
 @Component
 @Profile("prod")
-class AdminTokenInterceptor : HandlerInterceptor {
+class AdminTokenInterceptor(
+    private val jwtHelper: JWTHelper
+) : HandlerInterceptor {
     @Value($$"${ADMIN_TOKEN}")
     private val adminToken: String = ""
 
     override fun preHandle(request: HttpServletRequest, response: HttpServletResponse, handler: Any): Boolean {
         if (handler !is HandlerMethod) return true
-        if (!handler.hasMethodAnnotation(RequiresAdminToken::class.java)) return true
 
         val token = request.getHeader("X-Admin-Token")
 
         if (adminToken == token) {
+            return true
+        }
+
+        val authorization = request.getHeader("Authorization")
+
+        if (jwtHelper.validateToken(authorization)) {
             return true
         }
 
@@ -29,7 +37,3 @@ class AdminTokenInterceptor : HandlerInterceptor {
         return false
     }
 }
-
-@Retention(AnnotationRetention.RUNTIME)
-@Target(AnnotationTarget.FUNCTION)
-annotation class RequiresAdminToken

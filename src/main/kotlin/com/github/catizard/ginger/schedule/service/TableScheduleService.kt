@@ -3,7 +3,7 @@ package com.github.catizard.ginger.schedule.service
 import com.github.catizard.ginger.schedule.mapper.ScheduleLogMapper
 import com.github.catizard.ginger.schedule.model.ScheduleLog
 import com.github.catizard.ginger.table.model.QueryTableHeaderVo
-import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.table.service.TableMissingDataService
 import com.github.catizard.ginger.table.service.TableService
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -31,7 +31,7 @@ class TableScheduleService(
     @Scheduled(cron = "0 0 0 * * ?")
     fun syncTableData() {
         logger.info { "Begin to sync all table data" }
-        val headers = mutableListOf<TableHeaderDto>()
+        val headers = mutableListOf<TableHeader>()
         try {
             headers.addAll(tableService.selectHeaderList(QueryTableHeaderVo()))
         } catch (ex: Exception) {

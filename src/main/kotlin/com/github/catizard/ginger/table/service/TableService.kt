@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional
 class TableService(
     private val headerMapper: TableHeaderMapper,
     private val dataMapper: TableDataMapper,
-    private val colorTagMapper: ColorTagMapper
 ) {
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
@@ -97,7 +96,11 @@ class TableService(
         return headerMapper.queryHeaderByIDWithFullInfo(headerID).also { it?.writeDefaultCategory() }
     }
 
-    fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
+    fun selectHeaderList(queryVo: QueryTableHeaderVo): List<TableHeader> {
+        return headerMapper.selectList(queryVo)
+    }
+
+    fun selectHeaderListWithFullInfo(queryVo: QueryTableHeaderVo): List<TableHeaderDto> {
         return headerMapper.selectListWithFullInfo(queryVo)
             .also { it.forEach { header -> header.writeDefaultCategory() } }
     }
@@ -110,16 +113,24 @@ class TableService(
         return PageResponse(queryVo, count, dataList)
     }
 
+    /**
+     * Recalculate a table's coverage, more specifcially, it:
+     *
+     * - Updates song_id data of this table
+     * - Update missing_count & data_count of this table
+     */
+    @Transactional
+    fun recalculateTableCoverage(id: Int) {
+        dataMapper.syncSongID(id)
+        headerMapper.syncTableCoverage(id)
+    }
+
     fun syncCoverage(id: Int) {
         headerMapper.syncTableCoverage(id)
     }
 
     fun syncAllTableCoverage() {
         headerMapper.syncTableCoverage(null)
-    }
-
-    fun syncAllTableSongID() {
-        dataMapper.syncSongID(null)
     }
 
     fun updateHeader(updateParam: UpdateTableHeaderVo) {
@@ -139,6 +150,17 @@ class TableService(
         val data = dataMapper.selectList(QueryTableDataVo(headerID = id))
         if (data.isEmpty()) return null
         return data.map { TableDataExportDto(it) }
+    }
+
+    fun deleteTable(id: Int) {
+        headerMapper.deleteTable(id)
+    }
+
+    /**
+     * Switch the flag fields on a specified table header
+     */
+    fun switchTableFlags(param: SwitchTableFlagsVo) {
+        headerMapper.switchTableFlags(param)
     }
 
     private fun insertDataBatch(data: List<TableData>) {

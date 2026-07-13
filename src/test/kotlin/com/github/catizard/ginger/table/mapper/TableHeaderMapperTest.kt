@@ -63,25 +63,5 @@ class TableHeaderMapperTest(@Autowired private val tableHeaderMapper: TableHeade
             assertEquals(rhs.name, "NEW-NAME")
             assertEquals(rhs.symbol, "NEW-SYMBOL")
         }
-
-        @Test
-        fun `update with tag`() {
-            val header = createOneMockHeader()
-            val tag = createOneMockTag()
-
-            headerMapper.update(UpdateTableHeaderVo(
-                id = header.id,
-                name = header.name,
-                symbol = header.symbol,
-                tagID = tag.id
-            ))
-
-            val rhs = tableHeaderMapper.queryHeaderByIDWithFullInfo(header.id)
-            assertNotNull(rhs)
-            assertEquals(tag.id, rhs.tagID)
-            assertEquals(tag.tagName, rhs.tagName)
-            assertEquals(tag.tagColor, rhs.tagColor)
-            assertEquals(tag.tagTextColor, rhs.tagTextColor)
-        }
     }
 }

@@ -101,13 +101,13 @@
     <update id="syncTableCoverage">
         UPDATE table_header th
         SET data_count = (
-        SELECT COUNT(1)
-        from table_data td
-        where td.header_id = th.id
+            SELECT COUNT(1)
+            from table_data td
+            where td.header_id = th.id
         ), missing_count = (
-        SELECT COUNT(1)
-        FROM table_data td
-        WHERE td.header_id = th.id AND td.song_id is null
+            SELECT COUNT(1)
+            FROM table_data td
+            WHERE td.header_id = th.id AND td.song_id is null
         )
         <where>
             <if test="id != null">
@@ -121,10 +121,43 @@
         <set>
             th.name = #{param.name},
             th.symbol = #{param.symbol},
-            th.category_id = #{param.categoryID},
-            th.tag_id = #{param.tagID}
         </set>
         WHERE th.id = #{param.id}
+    </update>
+
+    <update id="updateTag">
+        UPDATE table_header th
+        <set>
+            th.tag_id = #{tagID}
+        </set>
+        WHERE th.id = #{headerID}
+    </update>
+
+    <update id="updateCategory">
+        UPDATE table_header th
+        <set>
+            th.category_id = #{categoryID}
+        </set>
+        WHERE th.id = #{headerID}
+    </update>
+
+    <update id="switchTableFlags">
+        UPDATE table_header th
+        <set>
+            <if test="flags.type">
+                SET th.type = CASE th.type
+                    WHEN 'TABLE' THEN 'EVENT'
+                    WHEN 'EVENT' THEN 'TABLE'
+                END
+            </if>
+            <if test="flags.selfhostFlag">
+                SET th.selfhost_flag = CASE th.selfhost_flag
+                    WHEN 0 THEN 1
+                    WHEN 1 THEN 0
+                END
+            </if>
+        </set>
+        WHERE th.id = #{headerID}
     </update>
 
     <delete id="deleteTable">

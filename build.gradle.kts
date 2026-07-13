@@ -52,6 +52,12 @@ dependencies {
     testImplementation("org.testcontainers:mariadb:1.17.4")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // JJWT
+    implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
+    // BCRYPT
+    implementation("org.mindrot:jbcrypt:0.4")
 }
 
 kotlin {
