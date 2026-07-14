@@ -3,7 +3,6 @@ CREATE TABLE `file_entries`
     `id`              int(11)     NOT NULL AUTO_INCREMENT,
     `shard_md5`       varchar(50) NOT NULL,
     `file_name`       text    DEFAULT NULL,
-    `local_directory` text    DEFAULT NULL,
     `file_size`       int(11) DEFAULT NULL,
     `directory_id`    varchar(50) NOT NULL,
     PRIMARY KEY (`id`),

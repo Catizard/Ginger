@@ -89,7 +89,6 @@ abstract class BaseMariaDBTest {
     data class TestDataPattern(
         val fileName: String,
         val shardMD5: String,
-        val localDirectory: String,
         val directoryID: String,
         val md5: String,
         val sha256: String,
@@ -105,7 +104,6 @@ abstract class BaseMariaDBTest {
                 return TestDataPattern(
                     fileName = "${prefix}-FILENAME",
                     shardMD5 = "${prefix}-SHARDMD5",
-                    localDirectory = "${prefix}-LOCALDIRECTORY",
                     directoryID = "${prefix}-DIRECTORYID",
                     md5 = "${prefix}-MD5",
                     sha256 = "${prefix}-SHA256",
@@ -139,7 +137,6 @@ abstract class BaseMariaDBTest {
             val fe = FileEntry(
                 shardMD5 = "${dataPattern.shardMD5}-${i}",
                 fileName = "${dataPattern.fileName}-${i}",
-                localDirectory = "${dataPattern.localDirectory}-${i}",
                 fileSize = 10L,
                 directoryID = "${dataPattern.directoryID}-${i}",
             )

@@ -12,17 +12,15 @@ data class FileEntry(
     val id: Int = 0,
     val shardMD5: String,
     val fileName: String,
-    val localDirectory: String,
     val fileSize: Long,
     val directoryID: String,
 ) {
     // Make mybatis happy
-    constructor(): this(shardMD5 = "", fileName = "", localDirectory = "", fileSize = 0, directoryID = "")
+    constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "")
 
     constructor(pkg: RegisterPackageVo): this(
         shardMD5 = pkg.shardMD5,
         fileName = pkg.fileName,
-        localDirectory = pkg.localDirectory,
         fileSize = pkg.fileSize,
         directoryID = pkg.directoryID,
     )
@@ -62,9 +60,6 @@ class RegisterPackageVo {
 
     @JsonProperty("PackageName")
     val fileName: String = ""
-
-    @JsonProperty("LocalDirectory")
-    val localDirectory: String = ""
 
     @JsonProperty("FileSize")
     val fileSize: Long = 0
