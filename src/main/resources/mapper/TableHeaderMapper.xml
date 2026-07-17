@@ -60,7 +60,7 @@
                 AND th.type = #{query.type}
             </if>
             <if test='query.headerIDs != null'>
-                AND th.id in ( -1,
+                AND th.id in ( -1
                     <foreach collection="query.headerIDs" open="," separator="," item="id">
                         #{id}
                     </foreach>
