@@ -1,12 +1,26 @@
-package com.github.catizard.ginger.table
+package com.github.catizard.ginger.table.controller
 
-import com.github.catizard.ginger.table.model.*
+import com.github.catizard.ginger.table.model.DownloadableTableDataDto
+import com.github.catizard.ginger.table.model.QueryTableDataVo
+import com.github.catizard.ginger.table.model.QueryTableHeaderVo
+import com.github.catizard.ginger.table.model.QueryTableMissingDataVo
+import com.github.catizard.ginger.table.model.TableDataExportDto
+import com.github.catizard.ginger.table.model.TableHeader
+import com.github.catizard.ginger.table.model.TableHeaderDto
+import com.github.catizard.ginger.table.model.TableHeaderExportDto
+import com.github.catizard.ginger.table.model.TableLevelEntry
+import com.github.catizard.ginger.table.model.TableMissingData
 import com.github.catizard.ginger.table.service.TableMissingDataService
 import com.github.catizard.ginger.table.service.TableService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 
 /**
  * TableController serves for managing the difficult table data on server

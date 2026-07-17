@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.table.mapper.SpecialTableMapper">
+    <resultMap id="SpecialTableMap" type="com.github.catizard.ginger.table.model.SpecialTable">
+        <result property="id" column="id" />
+        <result property="headerID" column="header_id" />
+    </resultMap>
+
+    <resultMap id="SpecialTableDtoMap" type="com.github.catizard.ginger.table.model.SpecialTableDto">
+        <result property="id" column="id"/>
+        <result property="headerID" column="header_id" />
+        <result property="tableName" column="table_name" />
+        <result property="tableType" column="table_type" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id">
+        INSERT INTO special_tables (header_id)
+        VALUES (#{headerID})
+    </insert>
+
+    <select id="selectList" resultMap="SpecialTableMap">
+        SELECT *
+        FROM special_tables st
+    </select>
+
+    <delete id="delete">
+        DELETE FROM special_tables
+        WHERE id = #{id}
+    </delete>
+</mapper>
