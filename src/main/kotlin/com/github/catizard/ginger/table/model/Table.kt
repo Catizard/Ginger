@@ -153,7 +153,7 @@ class TableLevelEntry(
 
 class QueryTableHeaderVo(
     val type: String? = null,
-    val headerIDs: List<Int> = listOf()
+    val headerIDs: List<Int>? = null
 )
 
 class QueryTableDataVo(
