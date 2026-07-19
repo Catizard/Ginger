@@ -171,7 +171,7 @@
                 END
             </if>
         </set>
-        WHERE th.id = #{headerID}
+        WHERE th.id = #{flags.headerID}
     </update>
 
     <delete id="deleteTable">

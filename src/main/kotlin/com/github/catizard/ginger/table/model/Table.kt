@@ -31,7 +31,7 @@ class TableHeader(
     val levelOrders: String = "",
     val dataCount: Int = 0,
     val missingCount: Int = 0,
-    val type: String = "",
+    val type: String = "TABLE",
     val selfhostFlag: Boolean = false,
     val tagID: Int = -1,
 ) {
