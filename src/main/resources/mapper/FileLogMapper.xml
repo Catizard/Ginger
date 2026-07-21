@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.files.mapper.FileLogMapper">
+    <resultMap id="FileLogMap" type="com.github.catizard.ginger.files.model.FileLog">
+        <result property="id" column="id" />
+        <result property="type" column="type" />
+        <result property="fileName" column="file_name" />
+        <result property="fileSize" column="file_size" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO file_logs (
+            type, file_name, file_size, create_time
+        ) VALUES (
+            #{type}, #{fileName}, #{fileSize}, #{createTime}
+        )
+    </insert>
+
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO file_logs (
+            type, file_name, file_size, create_time
+        ) VALUES
+        <foreach collection="data" separator="," item="item">
+            (#{item.type}, #{item.fileName}, #{item.fileSize}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <select id="selectList" resultMap="FileLogMap">
+        SELECT *
+        FROM file_logs fl
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT COUNT(1)
+        FROM file_logs fl
+    </select>
+
+    <delete id="delete">
+        DELETE FROM file_logs
+        WHERE id = #{id}
+    </delete>
+</mapper>

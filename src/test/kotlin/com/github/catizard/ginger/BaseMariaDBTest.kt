@@ -2,7 +2,7 @@ package com.github.catizard.ginger
 
 import bms.table.DifficultyTableElement
 import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.DefaultTestDataPattern
-import com.github.catizard.ginger.files.FileEntry
+import com.github.catizard.ginger.files.model.FileEntry
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.SongData

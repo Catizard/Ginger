@@ -1,15 +1,12 @@
 package com.github.catizard.ginger.storage.service
 
-import com.github.catizard.ginger.files.FileEntry
 import com.github.catizard.ginger.storage.FSPath
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpHeaders
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import org.springframework.web.util.UriUtils
 import java.io.FileNotFoundException
-import java.util.Base64
 
 @Service
 class StorageService(@Value($$"${storage.api.key}") private val apiKey: String) {

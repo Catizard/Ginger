@@ -1,6 +1,6 @@
 package com.github.catizard.ginger.song.model
 
-import com.github.catizard.ginger.files.RegisterModelVo
+import com.github.catizard.ginger.files.model.RegisterModelVo
 
 class SongData(
     val id: Int = 0,

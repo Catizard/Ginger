@@ -1,8 +1,8 @@
 package com.github.catizard.ginger.admin.controller
 
-import com.github.catizard.ginger.files.FileEntryDto
+import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
-import com.github.catizard.ginger.files.RegisterPackageVo
+import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FilesService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping

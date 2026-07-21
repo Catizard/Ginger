@@ -1,4 +1,4 @@
-package com.github.catizard.ginger.files
+package com.github.catizard.ginger.files.model
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties

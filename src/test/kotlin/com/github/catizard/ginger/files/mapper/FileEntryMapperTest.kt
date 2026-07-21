@@ -2,7 +2,7 @@ package com.github.catizard.ginger.files.mapper
 
 import com.github.catizard.ginger.BaseMariaDBTest
 import com.github.catizard.ginger.BaseMariaDBTest.TestDataPattern.Companion.DefaultTestDataPattern
-import com.github.catizard.ginger.files.QueryFileEntryVo
+import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.table.mapper.TableDataMapper

@@ -1,11 +1,14 @@
 package com.github.catizard.ginger.files.service
 
-import com.github.catizard.ginger.files.FileEntry
-import com.github.catizard.ginger.files.FileEntryDto
+import com.github.catizard.ginger.files.model.FileEntry
+import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
-import com.github.catizard.ginger.files.QueryFileEntryVo
-import com.github.catizard.ginger.files.RegisterPackageVo
+import com.github.catizard.ginger.files.model.QueryFileEntryVo
+import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
+import com.github.catizard.ginger.files.mapper.FileLogMapper
+import com.github.catizard.ginger.files.model.FileLog
+import com.github.catizard.ginger.files.model.QueryFileLogVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
@@ -18,6 +21,7 @@ import org.springframework.web.util.UriUtils
 @Service
 class FilesService(
     val mapper: FileEntryMapper,
+    val fileLogService: FileLogService,
     val storageService: StorageService,
     val songDataMapper: SongDataMapper
 ) {
@@ -77,6 +81,7 @@ class FilesService(
      */
     @Transactional
     fun registerPackage(candidate: RegisterPackageVo) {
+        fileLogService.insertUploadLog(candidate.fileSize, candidate.fileName)
         val fileEntry = FileEntry(candidate)
         validateBeforeInsert(fileEntry)
         mapper.insert(fileEntry)
@@ -120,6 +125,19 @@ class FilesService(
     fun delete(md5s: List<String>) {
         if (md5s.isEmpty()) return
         val entries = mapper.selectList(QueryFileEntryVo(md5s = md5s))
+
+        if (entries.isEmpty()) {
+            return
+        }
+
+        if (entries.size == 1) {
+            fileLogService.insertDeleteLog(entries[0].fileSize, entries[0].fileName)
+            mapper.delete(entries[0].id)
+            songDataMapper.deleteByEntryID(entries[0].id)
+            return
+        }
+
+        fileLogService.insertDeleteLogs(entries.map { entry -> Pair(entry.fileSize, entry.fileName) })
         val ids = entries.map { it.id }
         mapper.deleteBatch(ids)
         songDataMapper.deleteByEntryIDs(ids)
@@ -127,6 +145,8 @@ class FilesService(
 
     @Transactional
     fun delete(id: Int) {
+        val entry = mapper.findByID(id) ?: return
+        fileLogService.insertDeleteLog(fileSize = entry.fileSize, fileName = entry.fileName)
         mapper.delete(id)
         songDataMapper.deleteByEntryID(id)
     }

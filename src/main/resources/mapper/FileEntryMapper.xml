@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.github.catizard.ginger.files.mapper.FileEntryMapper">
-    <resultMap id="FileEntryMap" type="com.github.catizard.ginger.files.FileEntry">
+    <resultMap id="FileEntryMap" type="com.github.catizard.ginger.files.model.FileEntry">
         <result property="id" column="id" />
         <result property="shardMD5" column="shard_md5" />
         <result property="fileName" column="file_name" />
@@ -149,6 +149,12 @@
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
         </if>
+    </select>
+
+    <select id="findByID" resultMap="FileEntryMap">
+        SELECT *
+        FROM file_entries fe
+        WHERE fe.id = #{id}
     </select>
 
     <delete id="delete">

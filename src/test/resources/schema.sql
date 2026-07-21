@@ -115,4 +115,14 @@ CREATE TABLE `color_tags`
     `tag_text_color` varchar(10)  NOT NULL,
     `tag_comment`    varchar(128) DEFAULT NULL,
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `file_logs`
+(
+    `id`          int(11)     NOT NULL AUTO_INCREMENT,
+    `type`        varchar(15) NOT NULL COMMENT 'UPLOAD | DELETE',
+    `file_name`   text        NOT NULL,
+    `file_size`   int(11)     NOT NULL,
+    `create_time` datetime    NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
