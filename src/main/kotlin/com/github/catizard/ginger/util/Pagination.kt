@@ -18,6 +18,7 @@ class PageResponse<T> {
     val pageSize: Int
     val pageCount: Int
     val data: T?
+    val total: Int
 
     constructor(vo: HasPage?, count: Int = 0, data: T? = null) : this(vo?.getPageRequest(), count, data)
 
@@ -30,5 +31,6 @@ class PageResponse<T> {
             0
         }
         this.data = data
+        this.total = count
     }
 }
