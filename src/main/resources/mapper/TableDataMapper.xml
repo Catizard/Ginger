@@ -133,7 +133,11 @@
 
     <update id="syncSongID">
         UPDATE table_data td
-        LEFT JOIN song_data sd on td.md5 = sd.md5 or td.sha256 = sd.sha256
+        LEFT JOIN song_data sd on td.md5 = sd.md5
+        SET td.song_id = sd.id
+        WHERE td.header_id = #{id};
+        UPDATE table_data td
+        LEFT JOIN song_data sd on td.sha256 = sd.sha256
         SET td.song_id = sd.id
         WHERE td.header_id = #{id}
     </update>

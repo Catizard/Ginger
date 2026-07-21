@@ -159,19 +159,19 @@
         UPDATE table_header th
         <set>
             <if test="flags.type">
-                SET th.type = CASE th.type
+                th.type = CASE th.type
                     WHEN 'TABLE' THEN 'EVENT'
                     WHEN 'EVENT' THEN 'TABLE'
                 END
             </if>
             <if test="flags.selfhostFlag">
-                SET th.selfhost_flag = CASE th.selfhost_flag
+                th.selfhost_flag = CASE th.selfhost_flag
                     WHEN 0 THEN 1
                     WHEN 1 THEN 0
                 END
             </if>
         </set>
-        WHERE th.id = #{flags.headerID}
+        WHERE th.id = #{flags.id}
     </update>
 
     <delete id="deleteTable">
