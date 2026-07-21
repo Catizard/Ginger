@@ -30,6 +30,7 @@ class TableScheduleService(
      */
     @Scheduled(cron = "0 0 0 * * ?")
     fun syncTableData() {
+        // 1) sync each table's contents: what's inside this table
         logger.info { "Begin to sync all table data" }
         val headers = mutableListOf<TableHeader>()
         try {
@@ -60,45 +61,63 @@ class TableScheduleService(
                 mapper.update(syncContentLog)
             }
 
-            val syncSongIDLog = ScheduleLog.createSyncSongIDLog(header.id)
-            mapper.insert(syncSongIDLog)
-            try {
-                tableService.syncSongID(header.id)
-                syncSongIDLog.markSuccess()
-            } catch (ex: Exception) {
-                logger.error(ex) { "Failed to sync ${header.name}'s song id" }
-                syncSongIDLog.recordException(ex)
-            }
-            mapper.update(syncSongIDLog)
-
-            val syncCoverageLog = ScheduleLog.createSyncTableCoverageLog(header.id)
-            mapper.insert(syncCoverageLog)
-            try {
-                tableService.syncCoverage(header.id)
-                syncCoverageLog.markSuccess()
-            } catch (ex: Exception) {
-                logger.error(ex) { "Failed to refresh ${header.name}'s coverage" }
-                syncCoverageLog.recordException(ex)
-            }
-            mapper.update(syncCoverageLog)
-
-            logger.info { "End to sync ${header.name}'s data" }
+            logger.info { "End syncing ${header.name}'s data" }
         }
 
-        logger.info { "Begin to update missing sabuns" }
+        // 2) Rebuild all table's song_id, we first clear the hanging data and then updating the missing ones
+        logger.info { "Begin to clean all hanging song_id" }
+        val cleanSongIDLog = ScheduleLog.createCleanSongIDLog()
+        mapper.insert(cleanSongIDLog)
+        try {
+            tableService.cleanHangingSongID()
+            cleanSongIDLog.markSuccess()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Failed to clean hanging song id" }
+            cleanSongIDLog.recordException(ex)
+        }
+        mapper.update(cleanSongIDLog)
+        logger.info { "End cleaning all hanging song id" }
 
+        logger.info { "Begin to sync all table's song id" }
+        val syncSongIDLog = ScheduleLog.createSyncSongIDLog()
+        mapper.insert(syncSongIDLog)
+        try {
+            tableService.syncSongID(null)
+            syncSongIDLog.markSuccess()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Failed to sync all table's song id" }
+            syncSongIDLog.recordException(ex)
+        }
+        mapper.update(syncSongIDLog)
+        logger.info { "End syncing all table's song id" }
+
+        // 3) Refresh all table's coverage
+        logger.info { "Begining to refresh all table's coverage" }
+        val syncCoverageLog = ScheduleLog.createSyncTableCoverageLog()
+        mapper.insert(syncCoverageLog)
+        try {
+            tableService.syncCoverage(null)
+            syncCoverageLog.markSuccess()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Failed to refresh all table's coverage" }
+            syncCoverageLog.recordException(ex)
+        }
+        mapper.update(syncCoverageLog)
+        logger.info { "End syncing all table's data" }
+
+        // 4) Rebuild missing sabuns
+        logger.info { "Begin to update missing sabuns" }
         val recordMissingSabunsLog = ScheduleLog.createRecordMissingSabunsLog()
         mapper.insert(recordMissingSabunsLog)
         try {
             tableMissingDataService.updateMissingSabuns()
             recordMissingSabunsLog.markSuccess()
         } catch (ex: Exception) {
-            logger.error(ex) { "Failed to query missing sabuns" }
+            logger.error(ex) { "Failed to update missing sabuns" }
             recordMissingSabunsLog.recordException(ex)
         }
         mapper.update(recordMissingSabunsLog)
-
-        logger.info { "End to update missing sabuns" }
+        logger.info { "End updating missing sabuns" }
     }
 
     fun insert(log: ScheduleLog) {

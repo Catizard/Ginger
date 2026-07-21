@@ -76,7 +76,12 @@ class TableService(
     }
 
     @Transactional
-    fun syncSongID(id: Int) {
+    fun cleanHangingSongID() {
+        dataMapper.cleanHangingSongID()
+    }
+
+    @Transactional
+    fun syncSongID(id: Int?) {
         dataMapper.syncSongID(id)
     }
 
@@ -125,7 +130,7 @@ class TableService(
         headerMapper.syncTableCoverage(id)
     }
 
-    fun syncCoverage(id: Int) {
+    fun syncCoverage(id: Int?) {
         headerMapper.syncTableCoverage(id)
     }
 

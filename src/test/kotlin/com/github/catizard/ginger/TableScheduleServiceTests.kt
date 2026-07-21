@@ -7,8 +7,8 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.annotation.Rollback
 import org.springframework.transaction.annotation.Transactional
 
-@SpringBootTest
-abstract class TableScheduleServiceTests {
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class TableScheduleServiceTests {
     @Autowired
     private lateinit var service: TableScheduleService
 

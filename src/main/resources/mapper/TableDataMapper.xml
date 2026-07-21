@@ -131,14 +131,35 @@
         </foreach>
     </delete>
 
+    <update id="cleanHangingSongID">
+        UPDATE table_data td
+        SET td.song_id = null
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM song_data sd
+            WHERE td.song_id = sd.id
+        ) AND td.song_id is not null
+    </update>
+
     <update id="syncSongID">
         UPDATE table_data td
         LEFT JOIN song_data sd on td.md5 = sd.md5
         SET td.song_id = sd.id
-        WHERE td.header_id = #{id};
+        <where>
+            td.song_id is null
+            <if test="id != null and id != ''">
+                td.header_id = #{id};
+            </if>
+        </where>
+        ;
         UPDATE table_data td
         LEFT JOIN song_data sd on td.sha256 = sd.sha256
         SET td.song_id = sd.id
-        WHERE td.header_id = #{id}
+        <where>
+            td.song_id is null
+            <if test="id != null and id != ''">
+                td.header_id = #{id}
+            </if>
+        </where>
     </update>
 </mapper>

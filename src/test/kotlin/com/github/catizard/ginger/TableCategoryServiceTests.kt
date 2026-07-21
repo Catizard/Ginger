@@ -1,5 +1,7 @@
 package com.github.catizard.ginger
 
+import com.github.catizard.ginger.table.model.InsertTableCategoryVo
+import com.github.catizard.ginger.table.model.QueryTableCategoryVo
 import com.github.catizard.ginger.table.model.TableCategory
 import com.github.catizard.ginger.table.model.UpdateSortsVo
 import com.github.catizard.ginger.table.service.TableCategoryService
@@ -25,7 +27,7 @@ class TableCategoryServiceTests : BaseMariaDBTest() {
     @Test
     fun simpleInsertAndQuery() {
         service.insert(TableCategory(name = "test", orderIndex = 1))
-        val categories = service.selectList()
+        val categories = service.selectList(QueryTableCategoryVo())
         assertEquals(1, categories.size, "categories size is not equal")
         val justInserted = categories[0]
         assertEquals("test", justInserted.name)
@@ -47,7 +49,7 @@ class TableCategoryServiceTests : BaseMariaDBTest() {
             )
         )
 
-        val categories = service.selectList()
+        val categories = service.selectList(QueryTableCategoryVo())
         assertEquals(2, categories.size, "categories size is not equal")
         assertEquals("first", categories[1].name)
         assertEquals("second", categories[0].name)

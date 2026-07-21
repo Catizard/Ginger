@@ -19,6 +19,10 @@ class TableCategoryService(
         mapper.insert(category)
     }
 
+    fun insert(category: TableCategory) {
+        mapper.insert(category)
+    }
+
     fun findByID(id: Int): TableCategory? {
         return mapper.findByID(id)
     }

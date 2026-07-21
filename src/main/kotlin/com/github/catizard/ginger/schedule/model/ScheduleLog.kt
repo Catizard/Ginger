@@ -37,16 +37,20 @@ class ScheduleLog(
             return ScheduleLog(affectID = headerID, type = ScheduleTaskType.SYNC_TABLE_CONTENTS)
         }
 
-        fun createSyncTableCoverageLog(headerID: Int): ScheduleLog {
-            return ScheduleLog(affectID = headerID, type = ScheduleTaskType.SYNC_TABLE_COVERAGE)
+        fun createSyncTableCoverageLog(): ScheduleLog {
+            return ScheduleLog(type = ScheduleTaskType.SYNC_TABLE_COVERAGE)
         }
 
         fun createRecordMissingSabunsLog(): ScheduleLog {
             return ScheduleLog(type = ScheduleTaskType.RECORD_MISSING_SABUNS)
         }
 
-        fun createSyncSongIDLog(headerID: Int): ScheduleLog {
-            return ScheduleLog(affectID = headerID, type = ScheduleTaskType.SYNC_SONG_ID)
+        fun createSyncSongIDLog(): ScheduleLog {
+            return ScheduleLog(type = ScheduleTaskType.SYNC_SONG_ID)
+        }
+
+        fun createCleanSongIDLog(): ScheduleLog {
+            return ScheduleLog(type = ScheduleTaskType.CLEAN_SONG_ID)
         }
     }
 }
@@ -56,6 +60,7 @@ enum class ScheduleTaskType {
     SYNC_TABLE_CONTENTS,
     SYNC_TABLE_COVERAGE,
     RECORD_MISSING_SABUNS,
-    SYNC_SONG_ID
+    SYNC_SONG_ID,
+    CLEAN_SONG_ID
 }
 
