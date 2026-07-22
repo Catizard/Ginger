@@ -104,7 +104,7 @@ data class FileEntryDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
-    val createTime: Instant,
+    val createTime: Instant? = null,
     val downloadURL: String,
     val songs: List<SongData> = emptyList(),
 ) {

@@ -23,7 +23,7 @@ class StorageService(
 
     companion object {
         private const val API_ENDPOINT = "https://pixeldrain.net/api"
-        private const val ROOT_DIRECTORY = "/me/BMS";
+        private const val ROOT_DIRECTORY = "BMS";
     }
 
     fun fsGetRoot(): FSPath {
@@ -36,7 +36,7 @@ class StorageService(
 
     fun fsRemove(path: String) {
         restClient.delete()
-            .uri(fsPathURL(path))
+            .uri(fsPathURL("${ROOT_DIRECTORY}/${path}"))
             .exchange { _, response ->
                 val statusCode = response.statusCode
                 if (statusCode.isError) {
@@ -54,11 +54,7 @@ class StorageService(
         } else {
             path
         }
-        return "/filesystem/${fsEncodePath(path)}"
-    }
-
-    private fun fsEncodePath(path: String): String {
-        return path.split("/").joinToString("/") { UriUtils.encodePathSegment(it, Charsets.UTF_8) }
+        return "/filesystem/me${path}"
     }
 }
 

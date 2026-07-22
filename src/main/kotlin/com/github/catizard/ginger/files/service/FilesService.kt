@@ -161,7 +161,7 @@ class FilesService(
     @Transactional
     fun fullDelete(id: Int) {
         val entry = mapper.findByID(id) ?: return
-        storageService.fsRemove("${entry.directoryID}/${entry.fileName}")
+        storageService.fsRemove("${entry.shardMD5.substring(0, 2)}/${entry.fileName}")
         delete(id)
     }
 
