@@ -1,15 +1,8 @@
 package com.github.catizard.ginger.files.service
 
-import com.github.catizard.ginger.files.model.FileEntry
-import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
-import com.github.catizard.ginger.files.model.QueryFileEntryVo
-import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
-import com.github.catizard.ginger.files.mapper.FileLogMapper
-import com.github.catizard.ginger.files.model.FileEntryOrderColumns
-import com.github.catizard.ginger.files.model.FileLog
-import com.github.catizard.ginger.files.model.QueryFileLogVo
+import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
@@ -19,13 +12,14 @@ import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.util.UriUtils
+import tools.jackson.databind.ObjectMapper
 
 @Service
 class FilesService(
     val mapper: FileEntryMapper,
     val fileLogService: FileLogService,
     val storageService: StorageService,
-    val songDataMapper: SongDataMapper
+    val songDataMapper: SongDataMapper,
 ) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
@@ -41,7 +35,9 @@ class FilesService(
         val fileEntries = mapper.selectList(queryVo, orderBy, orderDirection)
         if (fileEntries.isEmpty()) return PageResponse(queryVo, 0, listOf())
         val count = mapper.selectCount(queryVo)
-        return PageResponse(queryVo, count, fileEntries.map { FileEntryDto(it, emptyList(), DOWNLOAD_URL_BASE)})
+        return PageResponse(queryVo, count, fileEntries.map {
+            FileEntryDto(it, emptyList(),  DOWNLOAD_URL_BASE)}
+        )
     }
 
     /**
@@ -54,6 +50,7 @@ class FilesService(
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
+
         return FileEntryDto(entry, songs, DOWNLOAD_URL_BASE)
     }
 

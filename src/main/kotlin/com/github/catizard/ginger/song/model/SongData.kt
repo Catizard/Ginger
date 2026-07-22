@@ -6,6 +6,7 @@ class SongData(
     val id: Int = 0,
     val md5: String = "",
     val sha256: String = "",
+    val fileName: String = "",
     var entryID: Int = 0,
     val title: String = "",
     val subTitle: String = "",
@@ -20,6 +21,7 @@ class SongData(
         subTitle = registerModelVo.subTitle,
         artist = registerModelVo.artist,
         subArtist = registerModelVo.subArtist,
+        fileName = registerModelVo.fileName,
         entryID = entryID,
     )
 }

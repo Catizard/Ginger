@@ -25,7 +25,7 @@ class AdminFilesController(
      */
     @PostMapping("/register/package")
     fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
-        if (queryVo.models.isEmpty()) return ResponseEntity.internalServerError().build()
+        if (queryVo.models.isEmpty() || queryVo.fileManifest.isEmpty()) return ResponseEntity.internalServerError().build()
         if (queryVo.models.any { it.md5.isEmpty() || it.sha256.isEmpty() }) return ResponseEntity.internalServerError().build()
         service.registerPackage(queryVo)
         return ResponseEntity.ok().build()

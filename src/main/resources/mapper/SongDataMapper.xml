@@ -5,6 +5,7 @@
         <result property="id" column="id" />
         <result property="md5" column="md5" />
         <result property="sha256" column="sha256" />
+        <result property="fileName" column="flie_name" />
         <result property="entryID" column="entry_id" />
         <result property="title" column="title" />
         <result property="subTitle" column="sub_title" />
@@ -14,10 +15,10 @@
 
     <insert id="insertBatch">
         INSERT INTO song_data (
-            md5, sha256, entry_id, title, sub_title, artist, sub_artist
+            md5, sha256, file_name, entry_id, title, sub_title, artist, sub_artist
         ) VALUES
         <foreach collection="data" separator="," item="item">
-            (#{item.md5}, #{item.sha256}, #{item.entryID}, #{item.title}, #{item.subTitle}, #{item.artist}, #{item.subArtist})
+            (#{item.md5}, #{item.sha256}, #{item.fileName}, #{item.entryID}, #{item.title}, #{item.subTitle}, #{item.artist}, #{item.subArtist})
         </foreach>
     </insert>
 

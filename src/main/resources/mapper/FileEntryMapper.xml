@@ -7,14 +7,15 @@
         <result property="fileName" column="file_name" />
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
+        <result property="fileManifest" column="file_manifest" typeHandler="com.github.catizard.ginger.util.JsonMapTypeHandler" />
         <result property="createTime" column="create_time" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_entries (
-            shard_md5, file_name, file_size, directory_id, create_time
+            shard_md5, file_name, file_size, file_manifest, directory_id, create_time
         ) VALUES (
-            #{shardMD5}, #{fileName}, #{fileSize}, #{directoryID}, #{createTime}
+            #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{directoryID}, #{createTime}
         )
     </insert>
 

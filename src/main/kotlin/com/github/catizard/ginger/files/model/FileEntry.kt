@@ -15,6 +15,7 @@ data class FileEntry(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
+    val fileManifest: Map<String, Int> = emptyMap(),
     val createTime: Instant = Instant.now()
 ) {
     // Make mybatis happy
@@ -24,6 +25,7 @@ data class FileEntry(
         shardMD5 = pkg.shardMD5,
         fileName = pkg.fileName,
         fileSize = pkg.fileSize,
+        fileManifest = pkg.fileManifest,
         directoryID = pkg.directoryID,
     )
 }
@@ -75,6 +77,9 @@ class RegisterPackageVo {
 
     @JsonProperty("Models")
     val models: List<RegisterModelVo> = emptyList()
+
+    @JsonProperty("FileManifest")
+    val fileManifest: Map<String, Int> = emptyMap()
 }
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -96,6 +101,9 @@ class RegisterModelVo {
 
     @JsonProperty("SubArtist")
     val subArtist: String = ""
+
+    @JsonProperty("FileName")
+    val fileName: String = ""
 }
 
 data class FileEntryDto(
@@ -104,6 +112,7 @@ data class FileEntryDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
+    val fileManifest: Map<String, Int>,
     val createTime: Instant? = null,
     val downloadURL: String,
     val songs: List<SongData> = emptyList(),
@@ -113,6 +122,7 @@ data class FileEntryDto(
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
         fileSize = fileEntry.fileSize,
+        fileManifest = fileEntry.fileManifest,
         directoryID = fileEntry.directoryID,
         createTime = fileEntry.createTime,
         downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName),
