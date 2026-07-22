@@ -7,12 +7,14 @@ import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.mapper.FileLogMapper
+import com.github.catizard.ginger.files.model.FileEntryOrderColumns
 import com.github.catizard.ginger.files.model.FileLog
 import com.github.catizard.ginger.files.model.QueryFileLogVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.storage.service.StorageService
+import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -34,7 +36,9 @@ class FilesService(
     }
 
     fun selectList(queryVo: QueryFileEntryVo): PageResponse<List<FileEntryDto>> {
-        val fileEntries = mapper.selectList(queryVo)
+        val orderBy = FileEntryOrderColumns.valueOf(queryVo.orderBy)
+        val orderDirection = OrderDirection.valueOf(queryVo.orderDirection)
+        val fileEntries = mapper.selectList(queryVo, orderBy, orderDirection)
         if (fileEntries.isEmpty()) return PageResponse(queryVo, 0, listOf())
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map { FileEntryDto(it, emptyList(), DOWNLOAD_URL_BASE)})
@@ -149,6 +153,16 @@ class FilesService(
         fileLogService.insertDeleteLog(fileSize = entry.fileSize, fileName = entry.fileName)
         mapper.delete(id)
         songDataMapper.deleteByEntryID(id)
+    }
+
+    /**
+     * Delete a package and its actual storage
+     */
+    @Transactional
+    fun fullDelete(id: Int) {
+        val entry = mapper.findByID(id) ?: return
+        storageService.fsRemove("${entry.directoryID}/${UriUtils.encodePathSegment(entry.fileName, "UTF-8")}")
+        delete(id)
     }
 
     private fun validateBeforeInsert(fileEntry: FileEntry) {

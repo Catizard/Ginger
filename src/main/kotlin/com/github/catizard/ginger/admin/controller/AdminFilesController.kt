@@ -40,8 +40,10 @@ class AdminFilesController(
     }
 
     /**
-     * Delete a registered package. This endpoint doesn't delete the file that's actually stored on the storage service
+     * Delete registered package by sabun's md5 hash list. This package can delete 0 or multiple packages, this behavior
+     *  is designed to potienly remove the duplicate packages.
      *
+     * This endpoint doesn't delete the file that's actually stored in the storage service
      * TODO: Change parameter from md5 list to id list
      *
      * @param md5s md5 list of the sabuns that wants to be deleted
@@ -52,9 +54,26 @@ class AdminFilesController(
         return ResponseEntity.ok().build()
     }
 
+    /**
+     * Delete a registered package.
+     *
+     * This endpoint doesn't delete the file that's actually stored in the storage service, for such ability, see
+     *  [fullDelete] instead
+     */
     @GetMapping("/delete/{id}")
     fun delete(@PathVariable id: Int): ResponseEntity<Unit> {
         service.delete(id)
+        return ResponseEntity.ok().build()
+    }
+
+    /**
+     * Delete a registered package and its storage in the storage service. This endpoint doesn't ensure the delete is
+     *  success or nothing. It's possible that the actual storage has been deleted but the server still stores the index
+     *  to this package.
+     */
+    @GetMapping("/fullDelete/{id}")
+    fun fullDelete(@PathVariable id: Int): ResponseEntity<Unit> {
+        service.fullDelete(id)
         return ResponseEntity.ok().build()
     }
 

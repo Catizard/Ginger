@@ -48,6 +48,10 @@ class QueryFileEntryVo(
     val md5: String? = null,
     val directoryID: String? = null,
     val md5s: List<String>? = null,
+
+    // order
+    val orderBy: String? = null,
+    val orderDirection: String? = null,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {
@@ -116,3 +120,19 @@ data class FileEntryDto(
     )
 }
 
+enum class FileEntryOrderColumns(
+    val property: String,
+    val column: String,
+) {
+    FILE_SIZE("fileSize", "file_size"),
+    CREATE_TIME("createTime", "create_time");
+
+    companion object {
+        fun valueOf(orderBy: String?): FileEntryOrderColumns? {
+            if (orderBy == null) return null
+            return entries.find {
+                it.property == orderBy
+            }
+        }
+    }
+}
