@@ -7,6 +7,7 @@ import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
+import java.time.Instant
 
 data class FileEntry(
     val id: Int = 0,
@@ -14,6 +15,7 @@ data class FileEntry(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
+    val createTime: Instant = Instant.now()
 ) {
     // Make mybatis happy
     constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "")
@@ -98,6 +100,7 @@ data class FileEntryDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
+    val createTime: Instant,
     val downloadURL: String,
     val songs: List<SongData> = emptyList(),
 ) {
@@ -107,6 +110,7 @@ data class FileEntryDto(
         fileName = fileEntry.fileName,
         fileSize = fileEntry.fileSize,
         directoryID = fileEntry.directoryID,
+        createTime = fileEntry.createTime,
         downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName),
         songs = songs,
     )
