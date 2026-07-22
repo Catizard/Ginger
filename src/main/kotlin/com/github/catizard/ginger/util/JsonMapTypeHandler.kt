@@ -10,9 +10,8 @@ import java.sql.PreparedStatement
 import java.sql.ResultSet
 
 @Component
-class JsonMapTypeHandler(
-    val mapper: ObjectMapper
-) : BaseTypeHandler<Map<String, Int>>() {
+class JsonMapTypeHandler : BaseTypeHandler<Map<String, Int>>() {
+    private val mapper = ObjectMapper()
 
     override fun setNonNullParameter(ps: PreparedStatement, i: Int, parameter: Map<String, Int>, jdbcType: JdbcType?) {
         ps.setString(i, mapper.writeValueAsString(parameter))

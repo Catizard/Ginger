@@ -15,11 +15,11 @@ data class FileEntry(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
-    val fileManifest: Map<String, Int> = emptyMap(),
+    val fileManifest: Map<String, Int>,
     val createTime: Instant = Instant.now()
 ) {
     // Make mybatis happy
-    constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "")
+    constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "", fileManifest = emptyMap())
 
     constructor(pkg: RegisterPackageVo): this(
         shardMD5 = pkg.shardMD5,
