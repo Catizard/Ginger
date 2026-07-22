@@ -161,7 +161,7 @@ class FilesService(
     @Transactional
     fun fullDelete(id: Int) {
         val entry = mapper.findByID(id) ?: return
-        storageService.fsRemove("${entry.directoryID}/${UriUtils.encodePathSegment(entry.fileName, "UTF-8")}")
+        storageService.fsRemove("${entry.directoryID}/${entry.fileName}")
         delete(id)
     }
 
