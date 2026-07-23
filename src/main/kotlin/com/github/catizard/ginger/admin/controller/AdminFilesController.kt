@@ -2,6 +2,7 @@ package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
+import com.github.catizard.ginger.files.model.BanPackageVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FilesService
 import org.springframework.http.ResponseEntity
@@ -89,5 +90,23 @@ class AdminFilesController(
         if (md5s.isEmpty()) return ResponseEntity.ok(listOf())
         val pkgs = service.queryPackage(md5s) ?: listOf()
         return ResponseEntity.ok(pkgs)
+    }
+
+    /**
+     * Ban a package if it hasn't been banned
+     */
+    @PostMapping("/ban")
+    fun banPackage(@RequestBody param: BanPackageVo): ResponseEntity<Unit> {
+        service.banPackage(param)
+        return ResponseEntity.ok().build()
+    }
+
+    /**
+     * Unban a package if it has been banned
+     */
+    @GetMapping("/unban/{id}")
+    fun unbanPackage(@PathVariable("id") id: Int): ResponseEntity<Unit> {
+        service.unbanPackage(id)
+        return ResponseEntity.ok().build()
     }
 }

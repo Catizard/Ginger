@@ -22,6 +22,10 @@ interface FileEntryMapper {
 
     fun insert(fileEntry: FileEntry)
 
+    fun banPackage(@Param("id") id: Int, @Param("reason") reason: String)
+
+    fun unbanPackage(@Param("id") id: Int)
+
     fun delete(@Param("id") id: Int)
 
     fun deleteBatch(@Param("ids") ids: List<Int>)

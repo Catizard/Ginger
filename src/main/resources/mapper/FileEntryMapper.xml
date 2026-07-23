@@ -8,14 +8,16 @@
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
         <result property="fileManifest" column="file_manifest" typeHandler="com.github.catizard.ginger.util.JsonMapTypeHandler" />
+        <result property="banned" column="banned" />
+        <result property="bannedReason" column="banned_reason" />
         <result property="createTime" column="create_time" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_entries (
-            shard_md5, file_name, file_size, file_manifest, directory_id, create_time
+            shard_md5, file_name, file_size, file_manifest, directory_id, banned, banned_reason, create_time
         ) VALUES (
-            #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{directoryID}, #{createTime}
+            #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{directoryID}, #{banned}, #{bannedReason}, #{createTime}
         )
     </insert>
 
@@ -196,6 +198,23 @@
         FROM file_entries fe
         WHERE fe.id = #{id}
     </select>
+
+    <update id="banPackage">
+        UPDATE file_entries fe
+        <set>
+            <if test="reason != null and reason != ''">
+                fe.banned_reason = #{reason},
+            </if>
+            fe.banned = 1,
+        </set>
+        WHERE fe.id = #{id}
+    </update>
+
+    <update id="unbanPackage">
+        UPDATE file_entries fe
+        SET fe.banned_reason = "", fe.banned = 0
+        WHERE fe.id = #{id}
+    </update>
 
     <delete id="delete">
         DELETE FROM file_entries

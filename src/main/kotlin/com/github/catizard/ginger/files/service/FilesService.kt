@@ -164,6 +164,22 @@ class FilesService(
         delete(id)
     }
 
+    fun banPackage(param: BanPackageVo) {
+        val entry = mapper.findByID(param.id) ?: return
+        if (entry.banned != 0) {
+            return
+        }
+        mapper.banPackage(param.id, param.bannedReason)
+    }
+
+    fun unbanPackage(id: Int) {
+        val entry = mapper.findByID(id) ?: return
+        if (entry.banned == 0) {
+            return
+        }
+        mapper.unbanPackage(id)
+    }
+
     private fun validateBeforeInsert(fileEntry: FileEntry) {
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")

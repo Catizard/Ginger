@@ -16,6 +16,8 @@ data class FileEntry(
     val fileSize: Long,
     val directoryID: String,
     val fileManifest: Map<String, Int>,
+    val banned: Int = 0,
+    val bannedReason: String = "",
     val createTime: Instant = Instant.now()
 ) {
     // Make mybatis happy
@@ -117,6 +119,8 @@ data class FileEntryDto(
     val fileSize: Long,
     val directoryID: String,
     val fileManifest: Map<String, Int>,
+    val banned: Int = 0,
+    val bannedReason: String = "",
     val createTime: Instant? = null,
     val downloadURL: String,
     val songCount: Int,
@@ -129,6 +133,8 @@ data class FileEntryDto(
         fileSize = fileEntry.fileSize,
         fileManifest = fileEntry.fileManifest,
         directoryID = fileEntry.directoryID,
+        banned = fileEntry.banned,
+        bannedReason = fileEntry.bannedReason,
         createTime = fileEntry.createTime,
         downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName),
         songCount = songCount,
@@ -152,3 +158,8 @@ enum class FileEntryOrderColumns(
         }
     }
 }
+
+class BanPackageVo(
+    val id: Int,
+    val bannedReason: String = "",
+)
