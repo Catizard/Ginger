@@ -81,6 +81,22 @@
             <if test='query.directoryID != null and query.directoryID != ""'>
                 AND fe.directory_id = #{query.directoryID}
             </if>
+
+            <if test="query.missingAnyAudio == true">
+                AND (
+                    JSON_CONTAINS_PATH(file_manifest, 'one', '$.".ogg"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".wav"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".mp3"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".flac"') = 0
+                )
+            </if>
+            <if test="query.noSabunInside == true">
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM song_data sd
+                    WHERE sd.entry_id = fe.id
+                )
+            </if>
         </where>
     </select>
 
@@ -145,6 +161,22 @@
             </if>
             <if test='query.directoryID != null and query.directoryID != ""'>
                 AND fe.directory_id = #{query.directoryID}
+            </if>
+
+            <if test="query.missingAnyAudio == true">
+                AND (
+                    JSON_CONTAINS_PATH(file_manifest, 'one', '$.".ogg"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".wav"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".mp3"') = 0
+                    AND JSON_CONTAINS_PATH(file_manifest, 'one', '$.".flac"') = 0
+                )
+            </if>
+            <if test="query.noSabunInside == true">
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM song_data sd
+                    WHERE sd.entry_id = fe.id
+                )
             </if>
         </where>
         <if test="orderBy != null">

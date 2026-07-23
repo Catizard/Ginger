@@ -54,6 +54,10 @@ class QueryFileEntryVo(
     // order
     val orderBy: String? = null,
     val orderDirection: String? = null,
+
+    // query the packages that're potentially wrong
+    val missingAnyAudio: Boolean = false,
+    val noSabunInside: Boolean = false
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {
