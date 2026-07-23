@@ -12,7 +12,6 @@ import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.util.UriUtils
-import tools.jackson.databind.ObjectMapper
 
 @Service
 class FilesService(
@@ -34,9 +33,12 @@ class FilesService(
         val orderDirection = OrderDirection.valueOf(queryVo.orderDirection)
         val fileEntries = mapper.selectList(queryVo, orderBy, orderDirection)
         if (fileEntries.isEmpty()) return PageResponse(queryVo, 0, listOf())
+        val entryIDToSongCount = songDataMapper.selectList(QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
+            .groupingBy { it.entryID }
+            .eachCount()
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map {
-            FileEntryDto(it, emptyList(),  DOWNLOAD_URL_BASE)}
+            FileEntryDto(it, emptyList(),  DOWNLOAD_URL_BASE, songCount = entryIDToSongCount[it.id] ?: 0)}
         )
     }
 

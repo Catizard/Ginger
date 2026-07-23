@@ -115,9 +115,10 @@ data class FileEntryDto(
     val fileManifest: Map<String, Int>,
     val createTime: Instant? = null,
     val downloadURL: String,
+    val songCount: Int,
     val songs: List<SongData> = emptyList(),
 ) {
-    constructor(fileEntry: FileEntry, songs: List<SongData>, baseURL: String) : this(
+    constructor(fileEntry: FileEntry, songs: List<SongData>, baseURL: String, songCount: Int = songs.size) : this(
         id = fileEntry.id,
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
@@ -126,6 +127,7 @@ data class FileEntryDto(
         directoryID = fileEntry.directoryID,
         createTime = fileEntry.createTime,
         downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName),
+        songCount = songCount,
         songs = songs,
     )
 }
