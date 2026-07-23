@@ -21,8 +21,6 @@ interface TableHeaderMapper {
      * Recalculate diffcult table's data count and missing count, which is identical to the
      *  coverage of the table. Can be used as a batch update sql that updates all the tables
      *
-     * TODO: Remove the batch update variant which is possibly locking up the whole table
-     *
      * @param id The specified table's id, or null to update all table's coverage
      */
     fun syncTableCoverage(id: Int?)

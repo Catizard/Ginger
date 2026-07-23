@@ -21,8 +21,6 @@ class AdminFilesController(
     /**
      * Register a package. This endpoint doesn't upload the file onto the actual storage service: it only stores the
      *  index data of the package.
-     *
-     * TODO: Before uploading this, the internal toybox project must be updated with corresponding behavior change
      */
     @PostMapping("/register/package")
     fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
