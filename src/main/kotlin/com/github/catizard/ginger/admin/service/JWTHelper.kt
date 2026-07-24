@@ -15,9 +15,9 @@ class JWTHelper {
     @Value($$"${JWT_TOKEN}")
     private val SECRET_KEY: String = ""
 
-    fun validateToken(inToken: String?): Boolean {
+    fun validateToken(inToken: String?): String? {
         if (inToken == null) {
-            return false
+            return null
         }
 
         val token = if (inToken.startsWith("Bearer ")) {
@@ -28,15 +28,15 @@ class JWTHelper {
 
         return try {
             val key = Keys.hmacShaKeyFor(SECRET_KEY.toByteArray())
-            Jwts.parser()
+            val claims = Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .payload
 
-            true
+            claims.subject
         } catch (e: Exception) {
-            false
+            null
         }
     }
 

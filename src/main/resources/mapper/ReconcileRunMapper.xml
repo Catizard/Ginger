@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.reconcile.mapper.ReconcileRunMapper">
+    <resultMap id="ReconcileRunMap" type="com.github.catizard.ginger.reconcile.ReconcileRun">
+        <result property="id" column="id" />
+        <result property="startAt" column="start_at" />
+        <result property="endAt" column="end_at" />
+        <result property="result" column="result" />
+        <result property="message" column="message" />
+        <result property="elapsedTime" column="elapsed_time" />
+        <result property="type" column="type" />
+        <result property="triggerBy" column="trigger_by" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO reconcile_runs (
+            start_at, type, trigger_by
+        ) VALUES (
+            #{startAt}, #{type}, #{triggerBy}
+        )
+    </insert>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM reconcile_runs
+    </select>
+
+    <select id="selectList" resultMap="ReconcileRunMap">
+        SELECT *
+        FROM reconcile_runs
+    </select>
+
+    <select id="findByID" resultMap="ReconcileRunMap">
+        SELECT *
+        FROM reconcile_runs rr
+        WHERE rr.id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE reconcile_runs rr
+        <set>
+            rr.end_at = #{param.endAt},
+            rr.result = #{param.result},
+            rr.message = #{param.message},
+            rr.elapsed_time = #{param.elapsedTime}
+        </set>
+        WHERE rr.id = #{param.id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM reconcile_runs
+        where id = #{id}
+    </delete>
+</mapper>

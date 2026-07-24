@@ -5,7 +5,7 @@
         <result property="id" column="id" />
         <result property="md5" column="md5" />
         <result property="sha256" column="sha256" />
-        <result property="fileName" column="flie_name" />
+        <result property="fileName" column="file_name" />
         <result property="entryID" column="entry_id" />
         <result property="title" column="title" />
         <result property="subTitle" column="sub_title" />
@@ -22,7 +22,7 @@
         </foreach>
     </insert>
 
-    <select id="selectCount" resultType="long">
+    <select id="selectCount" resultType="Integer">
         SELECT COUNT(1)
         FROM song_data sd
         <where>
@@ -92,6 +92,10 @@
                 )
             </if>
         </where>
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
     </select>
 
     <delete id="deleteByEntryID">

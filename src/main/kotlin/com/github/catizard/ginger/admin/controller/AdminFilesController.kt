@@ -4,7 +4,10 @@ import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.model.BanPackageVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
+import com.github.catizard.ginger.files.service.FileMismatchService
 import com.github.catizard.ginger.files.service.FilesService
+import com.github.catizard.ginger.reconcile.ReconcileRunService
+import com.github.catizard.ginger.reconcile.ReconcileRunType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -16,7 +19,9 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/admin/files")
 class AdminFilesController(
-    private val service: FilesService
+    private val service: FilesService,
+    private val fileMismatchService: FileMismatchService,
+    private val reconcileRunService: ReconcileRunService
 ) {
     /**
      * Register a package. This endpoint doesn't upload the file onto the actual storage service: it only stores the
@@ -28,14 +33,6 @@ class AdminFilesController(
         if (queryVo.models.any { it.md5.isEmpty() || it.sha256.isEmpty() }) return ResponseEntity.internalServerError().build()
         service.registerPackage(queryVo)
         return ResponseEntity.ok().build()
-    }
-
-    /**
-     * Generates a health report. Currently only for internal check usage.
-     */
-    @GetMapping("/health")
-    fun health(): ResponseEntity<HealthReportDto> {
-        return ResponseEntity.ok(service.health())
     }
 
     /**
@@ -105,6 +102,14 @@ class AdminFilesController(
     @GetMapping("/unban/{id}")
     fun unbanPackage(@PathVariable("id") id: Int): ResponseEntity<Unit> {
         service.unbanPackage(id)
+        return ResponseEntity.ok().build()
+    }
+
+    @GetMapping("/audit")
+    fun audit(): ResponseEntity<Unit> {
+        val reconcileRun = reconcileRunService.start(ReconcileRunType.AUDIT_MISMATCH_FILES)
+        fileMismatchService.auditFiles()
+        reconcileRunService.end(reconcileRun)
         return ResponseEntity.ok().build()
     }
 }

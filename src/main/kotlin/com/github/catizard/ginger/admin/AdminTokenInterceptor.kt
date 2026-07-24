@@ -28,7 +28,9 @@ class AdminTokenInterceptor(
 
         val authorization = request.getHeader("Authorization")
 
-        if (jwtHelper.validateToken(authorization)) {
+        val who = jwtHelper.validateToken(authorization)
+        if (who != null) {
+            // TODO: Setup context here
             return true
         }
 

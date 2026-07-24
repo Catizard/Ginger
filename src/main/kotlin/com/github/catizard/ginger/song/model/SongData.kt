@@ -1,6 +1,10 @@
 package com.github.catizard.ginger.song.model
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.catizard.ginger.files.model.RegisterModelVo
+import com.github.catizard.ginger.util.HasPage
+import com.github.catizard.ginger.util.PageRequest
 
 class SongData(
     val id: Int = 0,
@@ -27,6 +31,9 @@ class SongData(
 }
 
 class QuerySongDataVo(
+    @JsonProperty("pageRequest")
+    val page: PageRequest? = null,
+
     val entryID: Int? = null,
     val entryIDs: List<Int>? = null,
 
@@ -35,6 +42,9 @@ class QuerySongDataVo(
     val artistLike: String? = null,
     // fuzzyKeyword is equals to use titleLike and artistLike at the same time
     val fuzzyKeyword: String? = null,
-) {
-
+): HasPage {
+    @JsonIgnore
+    override fun getPageRequest(): PageRequest? {
+        return page
+    }
 }

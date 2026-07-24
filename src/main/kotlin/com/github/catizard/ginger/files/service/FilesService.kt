@@ -1,6 +1,5 @@
 package com.github.catizard.ginger.files.service
 
-import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
@@ -93,38 +92,6 @@ class FilesService(
         mapper.insert(fileEntry)
         val songs = candidate.models.map { SongData(fileEntry.id, it) }
         songDataMapper.insertBatch(songs)
-    }
-
-    fun health(): HealthReportDto {
-        // 1) Get directories under BMS/
-        val rootNode = storageService.fsGetRoot()
-        // 2) Scan invidual directories
-        val problems = rootNode.children.map { child ->
-            val inStorageButNotDatabase = mutableListOf<String>()
-            val inDatabaseButNotStorage = mutableListOf<String>()
-            if (child.type == "dir") {
-                val childNode = storageService.fsGetNode(child.path)
-                val packages = mapper.selectList(QueryFileEntryVo(directoryID = child.id))
-                // 3) Compare all files
-                val want = packages.map { it.fileName }.toSet()
-                val inHand = childNode.children.filter { it.name != ".search_index.gz" }.map { it.name }.toSet()
-                for (name in inHand) {
-                    if (!want.contains(name)) {
-                        inDatabaseButNotStorage.add(name)
-                    }
-                }
-                for (name in want) {
-                    if (!inHand.contains(name)) {
-                        inStorageButNotDatabase.add(name)
-                    }
-                }
-            }
-            return@map Pair(inStorageButNotDatabase, inDatabaseButNotStorage)
-        }.toList()
-        val inStorageButNotDatabase = problems.flatMap { it.first }
-        val inDatabaseButNotStorage = problems.flatMap { it.second }
-        // 4) Generate the report
-        return HealthReportDto(inStorageButNotDatabase, inDatabaseButNotStorage)
     }
 
     @Transactional

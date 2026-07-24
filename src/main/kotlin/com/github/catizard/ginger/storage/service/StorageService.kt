@@ -57,8 +57,3 @@ class StorageService(
         return "/filesystem/me${path}"
     }
 }
-
-class GenericResponse(
-    val value: String,
-    val message: String
-)
