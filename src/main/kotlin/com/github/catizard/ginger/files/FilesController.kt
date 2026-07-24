@@ -53,8 +53,8 @@ class FilesController(
      * @return 404 if package wasn't be found, otherwise a data object with a direct download link would be returned
      */
     @GetMapping("/package/{md5}")
-    fun queryPackage(@PathVariable md5: String): ResponseEntity<FileEntryDto> {
-        val pkg = service.queryPackage(md5) ?: return ResponseEntity.notFound().build()
+    fun queryPackage(@PathVariable md5: String, @RequestParam("useNet", defaultValue = "false") useNet: Boolean): ResponseEntity<FileEntryDto> {
+        val pkg = service.queryPackage(md5, useNet) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(pkg)
     }
 

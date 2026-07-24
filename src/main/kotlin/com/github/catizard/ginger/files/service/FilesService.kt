@@ -22,9 +22,11 @@ class FilesService(
 ) {
     companion object {
         const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
+        const val DOWNLOAD_URL_NET = "https://pixeldrain.net/api/filesystem"
 
-        fun buildDownloadURL(directoryID: String, fileName: String): String {
-            return "${DOWNLOAD_URL_BASE}/$directoryID/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
+        fun buildDownloadURL(directoryID: String, fileName: String, useNetAux: Boolean = false): String {
+            val urlPrefix = if (useNetAux) DOWNLOAD_URL_NET else DOWNLOAD_URL_BASE
+            return "${urlPrefix}/$directoryID/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
         }
     }
 
@@ -38,8 +40,8 @@ class FilesService(
             .eachCount()
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map {
-            FileEntryDto(it, emptyList(),  DOWNLOAD_URL_BASE, songCount = entryIDToSongCount[it.id] ?: 0)}
-        )
+            FileEntryDto(it, emptyList(), songCount = entryIDToSongCount[it.id] ?: 0)
+        })
     }
 
     /**
@@ -47,13 +49,13 @@ class FilesService(
      *  This can be viewed as an error, but at the server's view it's not necessary to forbid it explictly. Because in
      *  most cases this won't lead to a notable issue
      */
-    fun queryPackage(md5: String): FileEntryDto? {
+    fun queryPackage(md5: String, useNet: Boolean = false): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
 
-        return FileEntryDto(entry, songs, DOWNLOAD_URL_BASE)
+        return FileEntryDto(entry, songs, useNetAux = useNet)
     }
 
     /**
@@ -73,7 +75,7 @@ class FilesService(
             QuerySongDataVo(
             entryIDs = fileEntries.map { it.id }
         ))
-        return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }, DOWNLOAD_URL_BASE) }
+        return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }) }
     }
 
     /**
