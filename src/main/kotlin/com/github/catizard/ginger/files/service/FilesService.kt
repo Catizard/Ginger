@@ -21,11 +21,12 @@ class FilesService(
     val songDataMapper: SongDataMapper,
 ) {
     companion object {
-        const val DOWNLOAD_URL_BASE = "https://pixeldrain.com/api/filesystem"
+        // We use .net url as the default
         const val DOWNLOAD_URL_NET = "https://pixeldrain.net/api/filesystem"
+        const val DOWNLOAD_URL_COM = "https://pixeldrain.com/api/filesystem"
 
-        fun buildDownloadURL(directoryID: String, fileName: String, useNetAux: Boolean = false): String {
-            val urlPrefix = if (useNetAux) DOWNLOAD_URL_NET else DOWNLOAD_URL_BASE
+        fun buildDownloadURL(directoryID: String, fileName: String, useCom: Boolean = false): String {
+            val urlPrefix = if (useCom) DOWNLOAD_URL_COM else DOWNLOAD_URL_NET
             return "${urlPrefix}/$directoryID/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
         }
     }
@@ -49,13 +50,13 @@ class FilesService(
      *  This can be viewed as an error, but at the server's view it's not necessary to forbid it explictly. Because in
      *  most cases this won't lead to a notable issue
      */
-    fun queryPackage(md5: String, useNet: Boolean = false): FileEntryDto? {
+    fun queryPackage(md5: String, useCom: Boolean = false): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
 
-        return FileEntryDto(entry, songs, useNetAux = useNet)
+        return FileEntryDto(entry, songs, useCom = useCom)
     }
 
     /**

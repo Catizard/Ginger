@@ -126,7 +126,7 @@ data class FileEntryDto(
     val songCount: Int,
     val songs: List<SongData> = emptyList(),
 ) {
-    constructor(fileEntry: FileEntry, songs: List<SongData>, songCount: Int = songs.size, useNetAux: Boolean = false) : this(
+    constructor(fileEntry: FileEntry, songs: List<SongData>, songCount: Int = songs.size, useCom: Boolean = false) : this(
         id = fileEntry.id,
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
@@ -136,7 +136,7 @@ data class FileEntryDto(
         banned = fileEntry.banned,
         bannedReason = fileEntry.bannedReason,
         createTime = fileEntry.createTime,
-        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName, useNetAux = useNetAux),
+        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName, useCom = useCom),
         songCount = songCount,
         songs = songs,
     )

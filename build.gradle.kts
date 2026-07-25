@@ -37,6 +37,7 @@ dependencies {
     implementation("com.github.Catizard:kbmstable-parser:1.0.0") {
         exclude(group = "org.slf4j", module = "slf4j-simple")
     }
+    implementation("org.lionsoul:ip2region:3.3.7")
 
     runtimeOnly("org.mariadb.jdbc:mariadb-java-client")
 

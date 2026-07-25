@@ -6,8 +6,10 @@ import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.QueryFileLogVo
 import com.github.catizard.ginger.files.service.FileLogService
 import com.github.catizard.ginger.files.service.FilesService
+import com.github.catizard.ginger.ip.IPHelper
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
+import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -22,7 +24,8 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/v1/files")
 class FilesController(
     private val service: FilesService,
-    private val fileLogService: FileLogService
+    private val fileLogService: FileLogService,
+    private val ipHelper: IPHelper
 ) {
 
     /**
@@ -53,8 +56,11 @@ class FilesController(
      * @return 404 if package wasn't be found, otherwise a data object with a direct download link would be returned
      */
     @GetMapping("/package/{md5}")
-    fun queryPackage(@PathVariable md5: String, @RequestParam("useNet", defaultValue = "false") useNet: Boolean): ResponseEntity<FileEntryDto> {
-        val pkg = service.queryPackage(md5, useNet) ?: return ResponseEntity.notFound().build()
+    fun queryPackage(
+        @PathVariable md5: String,
+        @RequestParam("useCom", defaultValue = "false") useCom: Boolean
+    ): ResponseEntity<FileEntryDto> {
+        val pkg = service.queryPackage(md5, useCom) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(pkg)
     }
 
@@ -67,8 +73,11 @@ class FilesController(
      *  returned.
      */
     @GetMapping("/package/direct/{md5}")
-    fun directDownloadPackage(@PathVariable md5: String, @RequestParam("useNet", defaultValue = "false") useNet: Boolean): ResponseEntity<Void> {
-        val pkg = service.queryPackage(md5, useNet) ?: return ResponseEntity.notFound().build()
+    fun directDownloadPackage(
+        @PathVariable md5: String,
+        @RequestParam("useCom", defaultValue = "false") useCom: Boolean,
+    ): ResponseEntity<Void> {
+        val pkg = service.queryPackage(md5, useCom) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.status(HttpStatus.FOUND)
             .header(HttpHeaders.LOCATION, pkg.downloadURL)
             .build()
