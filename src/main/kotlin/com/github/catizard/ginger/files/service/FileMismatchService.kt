@@ -1,29 +1,47 @@
 package com.github.catizard.ginger.files.service
 
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
+import com.github.catizard.ginger.files.mapper.FileMismatchMapper
+import com.github.catizard.ginger.files.model.FileMismatch
 import com.github.catizard.ginger.files.model.InsertFileMismatchVo
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
+import com.github.catizard.ginger.files.model.QueryFileMismatchVo
+import com.github.catizard.ginger.reconcile.ReconcileRun
 import com.github.catizard.ginger.reconcile.ReconcileRunService
 import com.github.catizard.ginger.reconcile.ReconcileRunType
 import com.github.catizard.ginger.reconcile.mapper.ReconcileRunMapper
 import com.github.catizard.ginger.storage.service.StorageService
+import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import kotlin.collections.component1
 import kotlin.collections.component2
 
 @Service
 class FileMismatchService(
+    val mapper: FileMismatchMapper,
     val storageService: StorageService,
-    val reconcileRunMapper: ReconcileRunMapper,
     val fileEntryMapper: FileEntryMapper,
-    val reconcileRunService: ReconcileRunService
 ) {
 
     /**
-     * Audit the files from storage and in database, saving th result into the database
+     * Audit the files from storage and in database, saving the result into the database
      */
+    @Transactional
     fun auditFiles() {
-        TODO()
+        val inserts = compareFiles()
+        if (inserts.isEmpty()) {
+            return
+        }
+        mapper.deleteAll()
+        val entities = inserts.map { FileMismatch(it) }
+        mapper.insertBatch(entities)
+    }
+
+    fun selectList(queryVo: QueryFileMismatchVo): PageResponse<List<FileMismatch>> {
+        val files = mapper.selectList(queryVo)
+        val count = mapper.selectCount(queryVo)
+        return PageResponse(queryVo, count, files)
     }
 
     /**

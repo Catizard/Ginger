@@ -39,7 +39,7 @@ class FileEntryMapperTest : BaseMariaDBTest() {
         assertEquals(2, fileEntries.size)
         assertEquals(6, songDataMapper.selectCount(QuerySongDataVo()))
         assertEquals(6, songDataMapper.selectList(QuerySongDataVo()).size)
-        assertEquals(3, songDataMapper.selectCount(QuerySongDataVo(fileEntries.first().id)))
+        assertEquals(3, songDataMapper.selectCount(QuerySongDataVo(entryID = fileEntries.first().id)))
     }
 
     @Nested

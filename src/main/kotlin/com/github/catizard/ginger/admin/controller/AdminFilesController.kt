@@ -1,7 +1,6 @@
 package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.files.model.FileEntryDto
-import com.github.catizard.ginger.files.HealthReportDto
 import com.github.catizard.ginger.files.model.BanPackageVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FileMismatchService
@@ -108,8 +107,13 @@ class AdminFilesController(
     @GetMapping("/audit")
     fun audit(): ResponseEntity<Unit> {
         val reconcileRun = reconcileRunService.start(ReconcileRunType.AUDIT_MISMATCH_FILES)
-        fileMismatchService.auditFiles()
-        reconcileRunService.end(reconcileRun)
+        try {
+            fileMismatchService.auditFiles()
+        } catch (ex: Exception) {
+            reconcileRunService.endWithException(reconcileRun, ex)
+            throw ex
+        }
+        reconcileRunService.endProperly(reconcileRun)
         return ResponseEntity.ok().build()
     }
 }

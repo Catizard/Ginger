@@ -1,5 +1,10 @@
 package com.github.catizard.ginger.files.model
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.util.HasPage
+import com.github.catizard.ginger.util.PageRequest
+
 class FileMismatch(
     val id: Int = 0,
     val type: String,
@@ -45,6 +50,16 @@ class InsertFileMismatchVo(
                 entryID = fileEntry.id
             )
         }
+    }
+}
+
+class QueryFileMismatchVo(
+    @JsonProperty("pageRequest")
+    val page: PageRequest? = null,
+): HasPage {
+    @JsonIgnore
+    override fun getPageRequest(): PageRequest? {
+        return page
     }
 }
 

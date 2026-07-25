@@ -126,3 +126,16 @@ CREATE TABLE `file_logs`
     `create_time` datetime    NOT NULL,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `reconcile_runs`
+(
+    `id`           int(11)      NOT NULL AUTO_INCREMENT,
+    `start_at`     datetime     NOT NULL,
+    `end_at`       datetime   DEFAULT NULL,
+    `result`       varchar(1) DEFAULT NULL COMMENT 'O | X',
+    `message`      text       DEFAULT NULL,
+    `elapsed_time` int(11)    DEFAULT NULL,
+    `type`         varchar(50)  NOT NULL,
+    `trigger_by`   varchar(128) NOT NULL COMMENT '"SCHEDULE" | ...',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

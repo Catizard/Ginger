@@ -139,6 +139,7 @@ abstract class BaseMariaDBTest {
                 fileName = "${dataPattern.fileName}-${i}",
                 fileSize = 10L,
                 directoryID = "${dataPattern.directoryID}-${i}",
+                fileManifest = emptyMap(),
             )
             fileEntryMapper.insert(fe)
 

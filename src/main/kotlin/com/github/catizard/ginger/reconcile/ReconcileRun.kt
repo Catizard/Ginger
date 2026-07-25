@@ -11,7 +11,18 @@ class ReconcileRun(
     val elapsedTime: Long?,
     val type: String,
     val triggerBy: String
-)
+) {
+    constructor(insert: InsertReconcileRunVo): this(
+        id = 0,
+        startAt = insert.startAt,
+        endAt = insert.endAt,
+        result = insert.result,
+        message = insert.message,
+        elapsedTime = insert.elpasedTime,
+        type = insert.type,
+        triggerBy = insert.triggerBy
+    )
+}
 
 class InsertReconcileRunVo(
     val startAt: Instant = Instant.now(),
@@ -40,6 +51,8 @@ class UpdateReconcileRunVo(
         elapsedTime = endAt.toEpochMilli() - startAt.toEpochMilli()
     )
 }
+
+class QueryReconcileRunVo()
 
 enum class ReconcileRunType {
     AUDIT_MISMATCH_FILES

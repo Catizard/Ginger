@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.files.mapper.FileMismatchMapper">
+    <resultMap id="ColorTagMap" type="com.github.catizard.ginger.files.mapper.FileMismatchMapper">
+        <result property="id" column="id" />
+        <result property="type" column="type" />
+        <result property="fileName" column="file_name" />
+        <result property="directoryID" column="directory_id" />
+        <result property="entryID" column="entry_id" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO file_mismatches (
+            type, file_name, directory_id, entry_id
+        ) VALUES (
+            #{type}, #{fileName}, #{directoryID}, #{entryID}
+        )
+    </insert>
+
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO file_mismatches (
+            type, file_name, directory_id, entry_id
+        ) VALUES
+        <foreach collection="data" separator="," item="item">
+            (#{type}, #{fileName}, #{directoryID}, #{entryID})
+        </foreach>
+    </insert>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM file_mismatches fm
+    </select>
+
+    <select id="selectList" resultMap="ColorTagMap">
+        SELECT *
+        FROM file_mismatches fm
+    </select>
+
+    <delete id="delete">
+        DELETE FROM file_mismatches
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteAll">
+        DELETE FROM file_mismatches
+    </delete>
+</mapper>
