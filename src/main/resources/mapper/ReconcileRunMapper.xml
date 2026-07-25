@@ -28,6 +28,10 @@
     <select id="selectList" resultMap="ReconcileRunMap">
         SELECT *
         FROM reconcile_runs
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
     </select>
 
     <select id="findByID" resultMap="ReconcileRunMap">

@@ -2,6 +2,7 @@ package com.github.catizard.ginger.reconcile
 
 import com.github.catizard.ginger.admin.OperatorContext
 import com.github.catizard.ginger.reconcile.mapper.ReconcileRunMapper
+import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
@@ -49,6 +50,12 @@ class ReconcileRunService(
 
     fun selectList(queryVo: QueryReconcileRunVo): List<ReconcileRun> {
         return mapper.selectList(queryVo)
+    }
+
+    fun pageList(queryVo: QueryReconcileRunVo): PageResponse<List<ReconcileRun>> {
+        val runs = mapper.selectList(queryVo)
+        val count = mapper.selectCount(queryVo)
+        return PageResponse(queryVo, count, runs)
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

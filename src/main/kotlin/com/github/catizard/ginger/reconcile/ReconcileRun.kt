@@ -1,5 +1,9 @@
 package com.github.catizard.ginger.reconcile
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.util.HasPage
+import com.github.catizard.ginger.util.PageRequest
 import java.time.Instant
 
 class ReconcileRun(
@@ -52,7 +56,15 @@ class UpdateReconcileRunVo(
     )
 }
 
-class QueryReconcileRunVo()
+class QueryReconcileRunVo(
+    @JsonProperty("pageRequest")
+    val page: PageRequest? = null,
+): HasPage {
+    @JsonIgnore
+    override fun getPageRequest(): PageRequest? {
+        return page
+    }
+}
 
 enum class ReconcileRunType {
     AUDIT_MISMATCH_FILES
