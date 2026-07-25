@@ -67,8 +67,8 @@ class FilesController(
      *  returned.
      */
     @GetMapping("/package/direct/{md5}")
-    fun directDownloadPackage(@PathVariable md5: String): ResponseEntity<Void> {
-        val pkg = service.queryPackage(md5) ?: return ResponseEntity.notFound().build()
+    fun directDownloadPackage(@PathVariable md5: String, @RequestParam("useNet", defaultValue = "false") useNet: Boolean): ResponseEntity<Void> {
+        val pkg = service.queryPackage(md5, useNet) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.status(HttpStatus.FOUND)
             .header(HttpHeaders.LOCATION, pkg.downloadURL)
             .build()
