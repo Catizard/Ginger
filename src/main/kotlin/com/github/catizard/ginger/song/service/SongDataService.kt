@@ -1,7 +1,5 @@
 package com.github.catizard.ginger.song.service
 
-import com.github.catizard.ginger.files.model.FileEntryDto
-import com.github.catizard.ginger.files.service.FilesService.Companion.DOWNLOAD_URL_BASE
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
