@@ -106,14 +106,9 @@ class AdminFilesController(
 
     @GetMapping("/audit")
     fun audit(): ResponseEntity<Unit> {
-        val reconcileRun = reconcileRunService.start(ReconcileRunType.AUDIT_MISMATCH_FILES)
-        try {
+        reconcileRunService.run(ReconcileRunType.AUDIT_MISMATCH_FILES) {
             fileMismatchService.auditFiles()
-        } catch (ex: Exception) {
-            reconcileRunService.endWithException(reconcileRun, ex)
-            throw ex
         }
-        reconcileRunService.endProperly(reconcileRun)
         return ResponseEntity.ok().build()
     }
 }

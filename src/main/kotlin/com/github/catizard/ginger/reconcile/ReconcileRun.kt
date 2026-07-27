@@ -67,5 +67,10 @@ class QueryReconcileRunVo(
 }
 
 enum class ReconcileRunType {
-    AUDIT_MISMATCH_FILES
+    AUDIT_MISMATCH_FILES,
+    SYNC_TABLE_CONTENTS,
+    CLEAN_HANGING_SONG_ID,
+    SYNC_SONG_ID,
+    SYNC_TABLE_COVERAGE,
+    UPDATE_MISSING_SABUNS
 }

@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.admin.controller
 
+import com.github.catizard.ginger.reconcile.ReconcileRunService
+import com.github.catizard.ginger.reconcile.ReconcileRunType
 import com.github.catizard.ginger.table.model.SwitchTableFlagsVo
 import com.github.catizard.ginger.table.model.TableImportDataVo
 import com.github.catizard.ginger.table.model.TableImportURLVo
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/v1/admin/table")
 class AdminTableController(
     private val service: TableService,
+    private val reconcileRunService: ReconcileRunService,
     private val missingDataService: TableMissingDataService,
 ) {
     /**
@@ -47,13 +50,17 @@ class AdminTableController(
 
     @GetMapping("/sync/contents/{id}")
     fun syncContents(@PathVariable id: Int): ResponseEntity<Unit> {
-        service.syncTableContent(id)
+        reconcileRunService.run(ReconcileRunType.SYNC_TABLE_CONTENTS) {
+            service.syncTableContent(id)
+        }
         return ResponseEntity.ok().build()
     }
 
     @GetMapping("/syncAllTableCoverage")
     fun syncAllTableCoverage(): ResponseEntity<Unit> {
-        service.syncAllTableCoverage()
+        reconcileRunService.run(ReconcileRunType.SYNC_TABLE_CONTENTS) {
+            service.syncCoverage(null)
+        }
         return ResponseEntity.ok().build()
     }
 
@@ -66,7 +73,9 @@ class AdminTableController(
     @Async
     @GetMapping("/update/missingSabuns")
     fun updateMissingSabuns() {
-        missingDataService.updateMissingSabuns()
+        reconcileRunService.run(ReconcileRunType.UPDATE_MISSING_SABUNS) {
+            missingDataService.updateMissingSabuns()
+        }
     }
 
     /**

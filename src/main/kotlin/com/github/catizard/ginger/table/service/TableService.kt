@@ -134,10 +134,6 @@ class TableService(
         headerMapper.syncTableCoverage(id)
     }
 
-    fun syncAllTableCoverage() {
-        headerMapper.syncTableCoverage(null)
-    }
-
     fun updateHeader(updateParam: UpdateTableHeaderVo) {
         headerMapper.update(updateParam)
     }
