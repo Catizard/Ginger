@@ -11,14 +11,37 @@
         <result property="subTitle" column="sub_title" />
         <result property="artist" column="artist" />
         <result property="subArtist" column="sub_artist" />
+        <result property="genre" column="genre" />
+        <result property="backBMP" column="back_bmp" />
+        <result property="banner" column="banner" />
+        <result property="bpm" column="bpm" />
+        <result property="minBPM" column="min_bpm" />
+        <result property="maxBPM" column="max_bpm" />
+        <result property="difficulty" column="difficulty" />
+        <result property="judgeRank" column="judge_rank" />
+        <result property="judgeRankType" column="judge_rank_type" />
+        <result property="total" column="total" />
+        <result property="totalType" column="totalType" />
+        <result property="mode" column="mode" />
+        <result property="playLevel" column="play_level" />
+        <result property="player" column="player" />
+        <result property="preview" column="preview" />
+        <result property="stageFile" column="stage_file" />
+        <result property="length" column="length" />
     </resultMap>
 
     <insert id="insertBatch">
         INSERT INTO song_data (
-            md5, sha256, file_name, entry_id, title, sub_title, artist, sub_artist
+            md5, sha256, file_name, entry_id, title, sub_title, artist, sub_artist, genre, back_bmp, banner, bpm,
+            min_bpm, max_bpm, difficulty, judge_rank, judge_rank_type, total, total_type, mode, play_level,
+            player, preview, stage_file, length
         ) VALUES
         <foreach collection="data" separator="," item="item">
-            (#{item.md5}, #{item.sha256}, #{item.fileName}, #{item.entryID}, #{item.title}, #{item.subTitle}, #{item.artist}, #{item.subArtist})
+            (#{item.md5}, #{item.sha256}, #{item.fileName}, #{item.entryID}, #{item.title}, #{item.subTitle},
+            #{item.artist}, #{item.subArtist}, #{item.genre}, #{item.backBMP}, #{item.banner}, #{item.bpm},
+            #{item.minBPM}, #{item.maxBPM}, #{item.difficulty}, #{item.judgeRank}, #{item.judgeRankType}, #{item.total},
+            #{item.totalType}, #{item.mode}, #{item.playLevel}, #{item.player}, #{item.preview}, #{item.stageFile},
+            #{item.length})
         </foreach>
     </insert>
 
