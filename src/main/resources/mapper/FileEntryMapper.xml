@@ -235,4 +235,20 @@
             </if>
         </where>
     </delete>
+
+    <update id="updateAccessCount">
+        UPDATE file_entries fe
+        SET fe.access_count = fe.access_count + 1
+        WHERE fe.id = #{id}
+    </update>
+
+    <update id="updateAccessCountBatch">
+        UPDATE file_entries fe
+        SET fe.access_count = fe.access_count + 1
+        WHERE id in (
+            <foreach collection="ids" item="id" separator=",">
+                #{id}
+            </foreach>
+        )
+    </update>
 </mapper>

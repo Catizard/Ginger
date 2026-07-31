@@ -29,4 +29,8 @@ interface FileEntryMapper {
     fun delete(@Param("id") id: Int)
 
     fun deleteBatch(@Param("ids") ids: List<Int>)
+
+    fun updateAccessCount(@Param("id") id: Int)
+
+    fun updateAccessCountBatch(@Param("ids") ids: List<Int>)
 }

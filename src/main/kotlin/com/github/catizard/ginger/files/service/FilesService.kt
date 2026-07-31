@@ -54,6 +54,7 @@ class FilesService(
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
+        mapper.updateAccessCount(entry.id)
 
         return FileEntryDto(entry, songs, useCom = useCom)
     }
@@ -62,6 +63,8 @@ class FilesService(
      * Query multiple packages by multiple sabuns' md5. Similar to the single package query one, this function returns
      *  one of the multiple packages that share one sabun. However, this behavior won't cause it returns duplicated
      *  packages.
+     *
+     * NOTE: This endpoint is only for internal usage so it doesn't update the access count
      *
      * @apiNote This function is forced to split queries into chunks.
      */
@@ -73,7 +76,6 @@ class FilesService(
         if (fileEntries.isEmpty()) return null
         val songs = songDataMapper.selectList(
             QuerySongDataVo(
-            entryIDs = fileEntries.map { it.id }
         ))
         return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }) }
     }
