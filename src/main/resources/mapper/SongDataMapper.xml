@@ -78,6 +78,12 @@
                     OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                 )
             </if>
+            <if test='query.md5s != null'>
+                AND sd.md5 IN
+                <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
+                    #{md5, jdbcType=VARCHAR}
+                </foreach>
+            </if>
         </where>
     </select>
 
@@ -113,6 +119,12 @@
                     OR sd.artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                     OR sd.sub_artist like concat("%", #{query.fuzzyKeyword, jdbcType=VARCHAR}, "%")
                 )
+            </if>
+            <if test='query.md5s != null'>
+                AND sd.md5 IN
+                <foreach collection="query.md5s" item="md5" open="(" close=")" separator=",">
+                    #{md5, jdbcType=VARCHAR}
+                </foreach>
             </if>
         </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">

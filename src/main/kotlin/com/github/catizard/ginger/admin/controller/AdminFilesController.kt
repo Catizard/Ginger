@@ -2,6 +2,8 @@ package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.model.BanPackageVo
+import com.github.catizard.ginger.files.model.RegisterCheckDto
+import com.github.catizard.ginger.files.model.RegisterCheckVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FileMismatchService
 import com.github.catizard.ginger.files.service.FilesService
@@ -32,6 +34,70 @@ class AdminFilesController(
         if (queryVo.models.any { it.md5.isEmpty() || it.sha256.isEmpty() }) return ResponseEntity.internalServerError().build()
         service.registerPackage(queryVo)
         return ResponseEntity.ok().build()
+    }
+
+    /**
+     * Check multiple packages' status on the server. This function could be slow on querying,
+     *  the client, if needed, should chunk their queries.
+     *
+     * @param queryVo An array of the packages that client scanned, as the candidates to be
+     *  uploaded, each package should have an id field to let the server returns a
+     * @return An array of packages' status, could one of those:
+     * - 'FullyComplete': This package is fully covered on the server, no need to upload, the
+     *  client is safe to delete
+     * - 'FullyMissing': This package is fully missing on the server, the client can upload
+     *  this package without any additional works
+     * - 'SelfConflict': This package contains same sabuns, which can't be uploaded, the client
+     *  must first fix the error before uploading. (It's possible that a package that client
+     *  tries to upload, is having same sabuns, but if all the sabuns are covered, it will
+     *  have 'FullyComplete' status instead to make client easier to manage)
+     * - 'Duplicate': This package collides multiple packages on the server, if the client side
+     *  believes the package is fine, then the error must be fixed manually by the managers
+     * - 'Superset': This package is a superset of the package stored on the server
+     * - 'Conflict': This package is conflicted with the package stored on the server, none
+     *  of them is the superset of the other one. In this case this package's data must be
+     *  merged to the client's one together to make a superset package to continue
+     */
+    @PostMapping("/register/check")
+    fun registerCheck(@RequestBody queryVo: List<RegisterCheckVo>): ResponseEntity<List<RegisterCheckDto>> {
+        return ResponseEntity.ok(service.registerCheck(queryVo))
+    }
+
+    /**
+     * Start the process of uploading a package. This endpoint will first, check again the package's status and if the
+     *  package is valid to be uploaded, a unique certificate would be returned. This is because Ginger chooses to
+     *  separate the meta data maintaince and actual storage into two isolated pieces: the server here, doesn't have
+     *  the ability to upload a package to the storage service.
+     * However, if the package is wrong, an error message will be returned as a 500 response.
+     *
+     * @param queryVo full information about the package ready to be uploaded
+     * @return a certificate of this upload request, meaning the client is able to upload the file to the actual
+     *  storage service
+     */
+    @PostMapping("/register/initialize")
+    fun registerInitialize(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
+        return ResponseEntity.ok(service.registerInitialize(queryVo))
+    }
+
+    /**
+     * Confirm the registeration of a package. The pending changes will be committed to the database.
+     *
+     * Calling this endpoint multiple times on same id will cause no error and no changes.
+     *
+     * @param id The certificate given to the client when calling /register/initialize
+     */
+    @GetMapping("/register/confirm/{id}")
+    fun registerConfirm(@PathVariable("id") id: Int): ResponseEntity<Unit> {
+        TODO()
+    }
+
+    /**
+     * Cancel a pending regsiteration of a package. If the pending package has already been commited or not exists, an
+     *  error will be returned.
+     */
+    @GetMapping("/register/cancel/{id}")
+    fun registerCancel(@PathVariable("id") id: Int): ResponseEntity<Unit> {
+        TODO()
     }
 
     /**

@@ -19,4 +19,13 @@ class SongDataService(
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, songs)
     }
+
+    /**
+     * Query the songs by md5 list with chunked implementation
+     */
+    fun chunkQueryByMD5s(md5s: List<String>): List<SongData> {
+        return md5s.chunked(500).flatMap {
+            mapper.selectList(QuerySongDataVo(md5s = it))
+        }
+    }
 }

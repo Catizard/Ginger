@@ -5,6 +5,7 @@ import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
+import com.github.catizard.ginger.song.service.SongDataService
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
@@ -18,6 +19,7 @@ class FilesService(
     val fileLogService: FileLogService,
     val storageService: StorageService,
     val songDataMapper: SongDataMapper,
+    private val songDataService: SongDataService,
 ) {
     companion object {
         // We use .net url as the default
@@ -156,5 +158,57 @@ class FilesService(
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
         if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
+    }
+
+    /**
+     * registerCheck goes through the candidate packages passed in, identify their status
+     *
+     * @param queryVo an array of candidate packages, ready to be uploaded
+     * @return an array of each package's status
+     */
+    fun registerCheck(queryVo: List<RegisterCheckVo>): List<RegisterCheckDto> {
+        val mentionedMD5s = queryVo.flatMap { query -> query.models.map { it.md5 } }.distinct()
+        val songs = songDataService.chunkQueryByMD5s(mentionedMD5s)
+        val entryIDToSongs = songs.groupBy { it.entryID }
+        val md5ToEntryID = songs.associate { Pair(it.md5, it.entryID) }
+
+        val entryIDs = songs.map { it.entryID }
+        val idToFileEntry = if (songs.isEmpty()) {
+            emptyMap()
+        } else {
+            mapper.selectList(QueryFileEntryVo(ids = entryIDs))
+                .associateBy { it.id }
+        }
+
+        return queryVo.map { pkg ->
+            val candidateMD5s = pkg.models.map { it.md5 }.toSet()
+            if (candidateMD5s.size != pkg.models.size) {
+                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.SELF_CONFLICT)
+            }
+
+            // Try finding a file entry by md5
+            val any = pkg.models.find { md5ToEntryID.containsKey(it.md5) }
+            if (any == null) {
+                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.FULLY_MISSING)
+            }
+
+            val fileEntry = idToFileEntry[md5ToEntryID[any.md5]]
+                ?: return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.CONFLICT)
+            val md5sInHand = entryIDToSongs[fileEntry.id]!!.map { it.md5 }.toSet()
+
+            if (md5sInHand.containsAll(candidateMD5s)) {
+                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.FULLY_COMPLETE)
+            }
+
+            if (candidateMD5s.containsAll(md5sInHand)) {
+                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.SUPERSET, fileEntry.fileName)
+            }
+
+            return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.CONFLICT, fileEntry.fileName)
+        }
+    }
+
+    fun registerInitialize(queryVo: RegisterPackageVo) {
+            TODO("Not yet implemented")
     }
 }

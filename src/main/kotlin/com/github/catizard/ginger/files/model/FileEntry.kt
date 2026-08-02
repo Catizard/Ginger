@@ -3,10 +3,13 @@ package com.github.catizard.ginger.files.model
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonRawValue
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.time.Instant
 
 data class FileEntry(
@@ -52,6 +55,7 @@ class QueryFileEntryVo(
     val md5: String? = null,
     val directoryID: String? = null,
     val md5s: List<String>? = null,
+    val ids: List<Int>? = null,
 
     // order
     val orderBy: String? = null,
@@ -90,28 +94,28 @@ class RegisterPackageVo {
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class RegisterModelVo {
-    @JsonProperty("MD5")
+    @JsonProperty("md5")
     val md5: String = ""
 
-    @JsonProperty("SHA256")
+    @JsonProperty("sha256")
     val sha256: String = ""
 
-    @JsonProperty("Title")
+    @JsonProperty("title")
     val title: String = ""
 
-    @JsonProperty("SubTitle")
+    @JsonProperty("subTitle")
     val subTitle: String = ""
 
-    @JsonProperty("Artist")
+    @JsonProperty("artist")
     val artist: String = ""
 
-    @JsonProperty("SubArtist")
+    @JsonProperty("subArtist")
     val subArtist: String = ""
 
-    @JsonProperty("FileName")
+    @JsonProperty("fileName")
     val fileName: String = ""
 
-    @JsonProperty("Genre")
+    @JsonProperty("genre")
     val genre: String = ""
 
     @JsonProperty("backBMP")
@@ -120,48 +124,74 @@ class RegisterModelVo {
     @JsonProperty("banner")
     val banner: String = ""
 
-    @JsonProperty("BPM")
+    @JsonProperty("bpm")
     val bpm: Double = 0.0
 
-    @JsonProperty("MinBPM")
+    @JsonProperty("minBPM")
     val minBPM: Double = 0.0
 
-    @JsonProperty("MaxBPM")
+    @JsonProperty("maxBPM")
     val maxBPM: Double = 0.0
 
-    @JsonProperty("Difficulty")
+    @JsonProperty("difficulty")
     val difficulty: Int = 0
 
-    @JsonProperty("JudgeRank")
+    @JsonProperty("judgeRank")
     val judgeRank: Int = 0
 
-    @JsonProperty("JudgeRankType")
+    @JsonProperty("judgeRankType")
     val judgeRankType: String = ""
 
-    @JsonProperty("Total")
+    @JsonProperty("total")
     val total: Double = 0.0
 
-    @JsonProperty("TotalType")
+    @JsonProperty("totalType")
     val totalType: String = ""
 
-    @JsonProperty("Mode")
+    @JsonProperty("mode")
     val mode: String = ""
 
-    @JsonProperty("PlayLevel")
+    @JsonProperty("playLevel")
     val playLevel: String = ""
 
-    @JsonProperty("Player")
+    @JsonProperty("player")
     val player: Int = 0
 
-    @JsonProperty("Preview")
+    @JsonProperty("preview")
     val preview: String = ""
 
-    @JsonProperty("StageFile")
+    @JsonProperty("stageFile")
     val stageFile: String = ""
 
-    @JsonProperty("Length")
+    @JsonProperty("length")
     val length: Int = 0
 }
+
+class RegisterCheckVo(
+    val id: Int,
+    val models: List<RegisterModelVo>,
+)
+
+enum class RegisterCheckStatus {
+    @JsonProperty("FullyComplete")
+    FULLY_COMPLETE,
+    @JsonProperty("FullyMissing")
+    FULLY_MISSING,
+    @JsonProperty("SelfConflict")
+    SELF_CONFLICT,
+    @JsonProperty("Duplicate")
+    DUPLICATE,
+    @JsonProperty("Superset")
+    SUPERSET,
+    @JsonProperty("Conflict")
+    CONFLICT,
+}
+
+class RegisterCheckDto(
+    val id: Int,
+    val status: RegisterCheckStatus,
+    val fileName: String = ""
+)
 
 data class FileEntryDto(
     val id: Int,

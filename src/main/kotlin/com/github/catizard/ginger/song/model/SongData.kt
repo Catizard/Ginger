@@ -74,6 +74,8 @@ class QuerySongDataVo(
     val artistLike: String? = null,
     // fuzzyKeyword is equals to use titleLike and artistLike at the same time
     val fuzzyKeyword: String? = null,
+
+    val md5s: List<String>? = null,
 ): HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

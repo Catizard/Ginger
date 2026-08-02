@@ -33,4 +33,9 @@ interface FileEntryMapper {
     fun updateAccessCount(@Param("id") id: Int)
 
     fun updateAccessCountBatch(@Param("ids") ids: List<Int>)
+
+    /**
+     * Lock a single row of table file_entries
+     */
+    fun lockRow(@Param("id") id: Int)
 }

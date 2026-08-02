@@ -83,6 +83,13 @@
             <if test='query.directoryID != null and query.directoryID != ""'>
                 AND fe.directory_id = #{query.directoryID}
             </if>
+            <if test='query.ids != null and query.ids.size() > 0'>
+                AND fe.id in (
+                    <foreach collection="query.ids" item="id" separator=",">
+                        #{id}
+                    </foreach>
+                )
+            </if>
 
             <if test="query.missingAnyAudio == true">
                 AND (
@@ -163,6 +170,13 @@
             </if>
             <if test='query.directoryID != null and query.directoryID != ""'>
                 AND fe.directory_id = #{query.directoryID}
+            </if>
+            <if test='query.ids != null and query.ids.size() > 0'>
+                AND fe.id in (
+                    <foreach collection="query.ids" item="id" separator=",">
+                        #{id}
+                    </foreach>
+                )
             </if>
 
             <if test="query.missingAnyAudio == true">
@@ -251,4 +265,10 @@
             </foreach>
         )
     </update>
+
+    <select id="lockRow">
+        SELECT FROM file_entries fe
+        WHERE fe.id = #{id}
+        FOR UPDATE
+    </select>
 </mapper>
