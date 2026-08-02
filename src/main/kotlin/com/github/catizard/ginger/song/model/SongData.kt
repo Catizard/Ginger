@@ -33,6 +33,7 @@ class SongData(
     val preview: String = "",
     val stageFile: String = "",
     val length: Int = 0,
+    val notes: Int = 0,
 ) {
     constructor(entryID: Int, registerModelVo: RegisterModelVo): this(
         md5 = registerModelVo.md5,
@@ -59,6 +60,7 @@ class SongData(
         stageFile = registerModelVo.stageFile,
         length = registerModelVo.length,
         entryID = entryID,
+        notes = registerModelVo.notes,
     )
 }
 
