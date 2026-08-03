@@ -155,7 +155,7 @@
     </delete>
 
     <update id="update">
-        UPDATE song_data sd
+        UPDATE song_data
         <set>
             <if test="param.fileName != null">
                 file_name = #{param.fileName},
@@ -176,7 +176,7 @@
                 genre = #{param.genre},
             </if>
             <if test="param.backBMP != null">
-                back_bmp = #{param.back_bmp},
+                back_bmp = #{param.backBMP},
             </if>
             <if test="param.banner != null">
                 banner = #{param.banner},
@@ -221,11 +221,12 @@
                 stage_file = #{param.stageFile},
             </if>
             <if test="param.length != null">
-                length = #{param.length}
+                length = #{param.length},
             </if>
             <if test="param.notes != null">
-                notes = #{param.notes}
+                notes = #{param.notes},
             </if>
         </set>
+        WHERE id = #{param.id}
     </update>
 </mapper>

@@ -287,6 +287,6 @@
             </if>
             update_time = #{param.updateTime}
         </set>
-        WHERE id = #{id}
+        WHERE id = #{param.id}
     </update>
 </mapper>

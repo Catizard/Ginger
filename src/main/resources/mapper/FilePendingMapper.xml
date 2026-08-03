@@ -11,24 +11,20 @@
         <result property="fileManifest" column="file_manifest" />
         <result property="diffSong" column="diff_song" />
         <result property="status" column="status" />
-        <result property="createTime" column="create_time" />
+        <result property="createTime" column="create_time" javaType="java.time.LocalDateTime" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_pendings (
             entry_id, type, shard_md5, file_name, file_size, file_manifest, diff_song, status, create_time
         ) VALUES (
-            #{entryID}, #{type}, #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{diffSong}, #{status}, #{createTime}
+            #{entryID}, #{type}, #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{diffSong}, #{status}, #{createTime, jdbcType=TIMESTAMP}
         )
     </insert>
 
     <select id="selectList" resultMap="FilePendingMap">
         SELECT *
         FROM file_pendings fp
-        <if test="page != null and page.page > 0 and page.pageSize > 0">
-            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
-            LIMIT #{page.pageSize} OFFSET #{offset}
-        </if>
     </select>
 
     <select id="selectCount" resultType="Integer">
@@ -59,8 +55,8 @@
         WHERE id = #{id}
     </update>
 
-    <select id="lockRow">
-        SELECT *
+    <select id="lockRow" resultType="int">
+        SELECT count(1)
         FROM file_pendings fp
         WHERE fp.id = #{id}
         FOR UPDATE

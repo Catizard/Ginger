@@ -80,103 +80,103 @@ class UpdateFileEntryVo(
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-class RegisterPackageVo {
+class RegisterPackageVo (
     @JsonProperty("ShardMD5")
-    val shardMD5: String = ""
+    val shardMD5: String = "",
 
     @JsonProperty("PackageName")
-    val fileName: String = ""
+    val fileName: String = "",
 
     @JsonProperty("FileSize")
-    val fileSize: Long = 0
+    val fileSize: Long = 0,
 
     @JsonProperty("DirectoryID")
-    val directoryID: String = ""
+    val directoryID: String = "",
 
     @JsonProperty("Models")
-    val models: List<RegisterModelVo> = emptyList()
+    val models: List<RegisterModelVo> = emptyList(),
 
     @JsonProperty("FileManifest")
     val fileManifest: Map<String, Int> = emptyMap()
-}
+)
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-class RegisterModelVo {
+class RegisterModelVo (
     @JsonProperty("md5")
-    val md5: String = ""
+    val md5: String = "",
 
     @JsonProperty("sha256")
-    val sha256: String = ""
+    val sha256: String = "",
 
     @JsonProperty("title")
-    val title: String = ""
+    val title: String = "",
 
     @JsonProperty("subTitle")
-    val subTitle: String = ""
+    val subTitle: String = "",
 
     @JsonProperty("artist")
-    val artist: String = ""
+    val artist: String = "",
 
     @JsonProperty("subArtist")
-    val subArtist: String = ""
+    val subArtist: String = "",
 
     @JsonProperty("fileName")
-    val fileName: String = ""
+    val fileName: String = "",
 
     @JsonProperty("genre")
-    val genre: String = ""
+    val genre: String = "",
 
     @JsonProperty("backBMP")
-    val backBMP: String = ""
+    val backBMP: String = "",
 
     @JsonProperty("banner")
-    val banner: String = ""
+    val banner: String = "",
 
     @JsonProperty("bpm")
-    val bpm: Double = 0.0
+    val bpm: Double = 0.0,
 
     @JsonProperty("minBPM")
-    val minBPM: Double = 0.0
+    val minBPM: Double = 0.0,
 
     @JsonProperty("maxBPM")
-    val maxBPM: Double = 0.0
+    val maxBPM: Double = 0.0,
 
     @JsonProperty("difficulty")
-    val difficulty: Int = 0
+    val difficulty: Int = 0,
 
     @JsonProperty("judgeRank")
-    val judgeRank: Int = 0
+    val judgeRank: Int = 0,
 
     @JsonProperty("judgeRankType")
-    val judgeRankType: String = ""
+    val judgeRankType: String = "",
 
     @JsonProperty("total")
-    val total: Double = 0.0
+    val total: Double = 0.0,
 
     @JsonProperty("totalType")
-    val totalType: String = ""
+    val totalType: String = "",
 
     @JsonProperty("mode")
-    val mode: String = ""
+    val mode: String = "",
 
     @JsonProperty("playLevel")
-    val playLevel: String = ""
+    val playLevel: String = "",
 
     @JsonProperty("player")
-    val player: Int = 0
+    val player: Int = 0,
 
     @JsonProperty("preview")
-    val preview: String = ""
+    val preview: String = "",
 
     @JsonProperty("stageFile")
-    val stageFile: String = ""
+    val stageFile: String = "",
 
     @JsonProperty("length")
-    val length: Int = 0
+    val length: Int = 0,
 
     @JsonProperty("notes")
-    val notes: Int = 0
-}
+    val notes: Int = 0,
+)
 
 class RegisterCheckVo(
     val id: Int,

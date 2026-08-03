@@ -1,14 +1,24 @@
 CREATE TABLE `file_entries`
 (
-    `id`              int(11)     NOT NULL AUTO_INCREMENT,
-    `shard_md5`       varchar(50) NOT NULL,
-    `file_name`       text    DEFAULT NULL,
-    `file_size`       int(11) DEFAULT NULL,
-    `directory_id`    varchar(50) NOT NULL,
+    `id`            int(11)     NOT NULL AUTO_INCREMENT,
+    `shard_md5`     varchar(50) NOT NULL,
+    `file_name`     text                 DEFAULT NULL,
+    `file_size`     int(11)              DEFAULT NULL,
+    `directory_id`  varchar(50) NOT NULL,
+    `create_time`   datetime             DEFAULT NULL,
+    `file_manifest` text        NOT NULL,
+    `banned`        int(11)     NOT NULL DEFAULT 0 COMMENT '0 | 1, 1 means banned',
+    `banned_reason` text        NOT NULL,
+    `access_count`  int(11)     NOT NULL DEFAULT 0,
+    `update_time`   datetime             DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `file_entries_UN` (`directory_id`,`shard_md5`),
-    FULLTEXT          KEY `ft_file_name`(`file_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=14030 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    FULLTEXT KEY `ft_file_name` (`file_name`
+        )
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 25748
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
 
 CREATE TABLE `schedule_log`
 (
@@ -25,24 +35,47 @@ CREATE TABLE `schedule_log`
 
 CREATE TABLE `song_data`
 (
-    `id`         int(11) NOT NULL AUTO_INCREMENT,
-    `md5`        text    NOT NULL,
-    `sha256`     text    NOT NULL,
-    `entry_id`   int(11)    DEFAULT NULL,
-    `title`      text    NOT NULL,
-    `sub_title`  text    NOT NULL,
-    `artist`     text    NOT NULL,
-    `sub_artist` text    NOT NULL,
-    `miss_flag`  varchar(1) DEFAULT NULL,
+    `id`              int(11)     NOT NULL AUTO_INCREMENT,
+    `md5`             text        NOT NULL,
+    `sha256`          text        NOT NULL,
+    `entry_id`        int(11)     NOT NULL,
+    `title`           text        NOT NULL,
+    `sub_title`       text        NOT NULL,
+    `artist`          text        NOT NULL,
+    `sub_artist`      text        NOT NULL,
+    `miss_flag`       varchar(1)           DEFAULT NULL,
+    `file_name`       text                 DEFAULT NULL,
+    `genre`           text        NOT NULL,
+    `back_bmp`        text        NOT NULL,
+    `bpm`             double      NOT NULL,
+    `min_bpm`         double      NOT NULL,
+    `judge_rank`      int(11)     NOT NULL,
+    `judge_rank_type` varchar(20) NOT NULL,
+    `mode`            varchar(25) NOT NULL,
+    `play_level`      text                 DEFAULT NULL,
+    `player`          int(11)     NOT NULL,
+    `preview`         text                 DEFAULT NULL,
+    `stage_file`      text        NOT NULL,
+    `total`           double      NOT NULL,
+    `total_type`      varchar(10) NOT NULL,
+    `length`          int(11)     NOT NULL,
+    `banner`          text        NOT NULL,
+    `max_bpm`         double      NOT NULL,
+    `notes`           int(11)     NOT NULL DEFAULT 0,
+    `difficulty`      int(11)     NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `song_data_SHA256_UN` (`sha256`) USING HASH,
-    UNIQUE KEY `song_data_MD5_UN` (`md5`) USING HASH,
-    FULLTEXT     KEY `ft_title`(`title`
-) ,
+    UNIQUE KEY `song_data_sha256_IDX` (`sha256`(768)) USING BTREE,
+    UNIQUE KEY `md5_UN` (`md5`) USING HASH,
+    KEY `song_data_entry_id_IDX` (`entry_id`
+        ) USING BTREE,
+    FULLTEXT KEY `ft_title` (`title`),
   FULLTEXT KEY `ft_sub_title` (`sub_title`),
   FULLTEXT KEY `ft_artist` (`artist`),
   FULLTEXT KEY `ft_sub_artist` (`sub_artist`)
-) ENGINE=InnoDB AUTO_INCREMENT=135102 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 266054
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
 
 CREATE TABLE `table_category`
 (
@@ -139,3 +172,22 @@ CREATE TABLE `reconcile_runs`
     `trigger_by`   varchar(128) NOT NULL COMMENT '"SCHEDULE" | ...',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `file_pendings`
+(
+    `id`            int(11)     NOT NULL AUTO_INCREMENT,
+    `entry_id`      int(11)              DEFAULT NULL,
+    `file_manifest` text        NOT NULL,
+    `diff_song`     text        NOT NULL,
+    `status`        varchar(15) NOT NULL DEFAULT 'AWAIT',
+    `create_time`   datetime    NOT NULL,
+    `shard_md5`     varchar(50) NOT NULL,
+    `file_name`     text        NOT NULL,
+    `file_size`     int(11)     NOT NULL,
+    `type`          varchar(10) NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `file_pendings_unique_shard_md5` (`shard_md5`),
+    UNIQUE KEY `file_pendings_unique_entry_id` (`entry_id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;

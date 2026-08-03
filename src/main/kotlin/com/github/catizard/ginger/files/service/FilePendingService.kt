@@ -5,9 +5,11 @@ import com.github.catizard.ginger.files.mapper.FilePendingMapper
 import com.github.catizard.ginger.files.model.DiffSongType
 import com.github.catizard.ginger.files.model.DiffSongVo
 import com.github.catizard.ginger.files.model.FileEntryDto
+import com.github.catizard.ginger.files.model.FilePending
 import com.github.catizard.ginger.files.model.FilePendingStatus
 import com.github.catizard.ginger.files.model.FilePendingType
 import com.github.catizard.ginger.files.model.InsertFilePendingVo
+import com.github.catizard.ginger.files.model.QueryFilePendingVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckStatus
 import com.github.catizard.ginger.files.model.RegisterCheckVo
@@ -38,9 +40,13 @@ class FilePendingService(
     }
 
     fun insert(insertVo: InsertFilePendingVo): Int {
-        val entity = insertVo.toEntity()
+        val entity = insertVo.toEntity(objectMapper)
         mapper.insert(entity)
         return entity.id
+    }
+
+    fun selectList(queryVo: QueryFilePendingVo): List<FilePending> {
+        return mapper.selectList(queryVo)
     }
 
     /**

@@ -70,6 +70,7 @@ class FilesService(
      * @apiNote This function is forced to split queries into chunks.
      */
     fun queryPackage(md5s: List<String>): List<FileEntryDto>? {
+        if (md5s.isEmpty()) return null
         val fileEntries: List<FileEntry> = md5s.chunked(500).flatMap {
             mapper.selectList(QueryFileEntryVo(md5s = it))
         }

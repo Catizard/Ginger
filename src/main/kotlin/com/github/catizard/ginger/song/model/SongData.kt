@@ -6,7 +6,7 @@ import com.github.catizard.ginger.files.model.RegisterModelVo
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 
-class SongData(
+data class SongData(
     val id: Int = 0,
     val md5: String = "",
     val sha256: String = "",
@@ -35,7 +35,8 @@ class SongData(
     val length: Int = 0,
     val notes: Int = 0,
 ) {
-    constructor(entryID: Int, registerModelVo: RegisterModelVo): this(
+    constructor(id: Int, entryID: Int, registerModelVo: RegisterModelVo): this(
+        id = id,
         md5 = registerModelVo.md5,
         sha256 = registerModelVo.sha256,
         title = registerModelVo.title,

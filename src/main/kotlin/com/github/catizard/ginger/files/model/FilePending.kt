@@ -2,7 +2,7 @@ package com.github.catizard.ginger.files.model
 
 import com.github.catizard.ginger.song.model.SongData
 import tools.jackson.databind.ObjectMapper
-import java.time.Instant
+import java.time.LocalDateTime
 
 class FilePending(
     val id: Int,
@@ -14,8 +14,22 @@ class FilePending(
     val fileManifest: Map<String, Int>,
     val diffSong: String,
     val status: String,
-    val createTime: Instant
+    val createTime: LocalDateTime
 ) {
+    // Make mybatis happy
+    constructor(): this(
+        id = -1,
+        entryID = null,
+        type = "",
+        shardMD5 = "",
+        fileName = "",
+        fileSize = 0,
+        fileManifest = mapOf(),
+        diffSong = "",
+        status = "",
+        createTime = LocalDateTime.now()
+    )
+
     fun toFileEntryEntity(directoryID: String): FileEntry {
         return FileEntry(
             shardMD5 = this.shardMD5,
@@ -47,7 +61,7 @@ class InsertFilePendingVo(
     val fileManifest: Map<String, Int>,
     val diffSong: List<DiffSongVo>,
     val status: FilePendingStatus,
-    val createTime: Instant = Instant.now()
+    val createTime: LocalDateTime = LocalDateTime.now()
 ) {
     companion object {
         fun newFullyNewPackageRequest(candidate: RegisterPackageVo): InsertFilePendingVo {
@@ -61,7 +75,7 @@ class InsertFilePendingVo(
                 status = FilePendingStatus.AWAIT,
                 diffSong = candidate.models.map {
                     DiffSongVo(
-                        DiffSongType.INSERT, SongData(entryID = -1, it)
+                        DiffSongType.INSERT, SongData(0, entryID = -1, it)
                     )
                 },
             )
@@ -84,14 +98,17 @@ class InsertFilePendingVo(
             diffSong.addAll(insertMD5s.flatMap { md5 ->
                 lhs.models
                     .filter { it.md5 == md5 }
-                    .map { SongData(rhs.id, it) }
+                    .map { SongData(0, rhs.id, it) }
                     .map { DiffSongVo(DiffSongType.INSERT, it) }
             })
 
             diffSong.addAll(updateMD5s.flatMap { md5 ->
                 lhs.models
                     .filter { it.md5 == md5 }
-                    .map { SongData(rhs.id, it)}
+                    .map {
+                        val relatedSong = rhs.songs.find { song -> song.md5 == it.md5 }
+                        SongData(relatedSong!!.id, rhs.id, it)
+                    }
                     .map { DiffSongVo(DiffSongType.UPDATE, it) }
             })
 
@@ -114,8 +131,7 @@ class InsertFilePendingVo(
         }
     }
 
-    fun toEntity(): FilePending {
-        val om = ObjectMapper()
+    fun toEntity(objectMapper: ObjectMapper): FilePending {
         return FilePending(
             id = 0,
             entryID = this.entryID,
@@ -124,7 +140,7 @@ class InsertFilePendingVo(
             fileName = this.fileName,
             fileSize = this.fileSize,
             fileManifest = this.fileManifest,
-            diffSong = om.writeValueAsString(this.diffSong),
+            diffSong = objectMapper.writeValueAsString(this.diffSong),
             status = this.status.name,
             createTime = this.createTime
         )
@@ -135,9 +151,9 @@ class QueryFilePendingVo(
 
 )
 
-class DiffSongVo(
-    val type: DiffSongType,
-    val songData: SongData
+data class DiffSongVo(
+    val type: DiffSongType = DiffSongType.INSERT,
+    val songData: SongData = SongData()
 )
 
 enum class FilePendingType {
