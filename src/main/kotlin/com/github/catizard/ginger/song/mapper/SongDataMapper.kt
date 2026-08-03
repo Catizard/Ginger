@@ -2,6 +2,7 @@ package com.github.catizard.ginger.song.mapper
 
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
+import com.github.catizard.ginger.song.model.UpdateSongDataVo
 import com.github.catizard.ginger.util.PageRequest
 import org.apache.ibatis.annotations.Mapper
 import org.apache.ibatis.annotations.Param
@@ -17,4 +18,9 @@ interface SongDataMapper {
     fun deleteByEntryID(@Param("id") id: Int)
 
     fun deleteByEntryIDs(@Param("ids") ids: List<Int>)
+
+    /**
+     * Update the meta information
+     */
+    fun update(@Param("param") updateParam: UpdateSongDataVo)
 }

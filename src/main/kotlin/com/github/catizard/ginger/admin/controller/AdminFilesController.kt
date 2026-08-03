@@ -4,8 +4,10 @@ import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.model.BanPackageVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckVo
+import com.github.catizard.ginger.files.model.RegisterConfirmVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FileMismatchService
+import com.github.catizard.ginger.files.service.FilePendingService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.reconcile.ReconcileRunService
 import com.github.catizard.ginger.reconcile.ReconcileRunType
@@ -22,23 +24,12 @@ import org.springframework.web.bind.annotation.RestController
 class AdminFilesController(
     private val service: FilesService,
     private val fileMismatchService: FileMismatchService,
-    private val reconcileRunService: ReconcileRunService
+    private val reconcileRunService: ReconcileRunService,
+    private val filePendingService: FilePendingService
 ) {
     /**
-     * Register a package. This endpoint doesn't upload the file onto the actual storage service: it only stores the
-     *  index data of the package.
-     */
-    @PostMapping("/register/package")
-    fun registerPackage(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
-        if (queryVo.models.isEmpty() || queryVo.fileManifest.isEmpty()) return ResponseEntity.internalServerError().build()
-        if (queryVo.models.any { it.md5.isEmpty() || it.sha256.isEmpty() }) return ResponseEntity.internalServerError().build()
-        service.registerPackage(queryVo)
-        return ResponseEntity.ok().build()
-    }
-
-    /**
      * Check multiple packages' status on the server. This function could be slow on querying,
-     *  the client, if needed, should chunk their queries.
+     *  the client, should chunk their queries.
      *
      * @param queryVo An array of the packages that client scanned, as the candidates to be
      *  uploaded, each package should have an id field to let the server returns a
@@ -52,7 +43,7 @@ class AdminFilesController(
      *  tries to upload, is having same sabuns, but if all the sabuns are covered, it will
      *  have 'FullyComplete' status instead to make client easier to manage)
      * - 'Duplicate': This package collides multiple packages on the server, if the client side
-     *  believes the package is fine, then the error must be fixed manually by the managers
+     *  believes the package is fine, then the error must be fixed manually by the managers (Currently unused)
      * - 'Superset': This package is a superset of the package stored on the server
      * - 'Conflict': This package is conflicted with the package stored on the server, none
      *  of them is the superset of the other one. In this case this package's data must be
@@ -60,7 +51,7 @@ class AdminFilesController(
      */
     @PostMapping("/register/check")
     fun registerCheck(@RequestBody queryVo: List<RegisterCheckVo>): ResponseEntity<List<RegisterCheckDto>> {
-        return ResponseEntity.ok(service.registerCheck(queryVo))
+        return ResponseEntity.ok(filePendingService.check(queryVo))
     }
 
     /**
@@ -75,20 +66,18 @@ class AdminFilesController(
      *  storage service
      */
     @PostMapping("/register/initialize")
-    fun registerInitialize(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Unit> {
-        return ResponseEntity.ok(service.registerInitialize(queryVo))
+    fun registerInitialize(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Int> {
+        return ResponseEntity.ok(filePendingService.initialize(queryVo))
     }
 
     /**
      * Confirm the registeration of a package. The pending changes will be committed to the database.
      *
      * Calling this endpoint multiple times on same id will cause no error and no changes.
-     *
-     * @param id The certificate given to the client when calling /register/initialize
      */
-    @GetMapping("/register/confirm/{id}")
-    fun registerConfirm(@PathVariable("id") id: Int): ResponseEntity<Unit> {
-        TODO()
+    @GetMapping("/register/confirm")
+    fun registerConfirm(@RequestBody queryVo: RegisterConfirmVo): ResponseEntity<Unit> {
+        return ResponseEntity.ok(filePendingService.confirm(queryVo))
     }
 
     /**
@@ -97,7 +86,7 @@ class AdminFilesController(
      */
     @GetMapping("/register/cancel/{id}")
     fun registerCancel(@PathVariable("id") id: Int): ResponseEntity<Unit> {
-        TODO()
+        return ResponseEntity.ok(filePendingService.cancel(id))
     }
 
     /**

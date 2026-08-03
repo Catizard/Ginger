@@ -153,4 +153,79 @@
             </if>
         </where>
     </delete>
+
+    <update id="update">
+        UPDATE song_data sd
+        <set>
+            <if test="param.fileName != null">
+                file_name = #{param.fileName},
+            </if>
+            <if test="param.title != null">
+                title = #{param.title},
+            </if>
+            <if test="param.subTitle != null">
+                sub_title = #{param.subTitle},
+            </if>
+            <if test="param.artist != null">
+                artist = #{param.artist},
+            </if>
+            <if test="param.subArtist != null">
+                sub_artist = #{param.subArtist},
+            </if>
+            <if test="param.genre != null">
+                genre = #{param.genre},
+            </if>
+            <if test="param.backBMP != null">
+                back_bmp = #{param.back_bmp},
+            </if>
+            <if test="param.banner != null">
+                banner = #{param.banner},
+            </if>
+            <if test="param.bpm != null">
+                bpm = #{param.bpm},
+            </if>
+            <if test="param.minBPM != null">
+                min_bpm = #{param.minBPM},
+            </if>
+            <if test="param.maxBPM != null">
+                max_bpm = #{param.maxBPM},
+            </if>
+            <if test="param.difficulty != null">
+                difficulty = #{param.difficulty},
+            </if>
+            <if test="param.judgeRank != null">
+                judge_rank = #{param.judgeRank},
+            </if>
+            <if test="param.judgeRankType != null">
+                judge_rank_type = #{param.judgeRankType},
+            </if>
+            <if test="param.total != null">
+                total = #{param.total},
+            </if>
+            <if test="param.totalType != null">
+                total_type = #{param.totalType},
+            </if>
+            <if test="param.mode != null">
+                mode = #{param.mode},
+            </if>
+            <if test="param.playLevel != null">
+                play_level = #{param.playLevel},
+            </if>
+            <if test="param.player != null">
+                player = #{param.player},
+            </if>
+            <if test="param.preview != null">
+                preview = #{param.preview},
+            </if>
+            <if test="param.stageFile != null">
+                stage_file = #{param.stageFile},
+            </if>
+            <if test="param.length != null">
+                length = #{param.length}
+            </if>
+            <if test="param.notes != null">
+                notes = #{param.notes}
+            </if>
+        </set>
+    </update>
 </mapper>

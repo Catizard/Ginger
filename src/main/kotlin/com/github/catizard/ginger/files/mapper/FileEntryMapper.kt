@@ -4,6 +4,7 @@ import org.apache.ibatis.annotations.*
 import com.github.catizard.ginger.files.model.FileEntry
 import com.github.catizard.ginger.files.model.FileEntryOrderColumns
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
+import com.github.catizard.ginger.files.model.UpdateFileEntryVo
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageRequest
 
@@ -35,7 +36,7 @@ interface FileEntryMapper {
     fun updateAccessCountBatch(@Param("ids") ids: List<Int>)
 
     /**
-     * Lock a single row of table file_entries
+     * Update the basic meta information
      */
-    fun lockRow(@Param("id") id: Int)
+    fun update(@Param("param") updateParam: UpdateFileEntryVo)
 }

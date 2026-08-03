@@ -15,11 +15,10 @@ import org.springframework.web.util.UriUtils
 
 @Service
 class FilesService(
-    val mapper: FileEntryMapper,
-    val fileLogService: FileLogService,
-    val storageService: StorageService,
-    val songDataMapper: SongDataMapper,
-    private val songDataService: SongDataService,
+    private val mapper: FileEntryMapper,
+    private val fileLogService: FileLogService,
+    private val storageService: StorageService,
+    private val songDataMapper: SongDataMapper,
 ) {
     companion object {
         // We use .net url as the default
@@ -76,26 +75,8 @@ class FilesService(
         }
 
         if (fileEntries.isEmpty()) return null
-        val songs = songDataMapper.selectList(
-            QuerySongDataVo(
-        ))
+        val songs = songDataMapper.selectList( QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
         return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }) }
-    }
-
-    /**
-     * Register a package. This will create an entry into table `file_entries`, which represents the package itself
-     *  and one or more entries into table `song_data`, which are the sabuns.
-     *
-     * Please note this function wouldn't update the entries in difficult tables too. They are updated at daily jobs.
-     */
-    @Transactional
-    fun registerPackage(candidate: RegisterPackageVo) {
-        fileLogService.insertUploadLog(candidate.fileSize, candidate.fileName)
-        val fileEntry = FileEntry(candidate)
-        validateBeforeInsert(fileEntry)
-        mapper.insert(fileEntry)
-        val songs = candidate.models.map { SongData(fileEntry.id, it) }
-        songDataMapper.insertBatch(songs)
     }
 
     @Transactional
@@ -158,57 +139,5 @@ class FilesService(
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
         if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
-    }
-
-    /**
-     * registerCheck goes through the candidate packages passed in, identify their status
-     *
-     * @param queryVo an array of candidate packages, ready to be uploaded
-     * @return an array of each package's status
-     */
-    fun registerCheck(queryVo: List<RegisterCheckVo>): List<RegisterCheckDto> {
-        val mentionedMD5s = queryVo.flatMap { query -> query.models.map { it.md5 } }.distinct()
-        val songs = songDataService.chunkQueryByMD5s(mentionedMD5s)
-        val entryIDToSongs = songs.groupBy { it.entryID }
-        val md5ToEntryID = songs.associate { Pair(it.md5, it.entryID) }
-
-        val entryIDs = songs.map { it.entryID }
-        val idToFileEntry = if (songs.isEmpty()) {
-            emptyMap()
-        } else {
-            mapper.selectList(QueryFileEntryVo(ids = entryIDs))
-                .associateBy { it.id }
-        }
-
-        return queryVo.map { pkg ->
-            val candidateMD5s = pkg.models.map { it.md5 }.toSet()
-            if (candidateMD5s.size != pkg.models.size) {
-                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.SELF_CONFLICT)
-            }
-
-            // Try finding a file entry by md5
-            val any = pkg.models.find { md5ToEntryID.containsKey(it.md5) }
-            if (any == null) {
-                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.FULLY_MISSING)
-            }
-
-            val fileEntry = idToFileEntry[md5ToEntryID[any.md5]]
-                ?: return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.CONFLICT)
-            val md5sInHand = entryIDToSongs[fileEntry.id]!!.map { it.md5 }.toSet()
-
-            if (md5sInHand.containsAll(candidateMD5s)) {
-                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.FULLY_COMPLETE)
-            }
-
-            if (candidateMD5s.containsAll(md5sInHand)) {
-                return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.SUPERSET, fileEntry.fileName)
-            }
-
-            return@map RegisterCheckDto(pkg.id, RegisterCheckStatus.CONFLICT, fileEntry.fileName)
-        }
-    }
-
-    fun registerInitialize(queryVo: RegisterPackageVo) {
-            TODO("Not yet implemented")
     }
 }

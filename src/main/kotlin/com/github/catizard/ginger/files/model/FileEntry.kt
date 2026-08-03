@@ -3,13 +3,10 @@ package com.github.catizard.ginger.files.model
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.annotation.JsonRawValue
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import java.time.Instant
 
 data class FileEntry(
@@ -21,7 +18,8 @@ data class FileEntry(
     val fileManifest: Map<String, Int>,
     val banned: Int = 0,
     val bannedReason: String = "",
-    val createTime: Instant = Instant.now()
+    val createTime: Instant = Instant.now(),
+    val updateTime: Instant? = null
 ) {
     // Make mybatis happy
     constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "", fileManifest = emptyMap())
@@ -70,6 +68,16 @@ class QueryFileEntryVo(
         return page
     }
 }
+
+class UpdateFileEntryVo(
+    val id: Int,
+    val shardMD5: String? = null,
+    val fileName: String? = null,
+    val fileSize: Long? = null,
+    val directoryID: String? = null,
+    val fileManifest: Map<String, Int>? = null,
+    val updateTime: Instant = Instant.now()
+)
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 class RegisterPackageVo {
@@ -165,6 +173,9 @@ class RegisterModelVo {
 
     @JsonProperty("length")
     val length: Int = 0
+
+    @JsonProperty("notes")
+    val notes: Int = 0
 }
 
 class RegisterCheckVo(
@@ -191,6 +202,11 @@ class RegisterCheckDto(
     val id: Int,
     val status: RegisterCheckStatus,
     val fileName: String = ""
+)
+
+class RegisterConfirmVo(
+    val id: Int,
+    val directoryID: String
 )
 
 data class FileEntryDto(
