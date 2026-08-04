@@ -70,12 +70,7 @@ class AdminFilesController(
         return ResponseEntity.ok(filePendingService.initialize(queryVo))
     }
 
-    /**
-     * Confirm the registeration of a package. The pending changes will be committed to the database.
-     *
-     * Calling this endpoint multiple times on same id will cause no error and no changes.
-     */
-    @GetMapping("/register/confirm")
+    @PostMapping("/register/confirm")
     fun registerConfirm(@RequestBody queryVo: RegisterConfirmVo): ResponseEntity<Unit> {
         return ResponseEntity.ok(filePendingService.confirm(queryVo))
     }
