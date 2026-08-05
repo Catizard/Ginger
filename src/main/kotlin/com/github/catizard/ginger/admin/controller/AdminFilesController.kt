@@ -31,6 +31,7 @@ class AdminFilesController(
     private val reconcileRunService: ReconcileRunService,
     private val filePendingService: FilePendingService
 ) {
+
     /**
      * Check multiple packages' status on the server. This function could be slow on querying,
      *  the client, should chunk their queries.
@@ -52,6 +53,8 @@ class AdminFilesController(
      * - 'Conflict': This package is conflicted with the package stored on the server, none
      *  of them is the superset of the other one. In this case this package's data must be
      *  merged to the client's one together to make a superset package to continue
+     * If server finds the related package, the returned value will be attached with the file name on the server and
+     *  the md5 list to allow client side knows better about what's missing and which package is it relates to
      */
     @PostMapping("/register/check")
     fun registerCheck(@RequestBody queryVo: List<RegisterCheckVo>): ResponseEntity<List<RegisterCheckDto>> {

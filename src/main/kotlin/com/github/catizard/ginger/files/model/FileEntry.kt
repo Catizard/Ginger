@@ -201,7 +201,8 @@ enum class RegisterCheckStatus {
 class RegisterCheckDto(
     val id: Int,
     val status: RegisterCheckStatus,
-    val fileName: String = ""
+    val fileName: String = "",
+    val md5s: List<String> = emptyList(),
 )
 
 class RegisterConfirmVo(

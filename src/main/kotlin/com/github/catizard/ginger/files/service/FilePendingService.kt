@@ -78,7 +78,12 @@ class FilePendingService(
             val related = inHandPackages.find { fileEntry ->
                 fileEntry.songs.any { song -> matchingMD5s.contains(song.md5) }
             }
-            RegisterCheckDto(candidate.id, precheckBeforeRegisteration(candidate.models, related))
+            RegisterCheckDto(
+                id = candidate.id,
+                status = precheckBeforeRegisteration(candidate.models, related),
+                fileName = related?.fileName ?: "",
+                md5s = related?.songs?.map { it.md5 } ?: emptyList()
+            )
         }
     }
 
