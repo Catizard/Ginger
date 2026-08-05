@@ -1,8 +1,12 @@
 package com.github.catizard.ginger.files.model
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.catizard.ginger.song.model.SongData
+import com.github.catizard.ginger.util.HasPage
+import com.github.catizard.ginger.util.PageRequest
 import tools.jackson.databind.ObjectMapper
-import java.time.LocalDateTime
+import java.time.Instant
 
 class FilePending(
     val id: Int,
@@ -10,11 +14,10 @@ class FilePending(
     val type: String,
     val shardMD5: String,
     val fileName: String,
-    val fileSize: Long,
     val fileManifest: Map<String, Int>,
     val diffSong: String,
     val status: String,
-    val createTime: LocalDateTime
+    val createTime: Instant
 ) {
     // Make mybatis happy
     constructor(): this(
@@ -23,29 +26,28 @@ class FilePending(
         type = "",
         shardMD5 = "",
         fileName = "",
-        fileSize = 0,
         fileManifest = mapOf(),
         diffSong = "",
         status = "",
-        createTime = LocalDateTime.now()
+        createTime = Instant.now()
     )
 
-    fun toFileEntryEntity(directoryID: String): FileEntry {
+    fun toFileEntryEntity(directoryID: String, fileSize: Long): FileEntry {
         return FileEntry(
             shardMD5 = this.shardMD5,
             fileName = this.fileName,
-            fileSize = this.fileSize,
+            fileSize = fileSize,
             fileManifest = this.fileManifest,
             directoryID = directoryID
         )
     }
 
-    fun toUpdateFileEntry(directoryID: String): UpdateFileEntryVo {
+    fun toUpdateFileEntry(directoryID: String, fileSize: Long): UpdateFileEntryVo {
         return UpdateFileEntryVo(
             id = this.entryID!!,
             shardMD5 = this.shardMD5,
             fileName = this.fileName,
-            fileSize = this.fileSize,
+            fileSize = fileSize,
             fileManifest = this.fileManifest,
             directoryID = directoryID,
         )
@@ -57,11 +59,10 @@ class InsertFilePendingVo(
     val type: FilePendingType,
     val shardMD5: String,
     val fileName: String,
-    val fileSize: Long,
     val fileManifest: Map<String, Int>,
     val diffSong: List<DiffSongVo>,
     val status: FilePendingStatus,
-    val createTime: LocalDateTime = LocalDateTime.now()
+    val createTime: Instant = Instant.now()
 ) {
     companion object {
         fun newFullyNewPackageRequest(candidate: RegisterPackageVo): InsertFilePendingVo {
@@ -70,7 +71,6 @@ class InsertFilePendingVo(
                 type = FilePendingType.FULLY_NEW,
                 shardMD5 = candidate.shardMD5,
                 fileName = candidate.fileName,
-                fileSize = candidate.fileSize,
                 fileManifest = candidate.fileManifest,
                 status = FilePendingStatus.AWAIT,
                 diffSong = candidate.models.map {
@@ -123,7 +123,6 @@ class InsertFilePendingVo(
                 type = FilePendingType.MIXES,
                 shardMD5 = lhs.shardMD5,
                 fileName = lhs.fileName,
-                fileSize = lhs.fileSize,
                 fileManifest = lhs.fileManifest,
                 status = FilePendingStatus.AWAIT,
                 diffSong = diffSong
@@ -138,7 +137,6 @@ class InsertFilePendingVo(
             type = this.type.name,
             shardMD5 = this.shardMD5,
             fileName = this.fileName,
-            fileSize = this.fileSize,
             fileManifest = this.fileManifest,
             diffSong = objectMapper.writeValueAsString(this.diffSong),
             status = this.status.name,
@@ -148,8 +146,14 @@ class InsertFilePendingVo(
 }
 
 class QueryFilePendingVo(
-
-)
+    @JsonProperty("pageRequest")
+    val page: PageRequest? = null,
+): HasPage {
+    @JsonIgnore
+    override fun getPageRequest(): PageRequest? {
+        return page
+    }
+}
 
 data class DiffSongVo(
     val type: DiffSongType = DiffSongType.INSERT,

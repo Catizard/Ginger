@@ -5,6 +5,7 @@ import com.github.catizard.ginger.files.mapper.FilePendingMapper
 import com.github.catizard.ginger.files.model.DiffSongType
 import com.github.catizard.ginger.files.model.DiffSongVo
 import com.github.catizard.ginger.files.model.FileEntryDto
+import com.github.catizard.ginger.files.model.FileEntryOrderColumns
 import com.github.catizard.ginger.files.model.FilePending
 import com.github.catizard.ginger.files.model.FilePendingStatus
 import com.github.catizard.ginger.files.model.FilePendingType
@@ -17,7 +18,10 @@ import com.github.catizard.ginger.files.model.RegisterConfirmVo
 import com.github.catizard.ginger.files.model.RegisterModelVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
+import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.UpdateSongDataVo
+import com.github.catizard.ginger.util.OrderDirection
+import com.github.catizard.ginger.util.PageResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -47,6 +51,13 @@ class FilePendingService(
 
     fun selectList(queryVo: QueryFilePendingVo): List<FilePending> {
         return mapper.selectList(queryVo)
+    }
+
+    fun pageList(queryVo: QueryFilePendingVo): PageResponse<List<FilePending>> {
+        val filePendings = mapper.selectList(queryVo)
+        if (filePendings.isEmpty()) return PageResponse(queryVo, 0, listOf<FilePending>())
+        val count = mapper.selectCount(queryVo)
+        return PageResponse(queryVo, count, filePendings)
     }
 
     /**
@@ -117,12 +128,12 @@ class FilePendingService(
         val requestType = FilePendingType.valueOf(request.type)
         val diffSongs = objectMapper.readValue<List<DiffSongVo>>(request.diffSong)
         if (requestType == FilePendingType.FULLY_NEW) {
-            val insertEntity = request.toFileEntryEntity(confirmVo.directoryID)
+            val insertEntity = request.toFileEntryEntity(confirmVo.directoryID, confirmVo.fileSize)
             fileEntryMapper.insert(insertEntity)
             val songs = diffSongs.map { it.songData }.onEach { song -> song.entryID = insertEntity.id }
             songDataMapper.insertBatch(songs)
         } else {
-            val updateVo = request.toUpdateFileEntry(confirmVo.directoryID)
+            val updateVo = request.toUpdateFileEntry(confirmVo.directoryID, confirmVo.fileSize)
             fileEntryMapper.update(updateVo)
             val insertSongs = diffSongs.filter { it.type == DiffSongType.INSERT }
             if (insertSongs.isNotEmpty()) {

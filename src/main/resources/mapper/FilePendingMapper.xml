@@ -7,24 +7,27 @@
         <result property="type" column="type" />
         <result property="shardMD5" column="shard_md5" />
         <result property="fileName" column="file_name" />
-        <result property="fileSize" column="file_size" />
         <result property="fileManifest" column="file_manifest" />
         <result property="diffSong" column="diff_song" />
         <result property="status" column="status" />
-        <result property="createTime" column="create_time" javaType="java.time.LocalDateTime" />
+        <result property="createTime" column="create_time" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_pendings (
-            entry_id, type, shard_md5, file_name, file_size, file_manifest, diff_song, status, create_time
+            entry_id, type, shard_md5, file_name, file_manifest, diff_song, status, create_time
         ) VALUES (
-            #{entryID}, #{type}, #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{diffSong}, #{status}, #{createTime, jdbcType=TIMESTAMP}
+            #{entryID}, #{type}, #{shardMD5}, #{fileName}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{diffSong}, #{status}, #{createTime}
         )
     </insert>
 
     <select id="selectList" resultMap="FilePendingMap">
         SELECT *
         FROM file_pendings fp
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
     </select>
 
     <select id="selectCount" resultType="Integer">

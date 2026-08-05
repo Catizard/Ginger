@@ -3,7 +3,9 @@ package com.github.catizard.ginger.files.mapper
 import com.github.catizard.ginger.files.model.FilePending
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.QueryFilePendingVo
+import com.github.catizard.ginger.util.PageRequest
 import org.apache.ibatis.annotations.Mapper
+import org.apache.ibatis.annotations.Param
 
 @Mapper
 interface FilePendingMapper {
@@ -11,7 +13,7 @@ interface FilePendingMapper {
 
     fun selectCount(queryVo: QueryFilePendingVo): Int
 
-    fun selectList(queryVo: QueryFilePendingVo): List<FilePending>
+    fun selectList(@Param("query") queryVo: QueryFilePendingVo, @Param("page") page: PageRequest? = queryVo.getPageRequest()): List<FilePending>
 
     fun findByID(id: Int): FilePending?
 

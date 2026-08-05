@@ -175,19 +175,21 @@ CREATE TABLE `reconcile_runs`
 
 CREATE TABLE `file_pendings`
 (
-    `id`            int(11)     NOT NULL AUTO_INCREMENT,
-    `entry_id`      int(11)              DEFAULT NULL,
-    `file_manifest` text        NOT NULL,
-    `diff_song`     text        NOT NULL,
-    `status`        varchar(15) NOT NULL DEFAULT 'AWAIT',
-    `create_time`   datetime    NOT NULL,
-    `shard_md5`     varchar(50) NOT NULL,
-    `file_name`     text        NOT NULL,
-    `file_size`     int(11)     NOT NULL,
-    `type`          varchar(10) NOT NULL,
+    `id`               int(11)     NOT NULL AUTO_INCREMENT,
+    `entry_id`         int(11)              DEFAULT NULL,
+    `file_manifest`    text        NOT NULL,
+    `diff_song`        text        NOT NULL,
+    `status`           varchar(15) NOT NULL DEFAULT 'AWAIT',
+    `create_time`      datetime    NOT NULL,
+    `shard_md5`        varchar(50) NOT NULL,
+    `file_name`        text        NOT NULL,
+    `type`             varchar(10) NOT NULL,
+    `active_shard_md5` varchar(50) GENERATED ALWAYS AS (if(`status` = 'AWAIT', `shard_md5`, NULL)) STORED,
+    `active_entry_id`  int(11) GENERATED ALWAYS AS (if(`status` = 'AWAIT', `entry_id`, NULL)) STORED,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `file_pendings_unique_shard_md5` (`shard_md5`),
-    UNIQUE KEY `file_pendings_unique_entry_id` (`entry_id`)
+    UNIQUE KEY `uq_active_shard_md5` (`active_shard_md5`),
+    UNIQUE KEY `uq_active_entry_id` (`active_entry_id`)
 ) ENGINE = InnoDB
+  AUTO_INCREMENT = 4
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;

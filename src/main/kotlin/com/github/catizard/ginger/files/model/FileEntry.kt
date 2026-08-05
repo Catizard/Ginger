@@ -206,7 +206,8 @@ class RegisterCheckDto(
 
 class RegisterConfirmVo(
     val id: Int,
-    val directoryID: String
+    val directoryID: String,
+    val fileSize: Long,
 )
 
 data class FileEntryDto(

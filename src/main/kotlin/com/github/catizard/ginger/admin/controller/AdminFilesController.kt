@@ -2,6 +2,8 @@ package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.model.BanPackageVo
+import com.github.catizard.ginger.files.model.FilePending
+import com.github.catizard.ginger.files.model.QueryFilePendingVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckVo
 import com.github.catizard.ginger.files.model.RegisterConfirmVo
@@ -11,6 +13,8 @@ import com.github.catizard.ginger.files.service.FilePendingService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.reconcile.ReconcileRunService
 import com.github.catizard.ginger.reconcile.ReconcileRunType
+import com.github.catizard.ginger.util.MustBePaged
+import com.github.catizard.ginger.util.PageResponse
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -82,6 +86,12 @@ class AdminFilesController(
     @GetMapping("/register/cancel/{id}")
     fun registerCancel(@PathVariable("id") id: Int): ResponseEntity<Unit> {
         return ResponseEntity.ok(filePendingService.cancel(id))
+    }
+
+    @MustBePaged
+    @PostMapping("/selectPendingFilesList")
+    fun selectPendingFilesList(@RequestBody queryVo: QueryFilePendingVo): ResponseEntity<PageResponse<List<FilePending>>> {
+        return ResponseEntity.ok(filePendingService.pageList(queryVo))
     }
 
     /**
