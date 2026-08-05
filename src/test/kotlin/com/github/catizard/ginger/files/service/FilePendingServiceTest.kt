@@ -43,7 +43,6 @@ class FilePendingServiceTest: BaseMariaDBTest() {
         assertNull(pending.entryID)
         assertEquals("test-shardMD5", pending.shardMD5)
         assertEquals("test-fileName", pending.fileName)
-        assertEquals(10L, pending.fileSize)
         assertEquals(1, pending.fileManifest[".ogg"])
         assertEquals(1, pending.fileManifest[".bms"])
         val diffSongs: List<DiffSongVo> = objectMapper.readValue<List<DiffSongVo>>(pending.diffSong)
@@ -59,7 +58,7 @@ class FilePendingServiceTest: BaseMariaDBTest() {
     fun `confirm a fully new upload request`() {
         val id = simpleInitialize()
 
-        filePendingService.confirm(RegisterConfirmVo(id, "test-directoryID"))
+        filePendingService.confirm(RegisterConfirmVo(id, "test-directoryID", 10L))
 
         val pendings = filePendingService.selectList(QueryFilePendingVo())
         assertEquals(1, pendings.size)
@@ -99,7 +98,7 @@ class FilePendingServiceTest: BaseMariaDBTest() {
     fun `request a superset and confirm it`() {
         val registerPackageVo = simpleRegisterPackage()
         val id = filePendingService.initialize(registerPackageVo)
-        filePendingService.confirm(RegisterConfirmVo(id, "test-directoryID"))
+        filePendingService.confirm(RegisterConfirmVo(id, "test-directoryID", 20L))
         val mixRegisterVo = RegisterPackageVo(
             shardMD5 = "mixed-shardMD5",
             fileName = "mixed-fileName",
@@ -123,7 +122,7 @@ class FilePendingServiceTest: BaseMariaDBTest() {
             )
         )
         val secondID = filePendingService.initialize(mixRegisterVo)
-        filePendingService.confirm(RegisterConfirmVo(secondID, "mixed-directoryID"))
+        filePendingService.confirm(RegisterConfirmVo(secondID, "mixed-directoryID", 20L))
 
         val pendings = filePendingService.selectList(QueryFilePendingVo())
         assertEquals(2, pendings.size)
@@ -166,7 +165,7 @@ class FilePendingServiceTest: BaseMariaDBTest() {
     fun `confirm cancelled request should not change status`() {
         val id = simpleInitialize()
         filePendingService.cancel(id)
-        filePendingService.confirm(RegisterConfirmVo(id, "Anything"))
+        filePendingService.confirm(RegisterConfirmVo(id, "Anything", 10L))
 
         val pendings = filePendingService.selectList(QueryFilePendingVo())
         assertEquals(1, pendings.size)
@@ -178,7 +177,7 @@ class FilePendingServiceTest: BaseMariaDBTest() {
     @Test
     fun `cancel done request should not change status`() {
         val id = simpleInitialize()
-        filePendingService.confirm(RegisterConfirmVo(id, "test-directory"))
+        filePendingService.confirm(RegisterConfirmVo(id, "test-directory", 10L))
         filePendingService.cancel(id)
 
         val pendings = filePendingService.selectList(QueryFilePendingVo())
