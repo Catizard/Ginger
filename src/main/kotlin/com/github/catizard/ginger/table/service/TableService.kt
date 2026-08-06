@@ -1,12 +1,10 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
-import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.*
-import com.github.catizard.ginger.tags.mapper.ColorTagMapper
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -15,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional
 class TableService(
     private val headerMapper: TableHeaderMapper,
     private val dataMapper: TableDataMapper,
-    private val lR2IRCacheHistoryService: LR2IRCacheHistoryService,
 ) {
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
