@@ -138,6 +138,14 @@ class DownloadableTableDataDto(
     val fileName: String,
     val fileSize: Long,
     val directoryID: String,
+    val bpm: Double = 0.0,
+    val minBPM: Double = 0.0,
+    val maxBPM: Double = 0.0,
+    val judgeRank: Int = 0,
+    val judgeRankType: String = "",
+    val total: Double = 0.0,
+    val totalType: String = "",
+    val notes: Int = 0,
 ): TableData() {
     // This empty constructor is necessary for mybatis to work too
     constructor(): this(

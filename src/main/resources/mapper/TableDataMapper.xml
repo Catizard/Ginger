@@ -31,6 +31,14 @@
         <result property="fileName" column="file_name" />
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
+        <result property="bpm" column="bpm" />
+        <result property="minBPM" column="min_bpm" />
+        <result property="maxBPM" column="max_bpm" />
+        <result property="judgeRank" column="judge_rank" />
+        <result property="judgeRankType" column="judge_rank_type" />
+        <result property="total" column="total" />
+        <result property="totalType" column="total_type" />
+        <result property="notes" column="notes" />
     </resultMap>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">

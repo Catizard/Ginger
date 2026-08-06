@@ -58,6 +58,9 @@ class TableController(
         return ResponseEntity.ok(headers)
     }
 
+    /**
+     * Query one header's level folders
+     */
     @GetMapping("/selectLevelEntries/{id}")
     fun selectLevelEntries(@PathVariable id: Int): ResponseEntity<List<TableLevelEntry>> {
         val entries = service.selectLevelEntries(id)

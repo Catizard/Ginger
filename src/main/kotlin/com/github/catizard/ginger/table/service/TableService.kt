@@ -1,6 +1,7 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
+import com.github.catizard.ginger.cache.LR2IRCacheHistoryService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional
 class TableService(
     private val headerMapper: TableHeaderMapper,
     private val dataMapper: TableDataMapper,
+    private val lR2IRCacheHistoryService: LR2IRCacheHistoryService,
 ) {
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
@@ -94,6 +96,16 @@ class TableService(
                 "${header.symbol}${level}",
                 level
             )
+        }.sortedWith { lhs, rhs ->
+            val leftLevel = lhs.level
+            val rightLevel = rhs.level
+            val leftLevelAsInt = leftLevel.toIntOrNull()
+            val rightLevelAsInt = rightLevel.toIntOrNull()
+            if (leftLevelAsInt != null && rightLevelAsInt != null) {
+                leftLevelAsInt - rightLevelAsInt
+            } else {
+                lhs.level.compareTo(rhs.level)
+            }
         }
     }
 
