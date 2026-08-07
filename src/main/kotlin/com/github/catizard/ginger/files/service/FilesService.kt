@@ -36,12 +36,11 @@ class FilesService(
         val orderDirection = OrderDirection.valueOf(queryVo.orderDirection)
         val fileEntries = mapper.selectList(queryVo, orderBy, orderDirection)
         if (fileEntries.isEmpty()) return PageResponse(queryVo, 0, listOf())
-        val entryIDToSongCount = songDataMapper.selectList(QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
-            .groupingBy { it.entryID }
-            .eachCount()
+        val songs = songDataMapper.selectList(QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
+        val entryIDToSongs = songs.groupBy { it.entryID }
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map {
-            FileEntryDto(it, emptyList(), songCount = entryIDToSongCount[it.id] ?: 0)
+            FileEntryDto(it, songs = entryIDToSongs[it.id] ?: emptyList())
         })
     }
 
