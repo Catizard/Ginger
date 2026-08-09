@@ -19,7 +19,7 @@ data class FileEntry(
     val fileManifest: Map<String, Int>,
     val banned: Int = 0,
     val bannedReason: String = "",
-    val publicID: String = UUID.randomUUID().toString().substring(0, 8),
+    val publicID: String = "",
     val bannerName: String = "",
     val backBMPName: String = "",
     val createTime: Instant = Instant.now(),
@@ -202,6 +202,8 @@ enum class RegisterCheckStatus {
 
 class RegisterCheckDto(
     val id: Int,
+    val publicID: String,
+    val shardMD5: String,
     val status: RegisterCheckStatus,
     val fileName: String = "",
     val md5s: List<String> = emptyList(),

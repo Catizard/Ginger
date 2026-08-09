@@ -82,6 +82,8 @@ class FilePendingService(
             }
             RegisterCheckDto(
                 id = candidate.id,
+                publicID = related?.publicID ?: "",
+                shardMD5 = related?.shardMD5 ?: "",
                 status = precheckBeforeRegisteration(candidate.models, related),
                 fileName = related?.fileName ?: "",
                 md5s = related?.songs?.map { it.md5 } ?: emptyList()
