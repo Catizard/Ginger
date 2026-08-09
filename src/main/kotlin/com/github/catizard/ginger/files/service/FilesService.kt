@@ -5,13 +5,11 @@ import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
-import com.github.catizard.ginger.song.service.SongDataService
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.util.UriUtils
 
 @Service
 class FilesService(
@@ -20,17 +18,6 @@ class FilesService(
     private val storageService: StorageService,
     private val songDataMapper: SongDataMapper,
 ) {
-    companion object {
-        // We use .net url as the default
-        const val DOWNLOAD_URL_NET = "https://pixeldrain.net/api/filesystem"
-        const val DOWNLOAD_URL_COM = "https://pixeldrain.com/api/filesystem"
-
-        fun buildDownloadURL(directoryID: String, fileName: String, useCom: Boolean = false): String {
-            val urlPrefix = if (useCom) DOWNLOAD_URL_COM else DOWNLOAD_URL_NET
-            return "${urlPrefix}/$directoryID/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
-        }
-    }
-
     fun selectList(queryVo: QueryFileEntryVo): PageResponse<List<FileEntryDto>> {
         val orderBy = FileEntryOrderColumns.valueOf(queryVo.orderBy)
         val orderDirection = OrderDirection.valueOf(queryVo.orderDirection)
@@ -40,7 +27,7 @@ class FilesService(
         val entryIDToSongs = songs.groupBy { it.entryID }
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map {
-            FileEntryDto(it, songs = entryIDToSongs[it.id] ?: emptyList())
+            buildFileEntryDto(it, entryIDToSongs[it.id] ?: emptyList())
         })
     }
 
@@ -56,7 +43,7 @@ class FilesService(
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
         mapper.updateAccessCount(entry.id)
 
-        return FileEntryDto(entry, songs, useCom = useCom)
+        return buildFileEntryDto(entry, songs)
     }
 
     /**
@@ -76,7 +63,9 @@ class FilesService(
 
         if (fileEntries.isEmpty()) return null
         val songs = songDataMapper.selectList( QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
-        return fileEntries.map { FileEntryDto(it, songs.filter { sd -> sd.entryID == it.id }) }
+        return fileEntries.map {
+            buildFileEntryDto(it, songs.filter { song -> song.entryID == it.id })
+        }
     }
 
     @Transactional
@@ -115,7 +104,7 @@ class FilesService(
     @Transactional
     fun fullDelete(id: Int) {
         val entry = mapper.findByID(id) ?: return
-        storageService.fsRemove("${entry.shardMD5.substring(0, 2)}/${entry.fileName}")
+        storageService.delete("${entry.shardMD5.substring(0, 2)}/${entry.fileName}")
         delete(id)
     }
 
@@ -139,5 +128,29 @@ class FilesService(
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
         if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
+    }
+
+    private fun buildFileEntryDto(fileEntry: FileEntry, songs: List<SongData>): FileEntryDto {
+        val downloadURL = storageService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName)
+
+        val bannerURL = if (fileEntry.bannerName != "") {
+            storageService.buildImageURL(fileEntry.directoryID, fileEntry.publicID, fileEntry.bannerName)
+        } else {
+            ""
+        }
+
+        val backBMPURL = if (fileEntry.backBMPName != "") {
+            storageService.buildImageURL(fileEntry.directoryID, fileEntry.publicID, fileEntry.backBMPName)
+        } else {
+            ""
+        }
+
+        return FileEntryDto(
+            fileEntry,
+            songs = songs,
+            downloadURL = downloadURL,
+            bannerURL = bannerURL,
+            backBMPURL = backBMPURL
+        )
     }
 }

@@ -2,6 +2,7 @@ package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
 import com.github.catizard.ginger.files.service.FilesService
+import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.*
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 class TableService(
     private val headerMapper: TableHeaderMapper,
     private val dataMapper: TableDataMapper,
+    private val storageService: StorageService
 ) {
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
@@ -123,7 +125,7 @@ class TableService(
         val dataList = dataMapper.selectList(queryVo)
         if (dataList.isEmpty()) return PageResponse(queryVo, 0,listOf())
         val count = dataMapper.selectCount(queryVo)
-        dataList.filter { it.shardMD5 != "" }.forEach { it.downloadURL = FilesService.buildDownloadURL(it.directoryID, it.fileName) }
+        dataList.filter { it.shardMD5 != "" }.forEach { it.downloadURL = storageService.buildDownloadURL(it.directoryID, it.fileName) }
         return PageResponse(queryVo, count, dataList)
     }
 

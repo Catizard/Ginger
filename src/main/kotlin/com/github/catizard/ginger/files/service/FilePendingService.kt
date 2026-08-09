@@ -15,6 +15,7 @@ import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckStatus
 import com.github.catizard.ginger.files.model.RegisterCheckVo
 import com.github.catizard.ginger.files.model.RegisterConfirmVo
+import com.github.catizard.ginger.files.model.RegisterInitializeDto
 import com.github.catizard.ginger.files.model.RegisterModelVo
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
+import java.util.UUID
 
 /**
  * A pending queue of registering packages
@@ -91,7 +93,7 @@ class FilePendingService(
      * Star the process of uploading a package
      */
     @Transactional
-    fun initialize(candidate: RegisterPackageVo): Int {
+    fun initialize(candidate: RegisterPackageVo): RegisterInitializeDto {
         val md5s = candidate.models.map { it.md5 }
         val fileEntries = filesService.queryPackage(md5s) ?: emptyList()
 
@@ -101,7 +103,8 @@ class FilePendingService(
         }
 
         val insertVo = if (fileEntries.isEmpty()) {
-            InsertFilePendingVo.newFullyNewPackageRequest(candidate)
+            val publicID = UUID.randomUUID().toString().substring(0, 8)
+            InsertFilePendingVo.newFullyNewPackageRequest(candidate, publicID)
         } else {
             val fileEntry = fileEntries[0]
             val status = precheckBeforeRegisteration(candidate.models, fileEntry)
@@ -111,7 +114,8 @@ class FilePendingService(
             InsertFilePendingVo.newMixedPackageRequest(candidate, fileEntry)
         }
 
-        return insert(insertVo)
+        val id = insert(insertVo)
+        return RegisterInitializeDto(id, insertVo.publicID)
     }
 
     /**

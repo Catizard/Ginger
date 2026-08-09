@@ -7,6 +7,7 @@ import com.github.catizard.ginger.files.model.QueryFilePendingVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckVo
 import com.github.catizard.ginger.files.model.RegisterConfirmVo
+import com.github.catizard.ginger.files.model.RegisterInitializeDto
 import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.files.service.FileMismatchService
 import com.github.catizard.ginger.files.service.FilePendingService
@@ -73,7 +74,7 @@ class AdminFilesController(
      *  storage service
      */
     @PostMapping("/register/initialize")
-    fun registerInitialize(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<Int> {
+    fun registerInitialize(@RequestBody queryVo: RegisterPackageVo): ResponseEntity<RegisterInitializeDto> {
         return ResponseEntity.ok(filePendingService.initialize(queryVo))
     }
 

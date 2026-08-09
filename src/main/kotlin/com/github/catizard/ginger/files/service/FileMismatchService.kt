@@ -6,16 +6,10 @@ import com.github.catizard.ginger.files.model.FileMismatch
 import com.github.catizard.ginger.files.model.InsertFileMismatchVo
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.QueryFileMismatchVo
-import com.github.catizard.ginger.reconcile.ReconcileRun
-import com.github.catizard.ginger.reconcile.ReconcileRunService
-import com.github.catizard.ginger.reconcile.ReconcileRunType
-import com.github.catizard.ginger.reconcile.mapper.ReconcileRunMapper
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import kotlin.collections.component1
-import kotlin.collections.component2
 
 @Service
 class FileMismatchService(
@@ -53,14 +47,14 @@ class FileMismatchService(
      * @return audit result, the mismatched files
      */
     private fun compareFiles(): List<InsertFileMismatchVo> {
-        val rootNode = storageService.fsGetRoot()
+        val rootNode = storageService.getRoot()
 
         return rootNode.children.flatMap { child ->
             if (child.type != "dir") {
                 return listOf()
             }
 
-            val childNode = storageService.fsGetNode(child.path)
+            val childNode = storageService.stat(child.path)
             val packages = fileEntryMapper.selectList(QueryFileEntryVo(directoryID = child.id))
 
             val remoteFileNames = childNode.children.map { it.name }.toSet()

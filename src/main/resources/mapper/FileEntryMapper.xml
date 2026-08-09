@@ -11,15 +11,21 @@
         <result property="fileManifest" column="file_manifest" typeHandler="com.github.catizard.ginger.util.JsonMapTypeHandler" />
         <result property="banned" column="banned" />
         <result property="bannedReason" column="banned_reason" />
+        <result property="publicID" column="public_id" />
+        <result property="bannerName" column="banner_name" />
+        <result property="backBMPName" column="backbmp_name" />
         <result property="createTime" column="create_time" />
         <result property="updateTime" column="update_time" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_entries (
-            shard_md5, file_name, file_size, file_manifest, directory_id, banned, banned_reason, create_time
+            shard_md5, file_name, file_size, file_manifest, directory_id, banned, banned_reason, public_id,
+            banner_name, backbmp_name, create_time
         ) VALUES (
-            #{shardMD5}, #{fileName}, #{fileSize}, #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler}, #{directoryID}, #{banned}, #{bannedReason}, #{createTime}
+            #{shardMD5}, #{fileName}, #{fileSize},
+            #{fileManifest, typeHandler=com.github.catizard.ginger.util.JsonMapTypeHandler},
+            #{directoryID}, #{banned}, #{bannedReason}, #{publicID}, #{bannerName}, #{backBMPName}, #{createTime}
         )
     </insert>
 

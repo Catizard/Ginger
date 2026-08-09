@@ -3,11 +3,11 @@ package com.github.catizard.ginger.files.model
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 import java.time.Instant
+import java.util.*
 
 data class FileEntry(
     val id: Int = 0,
@@ -19,19 +19,14 @@ data class FileEntry(
     val fileManifest: Map<String, Int>,
     val banned: Int = 0,
     val bannedReason: String = "",
+    val publicID: String = UUID.randomUUID().toString().substring(0, 8),
+    val bannerName: String = "",
+    val backBMPName: String = "",
     val createTime: Instant = Instant.now(),
     val updateTime: Instant? = null
 ) {
     // Make mybatis happy
     constructor(): this(shardMD5 = "", fileName = "", fileSize = 0, directoryID = "", fileManifest = emptyMap())
-
-    constructor(pkg: RegisterPackageVo): this(
-        shardMD5 = pkg.shardMD5,
-        fileName = pkg.fileName,
-        fileSize = pkg.fileSize,
-        fileManifest = pkg.fileManifest,
-        directoryID = pkg.directoryID,
-    )
 }
 
 /**
@@ -98,7 +93,13 @@ class RegisterPackageVo (
     val models: List<RegisterModelVo> = emptyList(),
 
     @JsonProperty("FileManifest")
-    val fileManifest: Map<String, Int> = emptyMap()
+    val fileManifest: Map<String, Int> = emptyMap(),
+
+    @JsonProperty("BannerFileName")
+    val bannerFileName: String = "",
+
+    @JsonProperty("BackBMPFileName")
+    val backBMPFileName: String = "",
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -206,8 +207,14 @@ class RegisterCheckDto(
     val md5s: List<String> = emptyList(),
 )
 
+class RegisterInitializeDto(
+    val id: Int,
+    val cert: String,
+)
+
 class RegisterConfirmVo(
     val id: Int,
+    val cert: String,
     val directoryID: String,
     val fileSize: Long,
 )
@@ -222,12 +229,22 @@ data class FileEntryDto(
     val fileManifest: Map<String, Int>,
     val banned: Int = 0,
     val bannedReason: String = "",
+    val publicID: String = "",
     val createTime: Instant? = null,
     val downloadURL: String,
+    val bannerURL: String,
+    val backBMPURL: String,
     val songCount: Int,
     val songs: List<SongData> = emptyList(),
 ) {
-    constructor(fileEntry: FileEntry, songs: List<SongData>, songCount: Int = songs.size, useCom: Boolean = false) : this(
+    constructor(
+        fileEntry: FileEntry,
+        songs: List<SongData>,
+        songCount: Int = songs.size,
+        downloadURL: String,
+        bannerURL: String = "",
+        backBMPURL: String = "",
+    ) : this(
         id = fileEntry.id,
         shardMD5 = fileEntry.shardMD5,
         fileName = fileEntry.fileName,
@@ -237,8 +254,11 @@ data class FileEntryDto(
         directoryID = fileEntry.directoryID,
         banned = fileEntry.banned,
         bannedReason = fileEntry.bannedReason,
+        publicID = fileEntry.publicID,
         createTime = fileEntry.createTime,
-        downloadURL = FilesService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName, useCom = useCom),
+        downloadURL = downloadURL,
+        bannerURL = bannerURL,
+        backBMPURL = backBMPURL,
         songCount = songCount,
         songs = songs,
     )

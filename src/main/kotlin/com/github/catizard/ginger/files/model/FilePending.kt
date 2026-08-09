@@ -16,6 +16,9 @@ class FilePending(
     val fileName: String,
     val fileManifest: Map<String, Int>,
     val diffSong: String,
+    val publicID: String,
+    val bannerName: String,
+    val backBMPName: String,
     val status: String,
     val createTime: Instant
 ) {
@@ -28,6 +31,9 @@ class FilePending(
         fileName = "",
         fileManifest = mapOf(),
         diffSong = "",
+        publicID = "",
+        bannerName = "",
+        backBMPName = "",
         status = "",
         createTime = Instant.now()
     )
@@ -38,6 +44,9 @@ class FilePending(
             fileName = this.fileName,
             fileSize = fileSize,
             fileManifest = this.fileManifest,
+            publicID = this.publicID,
+            bannerName = this.bannerName,
+            backBMPName = this.backBMPName,
             directoryID = directoryID
         )
     }
@@ -60,18 +69,24 @@ class InsertFilePendingVo(
     val shardMD5: String,
     val fileName: String,
     val fileManifest: Map<String, Int>,
+    val publicID: String,
     val diffSong: List<DiffSongVo>,
+    val bannerName: String,
+    val backBMPName: String,
     val status: FilePendingStatus,
     val createTime: Instant = Instant.now()
 ) {
     companion object {
-        fun newFullyNewPackageRequest(candidate: RegisterPackageVo): InsertFilePendingVo {
+        fun newFullyNewPackageRequest(candidate: RegisterPackageVo, publicID: String): InsertFilePendingVo {
             return InsertFilePendingVo(
                 entryID = null,
                 type = FilePendingType.FULLY_NEW,
                 shardMD5 = candidate.shardMD5,
                 fileName = candidate.fileName,
                 fileManifest = candidate.fileManifest,
+                publicID = publicID,
+                bannerName = candidate.bannerFileName,
+                backBMPName = candidate.backBMPFileName,
                 status = FilePendingStatus.AWAIT,
                 diffSong = candidate.models.map {
                     DiffSongVo(
@@ -120,10 +135,13 @@ class InsertFilePendingVo(
 
             return InsertFilePendingVo(
                 entryID = rhs.id,
+                publicID = rhs.publicID,
                 type = FilePendingType.MIXES,
                 shardMD5 = lhs.shardMD5,
                 fileName = lhs.fileName,
                 fileManifest = lhs.fileManifest,
+                bannerName = lhs.bannerFileName,
+                backBMPName = lhs.backBMPFileName,
                 status = FilePendingStatus.AWAIT,
                 diffSong = diffSong
             )
@@ -139,6 +157,9 @@ class InsertFilePendingVo(
             fileName = this.fileName,
             fileManifest = this.fileManifest,
             diffSong = objectMapper.writeValueAsString(this.diffSong),
+            publicID = this.publicID,
+            bannerName = this.bannerName,
+            backBMPName = this.backBMPName,
             status = this.status.name,
             createTime = this.createTime
         )
