@@ -1,25 +1,14 @@
 package com.github.catizard.ginger.files.controller
 
-import com.github.catizard.ginger.files.model.FileEntryDto
-import com.github.catizard.ginger.files.model.FileLog
-import com.github.catizard.ginger.files.model.QueryFileEntryVo
-import com.github.catizard.ginger.files.model.QueryFileLogVo
+import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.files.service.FileLogService
 import com.github.catizard.ginger.files.service.FilesService
-import com.github.catizard.ginger.ip.IPHelper
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
-import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 /**
  * FilesController serves for managing the indexes of packages registered on server
@@ -31,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController
 class FilesController(
     private val service: FilesService,
     private val fileLogService: FileLogService,
-    private val ipHelper: IPHelper
 ) {
 
     /**
