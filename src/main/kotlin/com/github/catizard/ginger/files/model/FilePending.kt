@@ -19,6 +19,7 @@ class FilePending(
     val publicID: String,
     val bannerName: String,
     val backBMPName: String,
+    val stageFileName: String,
     val status: String,
     val createTime: Instant
 ) {
@@ -34,6 +35,7 @@ class FilePending(
         publicID = "",
         bannerName = "",
         backBMPName = "",
+        stageFileName = "",
         status = "",
         createTime = Instant.now()
     )
@@ -47,6 +49,7 @@ class FilePending(
             publicID = this.publicID,
             bannerName = this.bannerName,
             backBMPName = this.backBMPName,
+            stageFileName = this.stageFileName,
             directoryID = directoryID
         )
     }
@@ -73,6 +76,7 @@ class InsertFilePendingVo(
     val diffSong: List<DiffSongVo>,
     val bannerName: String,
     val backBMPName: String,
+    val stageFileName: String,
     val status: FilePendingStatus,
     val createTime: Instant = Instant.now()
 ) {
@@ -87,6 +91,7 @@ class InsertFilePendingVo(
                 publicID = publicID,
                 bannerName = candidate.bannerFileName,
                 backBMPName = candidate.backBMPFileName,
+                stageFileName = candidate.stageFileName,
                 status = FilePendingStatus.AWAIT,
                 diffSong = candidate.models.map {
                     DiffSongVo(
@@ -142,6 +147,7 @@ class InsertFilePendingVo(
                 fileManifest = lhs.fileManifest,
                 bannerName = lhs.bannerFileName,
                 backBMPName = lhs.backBMPFileName,
+                stageFileName = lhs.stageFileName,
                 status = FilePendingStatus.AWAIT,
                 diffSong = diffSong
             )
@@ -160,6 +166,7 @@ class InsertFilePendingVo(
             publicID = this.publicID,
             bannerName = this.bannerName,
             backBMPName = this.backBMPName,
+            stageFileName = this.stageFileName,
             status = this.status.name,
             createTime = this.createTime
         )

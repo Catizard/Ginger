@@ -5,6 +5,7 @@ import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
+import com.github.catizard.ginger.song.service.SongDataService
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
@@ -124,6 +125,10 @@ class FilesService(
         mapper.unbanPackage(id)
     }
 
+    fun updateImageFiles(updateVo: UpdateImageFilesVo) {
+        mapper.updateImageFiles(updateVo)
+    }
+
     private fun validateBeforeInsert(fileEntry: FileEntry) {
         if (fileEntry.fileName == "") throw IllegalArgumentException("File name cannot be empty")
         if (fileEntry.shardMD5 == "") throw IllegalArgumentException("Shard MD5 cannot be empty")
@@ -145,12 +150,25 @@ class FilesService(
             ""
         }
 
+        val stageFileURL = if (fileEntry.stageFileName != "") {
+            storageService.buildImageURL(fileEntry.directoryID, fileEntry.publicID, fileEntry.stageFileName)
+        } else {
+            ""
+        }
+
         return FileEntryDto(
             fileEntry,
             songs = songs,
             downloadURL = downloadURL,
             bannerURL = bannerURL,
-            backBMPURL = backBMPURL
+            backBMPURL = backBMPURL,
+            stageFileURL = stageFileURL
         )
+    }
+
+    fun selectAll(): List<FileEntryDto> {
+        val fileEntries = mapper.selectAll()
+        val entryIDToSongs = songDataMapper.selectList(QuerySongDataVo()).groupBy { it.entryID }
+        return fileEntries.map { buildFileEntryDto(it, entryIDToSongs[it.id] ?: emptyList()) }
     }
 }

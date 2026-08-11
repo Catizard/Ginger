@@ -5,6 +5,7 @@ import com.github.catizard.ginger.files.model.FileEntry
 import com.github.catizard.ginger.files.model.FileEntryOrderColumns
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.UpdateFileEntryVo
+import com.github.catizard.ginger.files.model.UpdateImageFilesVo
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageRequest
 
@@ -39,4 +40,8 @@ interface FileEntryMapper {
      * Update the basic meta information
      */
     fun update(@Param("param") updateParam: UpdateFileEntryVo)
+
+    fun updateImageFiles(@Param("param") updateVo: UpdateImageFilesVo)
+
+    fun selectAll(): List<FileEntry>
 }

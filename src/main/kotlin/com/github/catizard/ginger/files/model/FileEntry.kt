@@ -22,6 +22,7 @@ data class FileEntry(
     val publicID: String = "",
     val bannerName: String = "",
     val backBMPName: String = "",
+    val stageFileName: String = "",
     val createTime: Instant = Instant.now(),
     val updateTime: Instant? = null
 ) {
@@ -100,6 +101,9 @@ class RegisterPackageVo (
 
     @JsonProperty("BackBMPFileName")
     val backBMPFileName: String = "",
+
+    @JsonProperty("StageFileName")
+    val stageFileName: String = "",
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -234,10 +238,12 @@ data class FileEntryDto(
     val publicID: String = "",
     val bannerName: String = "",
     val backBMPName: String = "",
+    val stageFileName: String = "",
     val createTime: Instant? = null,
     val downloadURL: String,
     val bannerURL: String,
     val backBMPURL: String,
+    val stageFileURL: String,
     val songCount: Int,
     val songs: List<SongData> = emptyList(),
 ) {
@@ -248,6 +254,7 @@ data class FileEntryDto(
         downloadURL: String,
         bannerURL: String = "",
         backBMPURL: String = "",
+        stageFileURL: String = "",
     ) : this(
         id = fileEntry.id,
         shardMD5 = fileEntry.shardMD5,
@@ -261,10 +268,12 @@ data class FileEntryDto(
         publicID = fileEntry.publicID,
         bannerName = fileEntry.bannerName,
         backBMPName = fileEntry.backBMPName,
+        stageFileName = fileEntry.stageFileName,
         createTime = fileEntry.createTime,
         downloadURL = downloadURL,
         bannerURL = bannerURL,
         backBMPURL = backBMPURL,
+        stageFileURL = stageFileURL,
         songCount = songCount,
         songs = songs,
     )
@@ -290,4 +299,11 @@ enum class FileEntryOrderColumns(
 class BanPackageVo(
     val id: Int,
     val bannedReason: String = "",
+)
+
+class UpdateImageFilesVo(
+    val id: Int,
+    val bannerFileName: String? = null,
+    val backBMPFileName: String? = null,
+    val stageFileName: String? = null
 )

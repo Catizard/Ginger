@@ -9,6 +9,7 @@ import com.github.catizard.ginger.files.model.RegisterCheckVo
 import com.github.catizard.ginger.files.model.RegisterConfirmVo
 import com.github.catizard.ginger.files.model.RegisterInitializeDto
 import com.github.catizard.ginger.files.model.RegisterPackageVo
+import com.github.catizard.ginger.files.model.UpdateImageFilesVo
 import com.github.catizard.ginger.files.service.FileMismatchService
 import com.github.catizard.ginger.files.service.FilePendingService
 import com.github.catizard.ginger.files.service.FilesService
@@ -173,6 +174,20 @@ class AdminFilesController(
         reconcileRunService.run(ReconcileRunType.AUDIT_MISMATCH_FILES) {
             fileMismatchService.auditFiles()
         }
+        return ResponseEntity.ok().build()
+    }
+
+    /**
+     * Select all the file entries stored in server, only for internal data rebuild usage.
+     */
+    @GetMapping("/selectAll")
+    fun selectAll(): ResponseEntity<List<FileEntryDto>> {
+        return ResponseEntity.ok(service.selectAll())
+    }
+
+    @PostMapping("/update/imageFiles")
+    fun updateImageFiles(@RequestBody updateVo: UpdateImageFilesVo): ResponseEntity<Unit> {
+        service.updateImageFiles(updateVo)
         return ResponseEntity.ok().build()
     }
 }
