@@ -156,7 +156,7 @@
         <where>
             td.song_id is null
             <if test="id != null and id != ''">
-                td.header_id = #{id};
+                AND td.header_id = #{id}
             </if>
         </where>
         ;
@@ -166,7 +166,7 @@
         <where>
             td.song_id is null
             <if test="id != null and id != ''">
-                td.header_id = #{id}
+                AND td.header_id = #{id}
             </if>
         </where>
     </update>
