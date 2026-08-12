@@ -56,6 +56,14 @@ class AdminTableController(
         return ResponseEntity.ok().build()
     }
 
+    @GetMapping("/syncAllTableSongID")
+    fun syncAllTableSongID(): ResponseEntity<Unit> {
+        reconcileRunService.run(ReconcileRunType.SYNC_SONG_ID) {
+            service.syncSongID(null)
+        }
+        return ResponseEntity.ok().build()
+    }
+
     @GetMapping("/syncAllTableCoverage")
     fun syncAllTableCoverage(): ResponseEntity<Unit> {
         reconcileRunService.run(ReconcileRunType.SYNC_TABLE_CONTENTS) {
