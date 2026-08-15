@@ -1,7 +1,6 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
-import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper

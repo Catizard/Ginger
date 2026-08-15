@@ -34,7 +34,7 @@ dependencies {
     implementation("io.github.pdvrieze.xmlutil:core-jdk:0.91.3")
     implementation("io.github.pdvrieze.xmlutil:serialization:0.91.3")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.3")
-    implementation("com.github.Catizard:kbmstable-parser:1.0.0") {
+    implementation("com.github.Catizard:kbmstable-parser:1.0.1") {
         exclude(group = "org.slf4j", module = "slf4j-simple")
     }
     implementation("org.lionsoul:ip2region:3.3.7")
