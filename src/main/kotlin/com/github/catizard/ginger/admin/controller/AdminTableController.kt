@@ -2,10 +2,7 @@ package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.reconcile.ReconcileRunService
 import com.github.catizard.ginger.reconcile.ReconcileRunType
-import com.github.catizard.ginger.table.model.SwitchTableFlagsVo
-import com.github.catizard.ginger.table.model.TableImportDataVo
-import com.github.catizard.ginger.table.model.TableImportURLVo
-import com.github.catizard.ginger.table.model.UpdateTableHeaderVo
+import com.github.catizard.ginger.table.model.*
 import com.github.catizard.ginger.table.service.TableMissingDataService
 import com.github.catizard.ginger.table.service.TableService
 import org.springframework.http.ResponseEntity
@@ -102,5 +99,11 @@ class AdminTableController(
     fun switchTableFlags(@RequestBody param: SwitchTableFlagsVo): ResponseEntity<Unit> {
         service.switchTableFlags(param)
         return ResponseEntity.ok().build()
+    }
+
+    @PostMapping("/selectAllMissingData")
+    fun selectAllMissingData(@RequestBody queryVo: QueryTableMissingDataVo): ResponseEntity<List<TableMissingData>> {
+        val data = missingDataService.selectList(queryVo)
+        return ResponseEntity.ok(data)
     }
 }

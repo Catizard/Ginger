@@ -89,7 +89,7 @@ class TableController(
     @MustBePaged
     @PostMapping("/selectMissingDataList")
     fun selectMissingDataList(@RequestBody queryVo: QueryTableMissingDataVo): ResponseEntity<PageResponse<List<TableMissingData>>> {
-        val response = missingDataService.selectList(queryVo)
+        val response = missingDataService.pageList(queryVo)
         return ResponseEntity.ok(response)
     }
 }
