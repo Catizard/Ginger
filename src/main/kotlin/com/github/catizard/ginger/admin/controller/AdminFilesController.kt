@@ -190,4 +190,15 @@ class AdminFilesController(
         service.updateImageFiles(updateVo)
         return ResponseEntity.ok().build()
     }
+
+    /**
+     * Delete all the files from storage that has no indexes in the server
+     */
+    @GetMapping("/deleteAllRedundantFiles")
+    fun deleteAllRedundantFiles(): ResponseEntity<Unit> {
+        reconcileRunService.run(ReconcileRunType.DELETE_MISMATCH_FILES) {
+            fileMismatchService.deleteAllRedundantFiles()
+        }
+        return ResponseEntity.ok().build()
+    }
 }

@@ -17,4 +17,6 @@ interface FileMismatchMapper {
     fun selectCount(@Param("query") query: QueryFileMismatchVo): Int
 
     fun deleteAll()
+
+    fun deleteByType(@Param("type") type: String)
 }

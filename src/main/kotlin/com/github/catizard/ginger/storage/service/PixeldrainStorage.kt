@@ -25,11 +25,12 @@ class PixeldrainStorage(@Value($$"${storage.api.key}") private val apiKey: Strin
     }
 
     override fun getRoot(): FSPath {
-        return stat(ROOT_DIRECTORY)
+        return stat("")
     }
 
     override fun stat(path: String): FSPath {
-        return restClient.get().uri("${fsPathURL(path)}?stat").retrieve().body<FSPath>()
+        val fullpath = "${ROOT_DIRECTORY}/${path}"
+        return restClient.get().uri("${fsPathURL(fullpath)}?stat").retrieve().body<FSPath>()
             ?: throw FileNotFoundException()
     }
 

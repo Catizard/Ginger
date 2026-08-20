@@ -9,15 +9,17 @@ class FileMismatch(
     val id: Int = 0,
     val type: String,
     val fileName: String,
+    val shardKey: String,
     val directoryID: String,
     val entryID: Int? = null
 ) {
     // Make mybatis happy
-    constructor(): this(type = "ERROR", fileName = "ERROR", directoryID = "ERROR", entryID = null)
+    constructor(): this(type = "ERROR", fileName = "ERROR", shardKey = "ERROR", directoryID = "ERROR", entryID = null)
 
     constructor(insert: InsertFileMismatchVo): this(
         type = insert.type.name,
         fileName = insert.fileName,
+        shardKey = insert.shardKey,
         directoryID = insert.directoryID,
         entryID = insert.entryID
     )
@@ -56,6 +58,7 @@ class InsertFileMismatchVo(
 class QueryFileMismatchVo(
     @JsonProperty("pageRequest")
     val page: PageRequest? = null,
+    val type: String? = null,
 ): HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

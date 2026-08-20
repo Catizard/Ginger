@@ -10,6 +10,7 @@ import com.github.catizard.ginger.files.model.FilePending
 import com.github.catizard.ginger.files.model.FilePendingStatus
 import com.github.catizard.ginger.files.model.FilePendingType
 import com.github.catizard.ginger.files.model.InsertFilePendingVo
+import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.QueryFilePendingVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckStatus
@@ -21,6 +22,7 @@ import com.github.catizard.ginger.files.model.RegisterPackageVo
 import com.github.catizard.ginger.song.mapper.SongDataMapper
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.UpdateSongDataVo
+import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -39,7 +41,8 @@ class FilePendingService(
     private val filesService: FilesService,
     private val fileEntryMapper: FileEntryMapper,
     private val songDataMapper: SongDataMapper,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val storageService: StorageService
 ) {
     companion object {
         private val logger = KotlinLogging.logger {  }
@@ -144,6 +147,8 @@ class FilePendingService(
             val songs = diffSongs.map { it.songData }.onEach { song -> song.entryID = insertEntity.id }
             songDataMapper.insertBatch(songs)
         } else {
+            val previousEntry = mapper.findByID(request.entryID!!)!!
+            storageService.delete("${previousEntry.shardMD5.substring(0, 2)}/${previousEntry.fileName}")
             val updateVo = request.toUpdateFileEntry(confirmVo.directoryID, confirmVo.fileSize)
             fileEntryMapper.update(updateVo)
             val insertSongs = diffSongs.filter { it.type == DiffSongType.INSERT }

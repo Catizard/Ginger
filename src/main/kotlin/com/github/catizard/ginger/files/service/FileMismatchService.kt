@@ -2,10 +2,7 @@ package com.github.catizard.ginger.files.service
 
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.mapper.FileMismatchMapper
-import com.github.catizard.ginger.files.model.FileMismatch
-import com.github.catizard.ginger.files.model.InsertFileMismatchVo
-import com.github.catizard.ginger.files.model.QueryFileEntryVo
-import com.github.catizard.ginger.files.model.QueryFileMismatchVo
+import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import org.springframework.stereotype.Service
@@ -51,13 +48,13 @@ class FileMismatchService(
 
         return rootNode.children.flatMap { child ->
             if (child.type != "dir") {
-                return listOf()
+                return@flatMap listOf()
             }
 
-            val childNode = storageService.stat(child.path)
+            val childNode = storageService.stat(child.name)
             val packages = fileEntryMapper.selectList(QueryFileEntryVo(directoryID = child.id))
 
-            val remoteFileNames = childNode.children.map { it.name }.toSet()
+            val remoteFileNames = childNode.children.map { it.name }.filter { it.endsWith(".7z") }.toSet()
             val localFileNameSelfMap = packages
                 .associateBy { it.fileName }
 
@@ -74,10 +71,23 @@ class FileMismatchService(
 
             // Files have index, no storage
             val noStorage = localFileNameSelfMap
-                .filter { remoteFileNames.contains(it.key) }
+                .filter { !remoteFileNames.contains(it.key) }
                 .map { (_, v) -> InsertFileMismatchVo.noStorageMismatch(v) }
 
             noIndexes + noStorage
         }.toList()
+    }
+
+    fun deleteAllRedundantFiles() {
+        val redundantFiles = mapper.selectList(QueryFileMismatchVo(type = FileMismatchType.NO_INDEX.name))
+        if (redundantFiles.isEmpty()) {
+            return
+        }
+
+        redundantFiles.forEach {
+            storageService.delete(it.shardKey + "/" + it.fileName)
+        }
+
+        mapper.deleteByType(FileMismatchType.NO_INDEX.name)
     }
 }

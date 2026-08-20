@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.github.catizard.ginger.files.mapper.FileMismatchMapper">
-    <resultMap id="ColorTagMap" type="com.github.catizard.ginger.files.mapper.FileMismatchMapper">
+    <resultMap id="FileMismatchMap" type="com.github.catizard.ginger.files.model.FileMismatch">
         <result property="id" column="id" />
         <result property="type" column="type" />
         <result property="fileName" column="file_name" />
+        <result property="shardKey" column="shard_key" />
         <result property="directoryID" column="directory_id" />
         <result property="entryID" column="entry_id" />
     </resultMap>
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_mismatches (
-            type, file_name, directory_id, entry_id
+            type, file_name, shard_key, directory_id, entry_id
         ) VALUES (
-            #{type}, #{fileName}, #{directoryID}, #{entryID}
+            #{type}, #{fileName}, #{shardKey}, #{directoryID}, #{entryID}
         )
     </insert>
 
     <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_mismatches (
-            type, file_name, directory_id, entry_id
+            type, file_name, shard_key, directory_id, entry_id
         ) VALUES
         <foreach collection="data" separator="," item="item">
-            (#{type}, #{fileName}, #{directoryID}, #{entryID})
+            (#{item.type}, #{item.fileName}, #{item.shardKey}, #{item.directoryID}, #{item.entryID})
         </foreach>
     </insert>
 
@@ -31,9 +32,14 @@
         FROM file_mismatches fm
     </select>
 
-    <select id="selectList" resultMap="ColorTagMap">
+    <select id="selectList" resultMap="FileMismatchMap">
         SELECT *
         FROM file_mismatches fm
+        <where>
+            <if test="query.type != null and query.type != ''">
+                fm.type = #{query.type}
+            </if>
+        </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
@@ -47,5 +53,10 @@
 
     <delete id="deleteAll">
         DELETE FROM file_mismatches
+    </delete>
+
+    <delete id="deleteByType">
+        DELETE FROM file_mismatches
+        where type=#{type}
     </delete>
 </mapper>
