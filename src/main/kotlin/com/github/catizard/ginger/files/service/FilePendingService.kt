@@ -2,35 +2,17 @@ package com.github.catizard.ginger.files.service
 
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.mapper.FilePendingMapper
-import com.github.catizard.ginger.files.model.DiffSongType
-import com.github.catizard.ginger.files.model.DiffSongVo
-import com.github.catizard.ginger.files.model.FileEntryDto
-import com.github.catizard.ginger.files.model.FileEntryOrderColumns
-import com.github.catizard.ginger.files.model.FilePending
-import com.github.catizard.ginger.files.model.FilePendingStatus
-import com.github.catizard.ginger.files.model.FilePendingType
-import com.github.catizard.ginger.files.model.InsertFilePendingVo
-import com.github.catizard.ginger.files.model.QueryFileEntryVo
-import com.github.catizard.ginger.files.model.QueryFilePendingVo
-import com.github.catizard.ginger.files.model.RegisterCheckDto
-import com.github.catizard.ginger.files.model.RegisterCheckStatus
-import com.github.catizard.ginger.files.model.RegisterCheckVo
-import com.github.catizard.ginger.files.model.RegisterConfirmVo
-import com.github.catizard.ginger.files.model.RegisterInitializeDto
-import com.github.catizard.ginger.files.model.RegisterModelVo
-import com.github.catizard.ginger.files.model.RegisterPackageVo
+import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
-import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.UpdateSongDataVo
 import com.github.catizard.ginger.storage.service.StorageService
-import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
-import java.util.UUID
+import java.util.*
 
 /**
  * A pending queue of registering packages
@@ -80,17 +62,30 @@ class FilePendingService(
         // TODO: introduce more strict guard in the future
         return candidates.map { candidate ->
             val matchingMD5s = candidate.models.map { it.md5 }.toSet()
-            val related = inHandPackages.find { fileEntry ->
+            val relatedFileEntries = inHandPackages.filter { fileEntry ->
                 fileEntry.songs.any { song -> matchingMD5s.contains(song.md5) }
             }
-            RegisterCheckDto(
-                id = candidate.id,
-                publicID = related?.publicID ?: "",
-                shardMD5 = related?.shardMD5 ?: "",
-                status = precheckBeforeRegisteration(candidate.models, related),
-                fileName = related?.fileName ?: "",
-                md5s = related?.songs?.map { it.md5 } ?: emptyList()
-            )
+            return@map if (relatedFileEntries.size > 1) {
+                RegisterCheckDto(
+                    id = candidate.id,
+                    publicID = "",
+                    shardMD5 = "",
+                    status = RegisterCheckStatus.DUPLICATE,
+                    fileName = "",
+                    md5s = listOf(),
+                    overlayFileEntryIDs = relatedFileEntries.map { it.id }
+                )
+            } else {
+                val related = relatedFileEntries.getOrNull(0)
+                RegisterCheckDto(
+                    id = candidate.id,
+                    publicID = related?.publicID ?: "",
+                    shardMD5 = related?.shardMD5 ?: "",
+                    status = precheckBeforeRegisteration(candidate.models, related),
+                    fileName = related?.fileName ?: "",
+                    md5s = related?.songs?.map { it.md5 } ?: emptyList()
+                )
+            }
         }
     }
 
@@ -147,7 +142,11 @@ class FilePendingService(
             val songs = diffSongs.map { it.songData }.onEach { song -> song.entryID = insertEntity.id }
             songDataMapper.insertBatch(songs)
         } else {
-            val previousEntry = mapper.findByID(request.entryID!!)!!
+            if (request.entryID == null) {
+                throw IllegalArgumentException("Request ${confirmVo.id} marked as MIXES request but has no file entry's id")
+            }
+            val previousEntry = fileEntryMapper.findByID(request.entryID)
+                ?: throw IllegalArgumentException("Request ${confirmVo.id} records a entry id: ${request.entryID} that has no data relates to")
             storageService.delete("${previousEntry.shardMD5.substring(0, 2)}/${previousEntry.fileName}")
             val updateVo = request.toUpdateFileEntry(confirmVo.directoryID, confirmVo.fileSize)
             fileEntryMapper.update(updateVo)
@@ -174,6 +173,11 @@ class FilePendingService(
         }
 
         mapper.markCancel(id)
+    }
+
+    @Transactional
+    fun deleteAllAwaitPendings() {
+        mapper.deleteAllAwaitPendings()
     }
 
     /**

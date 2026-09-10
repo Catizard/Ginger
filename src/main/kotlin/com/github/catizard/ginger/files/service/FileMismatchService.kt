@@ -5,6 +5,7 @@ import com.github.catizard.ginger.files.mapper.FileMismatchMapper
 import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -14,6 +15,9 @@ class FileMismatchService(
     val storageService: StorageService,
     val fileEntryMapper: FileEntryMapper,
 ) {
+    companion object {
+        val logger = KotlinLogging.logger {  }
+    }
 
     /**
      * Audit the files from storage and in database, saving the result into the database
@@ -85,7 +89,14 @@ class FileMismatchService(
         }
 
         redundantFiles.forEach {
-            storageService.delete(it.shardKey + "/" + it.fileName)
+            val fp = "${it.shardKey}/${it.fileName}"
+            try {
+                logger.debug { "Before deleting file: $fp" }
+                storageService.delete(fp)
+            } catch (ex: Exception) {
+                logger.error(ex) { "Failed to delete file at $fp"}
+            }
+            logger.debug { "After deleteing file: $fp" }
         }
 
         mapper.deleteByType(FileMismatchType.NO_INDEX.name)

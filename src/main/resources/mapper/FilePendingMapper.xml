@@ -71,4 +71,9 @@
         WHERE fp.id = #{id}
         FOR UPDATE
     </select>
+
+    <delete id="deleteAllAwaitPendings">
+        DELETE FROM file_pendings
+        WHERE status = "AWAIT"
+    </delete>
 </mapper>

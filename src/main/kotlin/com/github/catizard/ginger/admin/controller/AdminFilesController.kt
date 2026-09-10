@@ -201,4 +201,10 @@ class AdminFilesController(
         }
         return ResponseEntity.ok().build()
     }
+
+    @GetMapping("/deleteAllAwaitPendings")
+    fun deleteAllAwaitPendings(): ResponseEntity<Unit> {
+        filePendingService.deleteAllAwaitPendings()
+        return ResponseEntity.ok().build()
+    }
 }

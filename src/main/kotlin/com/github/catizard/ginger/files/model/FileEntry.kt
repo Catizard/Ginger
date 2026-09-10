@@ -211,6 +211,8 @@ class RegisterCheckDto(
     val status: RegisterCheckStatus,
     val fileName: String = "",
     val md5s: List<String> = emptyList(),
+    // Only meaningful when status is DUPLICATE
+    val overlayFileEntryIDs: List<Int> = emptyList(),
 )
 
 class RegisterInitializeDto(

@@ -22,4 +22,6 @@ interface FilePendingMapper {
     fun markCancel(id: Int)
 
     fun lockRow(id: Int)
+
+    fun deleteAllAwaitPendings()
 }

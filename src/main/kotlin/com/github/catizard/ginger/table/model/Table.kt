@@ -146,6 +146,7 @@ class DownloadableTableDataDto(
     val total: Double = 0.0,
     val totalType: String = "",
     val notes: Int = 0,
+    val entryName: String = "",
 ): TableData() {
     // This empty constructor is necessary for mybatis to work too
     constructor(): this(

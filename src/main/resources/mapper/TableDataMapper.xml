@@ -29,6 +29,7 @@
         <result property="urlDiff" column="url_diff" />
         <result property="shardMD5" column="shard_md5" />
         <result property="fileName" column="file_name" />
+        <result property="entryName" column="entry_name" />
         <result property="fileSize" column="file_size" />
         <result property="directoryID" column="directory_id" />
         <result property="bpm" column="bpm" />
@@ -99,7 +100,7 @@
     </select>
 
     <select id="selectList" resultMap="DownloadableTableDataDtoMap">
-        SELECT *
+        SELECT *, fe.file_name as entry_name
         FROM table_data td
         LEFT JOIN song_data sd on td.song_id = sd.id
         LEFT JOIN file_entries fe on fe.id = sd.entry_id
