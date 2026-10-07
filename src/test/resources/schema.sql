@@ -173,12 +173,13 @@ CREATE TABLE `reconcile_runs`
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- ginger_rush.file_pendings definition
 CREATE TABLE `file_pendings`
 (
     `id`               int(11)     NOT NULL AUTO_INCREMENT,
     `entry_id`         int(11)              DEFAULT NULL,
     `file_manifest`    text        NOT NULL,
-    `diff_song`        text        NOT NULL,
+    `diff_song`        mediumtext  NOT NULL,
     `status`           varchar(15) NOT NULL DEFAULT 'AWAIT',
     `create_time`      datetime    NOT NULL,
     `shard_md5`        varchar(50) NOT NULL,
@@ -186,10 +187,13 @@ CREATE TABLE `file_pendings`
     `type`             varchar(10) NOT NULL,
     `active_shard_md5` varchar(50) GENERATED ALWAYS AS (if(`status` = 'AWAIT', `shard_md5`, NULL)) STORED,
     `active_entry_id`  int(11) GENERATED ALWAYS AS (if(`status` = 'AWAIT', `entry_id`, NULL)) STORED,
+    `public_id`        char(8)     NOT NULL,
+    `banner_name`      text        NOT NULL,
+    `backbmp_name`     text        NOT NULL,
+    `stagefile_name`   text        NOT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_active_shard_md5` (`active_shard_md5`),
     UNIQUE KEY `uq_active_entry_id` (`active_entry_id`)
 ) ENGINE = InnoDB
-  AUTO_INCREMENT = 4
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;

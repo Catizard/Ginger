@@ -31,6 +31,31 @@
     <select id="selectList" resultMap="FilePendingMap">
         SELECT *
         FROM file_pendings fp
+        <where>
+            <if test="query.status != null and query.status != ''">
+                and fp.status = #{query.status}
+            </if>
+            <if test="query.type != null and query.type != ''">
+                and fp.type = #{query.type}
+            </if>
+            <if test="query.createTimeStart != null">
+                and fp.create_time <![CDATA[>=]]> #{query.createTimeStart}
+            </if>
+            <if test="query.createTimeEnd != null">
+                and fp.create_time <![CDATA[<=]]> #{query.createTimeEnd}
+            </if>
+            <if test="query.withinStatus != null and query.withinStatus.size() > 0">
+                and fp.status in (
+                    <foreach collection="query.withinStatus" separator="," item="item">
+                        #{item}
+                    </foreach>
+                )
+            </if>
+            <if test="query.fileNameLike != null and query.fileNameLike != ''">
+                and fp.file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+        </where>
+        ORDER BY fp.create_time DESC, fp.id DESC
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
@@ -40,6 +65,30 @@
     <select id="selectCount" resultType="Integer">
         SELECT COUNT(1)
         FROM file_pendings fp
+        <where>
+            <if test="query.status != null and query.status != ''">
+                and fp.status = #{query.status}
+            </if>
+            <if test="query.type != null and query.type != ''">
+                and fp.type = #{query.type}
+            </if>
+            <if test="query.createTimeStart != null">
+                and fp.create_time <![CDATA[>=]]> #{query.createTimeStart}
+            </if>
+            <if test="query.createTimeEnd != null">
+                and fp.create_time <![CDATA[<=]]> #{query.createTimeEnd}
+            </if>
+            <if test="query.withinStatus != null and query.withinStatus.size() > 0">
+                and fp.status in (
+                    <foreach collection="query.withinStatus" separator="," item="item">
+                        #{item}
+                    </foreach>
+                )
+            </if>
+            <if test="query.fileNameLike != null and query.fileNameLike != ''">
+                and fp.file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+        </where>
     </select>
 
     <select id="findByID" resultMap="FilePendingMap">
@@ -74,6 +123,6 @@
 
     <delete id="deleteAllAwaitPendings">
         DELETE FROM file_pendings
-        WHERE status = "AWAIT"
+        WHERE status = 'AWAIT'
     </delete>
 </mapper>

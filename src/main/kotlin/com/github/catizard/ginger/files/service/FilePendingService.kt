@@ -36,14 +36,17 @@ class FilePendingService(
         return entity.id
     }
 
+    fun selectCount(queryVo: QueryFilePendingVo): Int {
+        return mapper.selectCount(queryVo)
+    }
+
     fun selectList(queryVo: QueryFilePendingVo): List<FilePending> {
         return mapper.selectList(queryVo)
     }
 
     fun pageList(queryVo: QueryFilePendingVo): PageResponse<List<FilePending>> {
-        val filePendings = mapper.selectList(queryVo)
-        if (filePendings.isEmpty()) return PageResponse(queryVo, 0, listOf<FilePending>())
         val count = mapper.selectCount(queryVo)
+        val filePendings = mapper.selectList(queryVo)
         return PageResponse(queryVo, count, filePendings)
     }
 
@@ -131,7 +134,7 @@ class FilePendingService(
         val requestStatus = FilePendingStatus.valueOf(request.status )
         if (requestStatus != FilePendingStatus.AWAIT) {
             logger.error { "Caught a request trying to cofirm a pending request that's not awaiting a result" }
-            return
+            throw IllegalArgumentException("Request ${confirmVo.id} is not expecting a result")
         }
 
         val requestType = FilePendingType.valueOf(request.type)

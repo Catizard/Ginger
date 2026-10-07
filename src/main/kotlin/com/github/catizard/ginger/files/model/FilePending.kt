@@ -176,6 +176,12 @@ class InsertFilePendingVo(
 class QueryFilePendingVo(
     @JsonProperty("pageRequest")
     val page: PageRequest? = null,
+    val status: String? = null,
+    val type: String? = null,
+    val createTimeStart: Instant? = null,
+    val createTimeEnd: Instant? = null,
+    val withinStatus: List<String>? = null,
+    val fileNameLike: String? = null,
 ): HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

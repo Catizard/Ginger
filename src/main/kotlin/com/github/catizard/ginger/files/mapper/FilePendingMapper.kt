@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param
 interface FilePendingMapper {
     fun insert(entity: FilePending)
 
-    fun selectCount(queryVo: QueryFilePendingVo): Int
+    fun selectCount(@Param("query") queryVo: QueryFilePendingVo): Int
 
     fun selectList(@Param("query") queryVo: QueryFilePendingVo, @Param("page") page: PageRequest? = queryVo.getPageRequest()): List<FilePending>
 
