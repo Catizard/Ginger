@@ -20,7 +20,8 @@ class PixeldrainStorage(@Value($$"${storage.api.key}") private val apiKey: Strin
         .build()
 
     companion object {
-        private const val API_ENDPOINT = "https://pixeldrain.net/api"
+        private const val PD_ENDPOINT = "https://pixeldrain.net"
+        private const val API_ENDPOINT = "${PD_ENDPOINT}/api"
         private const val ROOT_DIRECTORY = "BMS";
     }
 
@@ -47,7 +48,7 @@ class PixeldrainStorage(@Value($$"${storage.api.key}") private val apiKey: Strin
     }
 
     override fun buildDownloadURL(directoryID: String, fileName: String): String {
-        return "${API_ENDPOINT}/filesystem/${directoryID}/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
+        return "${PD_ENDPOINT}/d/${directoryID}/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
     }
 
     override fun buildImageURL(directoryID: String, publicID: String, fileName: String): String {
