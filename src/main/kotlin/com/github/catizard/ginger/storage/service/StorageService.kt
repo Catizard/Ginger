@@ -7,7 +7,13 @@ interface StorageService {
 
     fun stat(path: String): FSPath
 
-    fun buildDownloadURL(directoryID: String, fileName: String): String
+    /**
+     * buildDownloadURL crafts a download link to the target file
+     *
+     * @param buildDirectURL when flagged, the url is forced to be a direct download link; otherwise the download link
+     *  could be an intermediate page. For example, pixeldrain's file share page
+     */
+    fun buildDownloadURL(directoryID: String, fileName: String, buildDirectURL: Boolean = false): String
 
     fun buildImageURL(directoryID: String, publicID: String, fileName: String): String
 

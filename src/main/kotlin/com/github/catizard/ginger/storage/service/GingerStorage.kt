@@ -39,7 +39,7 @@ class GingerStorage : StorageService {
             }
     }
 
-    override fun buildDownloadURL(directoryID: String, fileName: String): String {
+    override fun buildDownloadURL(directoryID: String, fileName: String, buildDirectURL: Boolean): String {
         return "${API_ENDPOINT}/filesystem/${directoryID}/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
     }
 

@@ -47,7 +47,8 @@ class PixeldrainStorage(@Value($$"${storage.api.key}") private val apiKey: Strin
             }
     }
 
-    override fun buildDownloadURL(directoryID: String, fileName: String): String {
+    override fun buildDownloadURL(directoryID: String, fileName: String, buildDirectURL: Boolean): String {
+        if (buildDirectURL) return "${API_ENDPOINT}/filesystem/${directoryID}/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
         return "${PD_ENDPOINT}/d/${directoryID}/${UriUtils.encodePathSegment(fileName, "UTF-8")}"
     }
 

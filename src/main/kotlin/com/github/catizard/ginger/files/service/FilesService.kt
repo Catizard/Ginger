@@ -28,7 +28,7 @@ class FilesService(
         val entryIDToSongs = songs.groupBy { it.entryID }
         val count = mapper.selectCount(queryVo)
         return PageResponse(queryVo, count, fileEntries.map {
-            buildFileEntryDto(it, entryIDToSongs[it.id] ?: emptyList())
+            buildFileEntryDto(it, entryIDToSongs[it.id] ?: emptyList(), queryVo.useDirectURL)
         })
     }
 
@@ -37,14 +37,14 @@ class FilesService(
      *  This can be viewed as an error, but at the server's view it's not necessary to forbid it explictly. Because in
      *  most cases this won't lead to a notable issue
      */
-    fun queryPackage(md5: String, useCom: Boolean = false): FileEntryDto? {
+    fun queryPackage(md5: String, useCom: Boolean = false, useDirectURL: Boolean = true): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
         val songs = songDataMapper.selectList(QuerySongDataVo(entryID = entry.id))
         mapper.updateAccessCount(entry.id)
 
-        return buildFileEntryDto(entry, songs)
+        return buildFileEntryDto(entry, songs, useDirectURL)
     }
 
     /**
@@ -135,8 +135,8 @@ class FilesService(
         if (fileEntry.directoryID == "") throw IllegalArgumentException("Directory ID cannot be empty")
     }
 
-    private fun buildFileEntryDto(fileEntry: FileEntry, songs: List<SongData>): FileEntryDto {
-        val downloadURL = storageService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName)
+    private fun buildFileEntryDto(fileEntry: FileEntry, songs: List<SongData>, useDirectURL: Boolean = true): FileEntryDto {
+        val downloadURL = storageService.buildDownloadURL(fileEntry.directoryID, fileEntry.fileName, useDirectURL)
 
         val bannerURL = if (fileEntry.bannerName != "") {
             storageService.buildImageURL(fileEntry.directoryID, fileEntry.publicID, fileEntry.bannerName)

@@ -58,7 +58,9 @@ class QueryFileEntryVo(
 
     // query the packages that're potentially wrong
     val missingAnyAudio: Boolean = false,
-    val noSabunInside: Boolean = false
+    val noSabunInside: Boolean = false,
+
+    val useDirectURL: Boolean = true,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {
