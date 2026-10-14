@@ -23,6 +23,9 @@ class AdminTokenInterceptor(
         val token = request.getHeader("X-Admin-Token")
 
         if (adminToken == token) {
+            request.getHeader("X-Actor")?.let {
+                OperatorContext.set(it)
+            }
             return true
         }
 
@@ -30,12 +33,21 @@ class AdminTokenInterceptor(
 
         val who = jwtHelper.validateToken(authorization)
         if (who != null) {
-            // TODO: Setup context here
+            OperatorContext.set(who)
             return true
         }
 
         response.status = HttpServletResponse.SC_UNAUTHORIZED
         response.writer.write("Invalid or missing admin token")
         return false
+    }
+
+    override fun afterCompletion(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        handler: Any,
+        ex: Exception?
+    ) {
+        OperatorContext.clear()
     }
 }
