@@ -19,6 +19,13 @@
         <result property="updateTime" column="update_time" />
     </resultMap>
 
+    <resultMap id="MinimalFileEntryDtoMap" type="com.github.catizard.ginger.files.model.MinimalFileEntryDto">
+        <result property="id" column="id" />
+        <result property="shardMD5" column="shard_md5" />
+        <result property="fileName" column="file_name" />
+        <result property="directoryID" column="directory_id" />
+    </resultMap>
+
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO file_entries (
             shard_md5, file_name, file_size, file_manifest, directory_id, banned, banned_reason, public_id,
@@ -317,6 +324,11 @@
 
     <select id="selectAll" resultMap="FileEntryMap">
         SELECT *
+        FROM file_entries
+    </select>
+
+    <select id="minimalSelectAll" resultMap="MinimalFileEntryDtoMap">
+        SELECT id, shard_md5, file_name, directory_id
         FROM file_entries
     </select>
 </mapper>

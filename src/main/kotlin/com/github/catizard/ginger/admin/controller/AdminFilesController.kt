@@ -3,6 +3,7 @@ package com.github.catizard.ginger.admin.controller
 import com.github.catizard.ginger.files.model.FileEntryDto
 import com.github.catizard.ginger.files.model.BanPackageVo
 import com.github.catizard.ginger.files.model.FilePending
+import com.github.catizard.ginger.files.model.MinimalFileEntryDto
 import com.github.catizard.ginger.files.model.QueryFilePendingVo
 import com.github.catizard.ginger.files.model.RegisterCheckDto
 import com.github.catizard.ginger.files.model.RegisterCheckVo
@@ -183,6 +184,14 @@ class AdminFilesController(
     @GetMapping("/selectAll")
     fun selectAll(): ResponseEntity<List<FileEntryDto>> {
         return ResponseEntity.ok(service.selectAll())
+    }
+
+    /**
+     * An variant of selectAll endpoint that returns the data in minimal form
+     */
+    @GetMapping("/minimalSelectAll")
+    fun minimalSelectAll(): ResponseEntity<List<MinimalFileEntryDto>>  {
+        return ResponseEntity.ok(service.minimalSelectAll())
     }
 
     @PostMapping("/update/imageFiles")

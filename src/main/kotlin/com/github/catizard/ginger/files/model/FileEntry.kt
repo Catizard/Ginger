@@ -3,6 +3,7 @@ package com.github.catizard.ginger.files.model
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.github.catizard.ginger.song.model.MinimalSongDataDto
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
@@ -310,4 +311,12 @@ class UpdateImageFilesVo(
     val bannerFileName: String? = null,
     val backBMPFileName: String? = null,
     val stageFileName: String? = null
+)
+
+data class MinimalFileEntryDto(
+    val id: Int,
+    val shardMD5: String,
+    val fileName: String,
+    val directoryID: String,
+    var songs: List<MinimalSongDataDto> = emptyList(),
 )

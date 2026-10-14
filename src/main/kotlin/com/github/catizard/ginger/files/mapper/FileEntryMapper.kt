@@ -3,6 +3,7 @@ package com.github.catizard.ginger.files.mapper
 import org.apache.ibatis.annotations.*
 import com.github.catizard.ginger.files.model.FileEntry
 import com.github.catizard.ginger.files.model.FileEntryOrderColumns
+import com.github.catizard.ginger.files.model.MinimalFileEntryDto
 import com.github.catizard.ginger.files.model.QueryFileEntryVo
 import com.github.catizard.ginger.files.model.UpdateFileEntryVo
 import com.github.catizard.ginger.files.model.UpdateImageFilesVo
@@ -44,4 +45,6 @@ interface FileEntryMapper {
     fun updateImageFiles(@Param("param") updateVo: UpdateImageFilesVo)
 
     fun selectAll(): List<FileEntry>
+
+    fun minimalSelectAll(): List<MinimalFileEntryDto>
 }

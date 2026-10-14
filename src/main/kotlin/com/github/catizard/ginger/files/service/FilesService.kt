@@ -171,4 +171,11 @@ class FilesService(
         val entryIDToSongs = songDataMapper.selectList(QuerySongDataVo()).groupBy { it.entryID }
         return fileEntries.map { buildFileEntryDto(it, entryIDToSongs[it.id] ?: emptyList()) }
     }
+
+    fun minimalSelectAll(): List<MinimalFileEntryDto> {
+        val fileEntries = mapper.minimalSelectAll()
+        val entryIDToSongs = songDataMapper.selectMinimalList().groupBy { it.entryID }
+        fileEntries.forEach { it.songs = entryIDToSongs[it.id] ?: emptyList() }
+        return fileEntries
+    }
 }
