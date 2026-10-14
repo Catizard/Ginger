@@ -1,5 +1,6 @@
 package com.github.catizard.ginger.song.mapper
 
+import com.github.catizard.ginger.song.model.MinimalSongDataDto
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.song.model.UpdateSongDataVo
@@ -23,4 +24,6 @@ interface SongDataMapper {
      * Update the meta information
      */
     fun update(@Param("param") updateParam: UpdateSongDataVo)
+
+    fun selectMinimalList(): List<MinimalSongDataDto>
 }

@@ -1,6 +1,7 @@
 package com.github.catizard.ginger.song.service
 
 import com.github.catizard.ginger.song.mapper.SongDataMapper
+import com.github.catizard.ginger.song.model.MinimalSongDataDto
 import com.github.catizard.ginger.song.model.QuerySongDataVo
 import com.github.catizard.ginger.song.model.SongData
 import com.github.catizard.ginger.util.PageResponse
@@ -12,6 +13,10 @@ class SongDataService(
 ) {
     fun selectList(queryVo: QuerySongDataVo): List<SongData> {
         return mapper.selectList(queryVo)
+    }
+
+    fun selectMinimalList(): List<MinimalSongDataDto> {
+        return mapper.selectMinimalList()
     }
 
     fun pageList(queryVo: QuerySongDataVo): PageResponse<List<SongData>> {
