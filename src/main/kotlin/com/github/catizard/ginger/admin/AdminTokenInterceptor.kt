@@ -23,8 +23,9 @@ class AdminTokenInterceptor(
         val token = request.getHeader("X-Admin-Token")
 
         if (adminToken == token) {
-            request.getHeader("X-Actor")?.let {
-                OperatorContext.set(it)
+            val actor = request.getHeader("X-Actor")
+            if (actor != null && actor != "") {
+                OperatorContext.set(actor)
             }
             return true
         }
