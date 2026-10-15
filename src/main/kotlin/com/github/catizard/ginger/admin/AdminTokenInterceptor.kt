@@ -18,6 +18,8 @@ class AdminTokenInterceptor(
     private val adminToken: String = ""
 
     override fun preHandle(request: HttpServletRequest, response: HttpServletResponse, handler: Any): Boolean {
+        OperatorContext.clear()
+
         if (handler !is HandlerMethod) return true
 
         val token = request.getHeader("X-Admin-Token")
