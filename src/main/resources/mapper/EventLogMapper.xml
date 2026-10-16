@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.event.mapper.EventLogMapper">
+    <resultMap id="EventLogMap" type="com.github.catizard.ginger.event.model.EventLog">
+        <result property="id" column="id" />
+        <result property="eventType" column="event_type" />
+        <result property="payload" column="payload" />
+        <result property="createTime" column="create_time" />
+        <result property="createUser" column="create_user" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id">
+        INSERT INTO event_log (event_type, payload, create_time, create_user)
+        VALUES (#{eventType}, #{payload}, #{createTime}, #{createUser})
+    </insert>
+
+    <select id="selectList" resultMap="EventLogMap">
+        SELECT *
+        FROM event_log el
+        <where>
+            <if test="query.eventType != null and query.eventType != ''">
+                el.event_type = #{query.eventType}
+            </if>
+            <if test="query.createUser != null and query.createUser != ''">
+                el.create_user = #{query.createUser}
+            </if>
+            <if test="query.createTimeStart != null">
+                el.create_time <![CDATA[>=]]> #{query.createTimeStart}
+            </if>
+            <if test="query.createTimeEnd != null">
+                el.create_time <![CDATA[<=]]> #{query.createTimeEnd}
+            </if>
+        </where>
+        ORDER BY el.create_time DESC, el.id ASC
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT COUNT(1)
+        FROM event_log fl
+        <where>
+            <if test="query.eventType != null and query.eventType != ''">
+                el.event_type = #{query.eventType}
+            </if>
+            <if test="query.createUser != null and query.createUser != ''">
+                el.create_user = #{query.createUser}
+            </if>
+            <if test="query.createTimeStart != null">
+                el.create_time <![CDATA[>=]]> #{query.createTimeStart}
+            </if>
+            <if test="query.createTimeEnd != null">
+                el.create_time <![CDATA[<=]]> #{query.createTimeEnd}
+            </if>
+        </where>
+    </select>
+
+    <delete id="deleteAll">
+        DELETE FROM event_log
+    </delete>
+</mapper>

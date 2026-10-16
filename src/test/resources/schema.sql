@@ -197,3 +197,16 @@ CREATE TABLE `file_pendings`
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;
+
+-- ginger_rush.event_log definition
+CREATE TABLE `event_log`
+(
+    `id`          int(11)      NOT NULL AUTO_INCREMENT,
+    `event_type`  varchar(60)  NOT NULL,
+    `payload`     text         NOT NULL,
+    `create_time` datetime     NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
+    `create_user` varchar(128) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;

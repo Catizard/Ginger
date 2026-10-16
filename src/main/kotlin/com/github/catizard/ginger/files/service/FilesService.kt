@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.files.service
 
+import com.github.catizard.ginger.admin.OperatorContext
+import com.github.catizard.ginger.event.model.PackageDeleteEvent
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.model.*
 import com.github.catizard.ginger.song.mapper.SongDataMapper
@@ -9,6 +11,7 @@ import com.github.catizard.ginger.song.service.SongDataService
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.OrderDirection
 import com.github.catizard.ginger.util.PageResponse
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -18,6 +21,7 @@ class FilesService(
     private val fileLogService: FileLogService,
     private val storageService: StorageService,
     private val songDataMapper: SongDataMapper,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
     fun selectList(queryVo: QueryFileEntryVo): PageResponse<List<FileEntryDto>> {
         val orderBy = FileEntryOrderColumns.valueOf(queryVo.orderBy)
@@ -82,6 +86,12 @@ class FilesService(
             fileLogService.insertDeleteLog(entries[0].fileSize, entries[0].fileName)
             mapper.delete(entries[0].id)
             songDataMapper.deleteByEntryID(entries[0].id)
+
+            eventPublisher.publishEvent(PackageDeleteEvent(
+                actor = OperatorContext.safeGet(),
+                fileNames = entries.map { it.fileName }
+            ))
+
             return
         }
 
@@ -89,6 +99,11 @@ class FilesService(
         val ids = entries.map { it.id }
         mapper.deleteBatch(ids)
         songDataMapper.deleteByEntryIDs(ids)
+
+        eventPublisher.publishEvent(PackageDeleteEvent(
+            actor = OperatorContext.safeGet(),
+            fileNames = entries.map { it.fileName }
+        ))
     }
 
     @Transactional

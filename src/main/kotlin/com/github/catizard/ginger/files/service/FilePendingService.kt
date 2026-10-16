@@ -1,5 +1,7 @@
 package com.github.catizard.ginger.files.service
 
+import com.github.catizard.ginger.admin.OperatorContext
+import com.github.catizard.ginger.event.model.PackageUploadEvent
 import com.github.catizard.ginger.files.mapper.FileEntryMapper
 import com.github.catizard.ginger.files.mapper.FilePendingMapper
 import com.github.catizard.ginger.files.model.*
@@ -8,6 +10,7 @@ import com.github.catizard.ginger.song.model.UpdateSongDataVo
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.util.PageResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.ObjectMapper
@@ -24,7 +27,8 @@ class FilePendingService(
     private val fileEntryMapper: FileEntryMapper,
     private val songDataMapper: SongDataMapper,
     private val objectMapper: ObjectMapper,
-    private val storageService: StorageService
+    private val storageService: StorageService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
     companion object {
         private val logger = KotlinLogging.logger {  }
@@ -162,6 +166,11 @@ class FilePendingService(
         }
 
         mapper.markDone(request.id)
+
+        eventPublisher.publishEvent(PackageUploadEvent(
+            actor = OperatorContext.safeGet(),
+            fileName = request.fileName
+        ))
     }
 
     @Transactional
