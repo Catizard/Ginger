@@ -53,6 +53,10 @@ class ManualEventLogVo(
     }
 }
 
+class InsertManualEventLogVo(
+    val message: String,
+)
+
 enum class EventType {
     // When admin uploads a package
     UPLOAD_PACKAGE,

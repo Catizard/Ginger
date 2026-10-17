@@ -5,6 +5,7 @@ import com.github.catizard.ginger.event.mapper.EventLogMapper
 import com.github.catizard.ginger.event.model.EventLog
 import com.github.catizard.ginger.event.model.EventType
 import com.github.catizard.ginger.event.model.InsertEventLogVo
+import com.github.catizard.ginger.event.model.InsertManualEventLogVo
 import com.github.catizard.ginger.event.model.ManualEventLogVo
 import com.github.catizard.ginger.event.model.PackageDeleteEvent
 import com.github.catizard.ginger.event.model.PackageUploadEvent
@@ -28,8 +29,8 @@ class EventLogService(
         mapper.insert(entity)
     }
 
-    fun manualNote(message: String) {
-        val entity = ManualEventLogVo(message, OperatorContext.safeGet()).toEntity()
+    fun manualNote(insertVo: InsertManualEventLogVo) {
+        val entity = ManualEventLogVo(insertVo.message, OperatorContext.safeGet()).toEntity()
         mapper.insert(entity)
     }
 

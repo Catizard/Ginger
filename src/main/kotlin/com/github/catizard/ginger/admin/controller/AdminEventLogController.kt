@@ -1,6 +1,7 @@
 package com.github.catizard.ginger.admin.controller
 
 import com.github.catizard.ginger.event.model.EventLog
+import com.github.catizard.ginger.event.model.InsertManualEventLogVo
 import com.github.catizard.ginger.event.model.QueryEventLogVo
 import com.github.catizard.ginger.event.service.EventLogService
 import com.github.catizard.ginger.util.MustBePaged
@@ -21,8 +22,8 @@ class AdminEventLogController(
      * Register a manual note from an admin
      */
     @PostMapping("/manual")
-    fun manual(@RequestBody message: String): ResponseEntity<Unit> {
-        return ResponseEntity.ok(service.manualNote(message))
+    fun manual(@RequestBody insertVo: InsertManualEventLogVo): ResponseEntity<Unit> {
+        return ResponseEntity.ok(service.manualNote(insertVo))
     }
 
     @MustBePaged
