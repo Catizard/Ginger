@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class FilesService(
     private val mapper: FileEntryMapper,
-    private val fileLogService: FileLogService,
     private val storageService: StorageService,
     private val songDataMapper: SongDataMapper,
     private val eventPublisher: ApplicationEventPublisher,
@@ -83,7 +82,6 @@ class FilesService(
         }
 
         if (entries.size == 1) {
-            fileLogService.insertDeleteLog(entries[0].fileSize, entries[0].fileName)
             mapper.delete(entries[0].id)
             songDataMapper.deleteByEntryID(entries[0].id)
 
@@ -95,7 +93,6 @@ class FilesService(
             return
         }
 
-        fileLogService.insertDeleteLogs(entries.map { entry -> Pair(entry.fileSize, entry.fileName) })
         val ids = entries.map { it.id }
         mapper.deleteBatch(ids)
         songDataMapper.deleteByEntryIDs(ids)
@@ -108,8 +105,7 @@ class FilesService(
 
     @Transactional
     fun delete(id: Int) {
-        val entry = mapper.findByID(id) ?: return
-        fileLogService.insertDeleteLog(fileSize = entry.fileSize, fileName = entry.fileName)
+        mapper.findByID(id) ?: return
         mapper.delete(id)
         songDataMapper.deleteByEntryID(id)
     }

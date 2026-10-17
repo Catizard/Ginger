@@ -1,7 +1,6 @@
 package com.github.catizard.ginger.files.controller
 
 import com.github.catizard.ginger.files.model.*
-import com.github.catizard.ginger.files.service.FileLogService
 import com.github.catizard.ginger.files.service.FilesService
 import com.github.catizard.ginger.util.MustBePaged
 import com.github.catizard.ginger.util.PageResponse
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/v1/files")
 class FilesController(
     private val service: FilesService,
-    private val fileLogService: FileLogService,
 ) {
 
     /**
@@ -32,13 +30,6 @@ class FilesController(
     @PostMapping("/selectList")
     fun selectList(@RequestBody queryVo: QueryFileEntryVo): ResponseEntity<PageResponse<List<FileEntryDto>>> {
         val response = service.selectList(queryVo)
-        return ResponseEntity.ok(response)
-    }
-
-    @MustBePaged
-    @PostMapping("/selectLogList")
-    fun selectLogList(@RequestBody queryVo: QueryFileLogVo): ResponseEntity<PageResponse<List<FileLog>>> {
-        val response = fileLogService.selectList(queryVo)
         return ResponseEntity.ok(response)
     }
 
