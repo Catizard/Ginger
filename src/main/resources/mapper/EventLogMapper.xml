@@ -9,6 +9,15 @@
         <result property="createUser" column="create_user" />
     </resultMap>
 
+    <resultMap id="AggregatedEventGroup" type="com.github.catizard.ginger.event.model.AggregatedEventGroup">
+        <result property="date" column="date" />
+        <result property="createUser" column="create_user" />
+        <result property="eventType" column="event_type" />
+        <result property="count" column="count" />
+        <result property="aggregatable" column="aggregatable" />
+        <result property="payload" column="payload" />
+    </resultMap>
+
     <insert id="insert" useGeneratedKeys="true" keyColumn="id">
         INSERT INTO event_log (event_type, payload, create_time, create_user)
         VALUES (#{eventType}, #{payload}, #{createTime}, #{createUser})
@@ -60,4 +69,49 @@
     <delete id="deleteAll">
         DELETE FROM event_log
     </delete>
+
+    <select id="selectBatchDays" resultType="java.time.LocalDate">
+        SELECT DISTINCT DATE(el.create_time) as day
+        FROM event_log el
+        WHERE el.create_time <![CDATA[<]]> #{endAt}
+        ORDER BY day DESC
+        LIMIT #{limit}
+    </select>
+    
+    <select id="selectAggregatableEventsGroup" resultMap="AggregatedEventGroup">
+        SELECT MIN(DATE(el.create_time)) as date, el.create_user, el.event_type, count(1) as count, true as aggregatable, "" as payload
+        FROM event_log el
+        <where>
+            DATE(el.create_time) in (
+                <foreach collection="days" item="item" separator=",">
+                    #{item}
+                </foreach>
+            )
+            AND el.event_type not in (
+                <foreach collection="unaggregatableEventTypes" item="evt" separator=",">
+                    #{evt}
+                </foreach>
+            )
+        </where>
+        GROUP BY DATE(el.create_time), el.create_user, el.event_type
+        ORDER BY DATE(el.create_time) DESC, count DESC
+    </select>
+
+    <select id="selectUnaggregatableEvent" resultMap="AggregatedEventGroup">
+        SELECT DATE(el.create_time) as date, el.create_user, el.event_type, 1 as count, false as aggregatable, el.payload as payload
+        FROM event_log el
+        <where>
+            DATE(el.create_time) in (
+                <foreach collection="days" item="item" separator=",">
+                    #{item}
+                </foreach>
+            )
+            AND el.event_type in (
+                <foreach collection="unaggregatableEventTypes" item="evt" separator=",">
+                    #{evt}
+                </foreach>
+            )
+        </where>
+        ORDER BY DATE(el.create_time) DESC, count DESC
+    </select>
 </mapper>

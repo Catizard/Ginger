@@ -68,7 +68,7 @@ class EventLogListenerTest {
             transactionTemplate.execute {
                 eventPublisher.publishEvent(PackageDeleteEvent(
                     actor = OperatorContext.safeGet(),
-                    fileName = "TEST.7z"
+                    fileNames = listOf("Test.7z")
                 ))
             }
 
@@ -82,7 +82,7 @@ class EventLogListenerTest {
 
             val payload = objectMapper.readValue<PackageDeleteEvent>(event.payload)
             assertEquals("Catizard", payload.actor)
-            assertEquals("TEST.7z", payload.fileName)
+            assertEquals("TEST.7z", payload.fileNames[0])
         }
 
         @Test
@@ -103,7 +103,7 @@ class EventLogListenerTest {
             assertEquals(EventType.UPLOAD_PACKAGE.name, event.eventType)
             assertNotEquals(0, event.id)
 
-            val payload = objectMapper.readValue<PackageDeleteEvent>(event.payload)
+            val payload = objectMapper.readValue<PackageUploadEvent>(event.payload)
             assertEquals(OperatorContext.DEFAULT_SYSTEM_OPERATOR, payload.actor)
             assertEquals("TEST.7z", payload.fileName)
         }

@@ -1,11 +1,13 @@
 package com.github.catizard.ginger.event.model
 
+import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.catizard.ginger.util.HasPage
 import com.github.catizard.ginger.util.PageRequest
 import tools.jackson.databind.ObjectMapper
 import java.time.Instant
+import java.time.LocalDate
 
 data class EventLog(
     val id: Int = 0,
@@ -57,13 +59,15 @@ class InsertManualEventLogVo(
     val message: String,
 )
 
-enum class EventType {
+enum class EventType(
+    val aggregatable: Boolean
+) {
     // When admin uploads a package
-    UPLOAD_PACKAGE,
+    UPLOAD_PACKAGE(true),
     // When admin deletes a package
-    DELETE_PACKAGE,
+    DELETE_PACKAGE(true),
     // A manual note created by admin
-    MANUAL_NOTE,
+    MANUAL_NOTE(false),
 }
 
 class QueryEventLogVo(
@@ -79,3 +83,52 @@ class QueryEventLogVo(
         return page
     }
 }
+
+class QueryEventLogDaySectionVo(
+    // Set the query range as [0, beforeDate), when null, beforeDate will be converted into
+    //  tomorrow in day unit(or equals to query the range [0, today]
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    val beforeDate: LocalDate? = null,
+    // The maximum day count to step forwards; defaults to 1
+    val limitDays: Int = 1,
+)
+
+class EventLogDaySectionSummaryDto(
+    val days: List<EventLogDaySection>,
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    val nextCursor: LocalDate? = null,
+    val hasMore: Boolean
+) {
+    /**
+     * Create an empty summary result
+     */
+    constructor(): this(emptyList(), null, hasMore = false)
+}
+
+class EventLogDaySection(
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    val date: LocalDate,
+    val groups: List<AggregatedEventGroup>
+)
+
+/**
+ * AggregatedEventGroup represents a group of events, created in one day and from one user
+ *  Normally, the events here are aggregatable. For example, we can easily use this class
+ *  to describe a 'package upload' event.
+ *  However, in order to make the result sends to the frontend less complicated. The
+ *  unaggregatable events are also returned as an instance of AggregataedEventGroup.
+ *  This time, the group only contains one event and it'll be sent too. We can use
+ *  [aggregatable] to distinguish these two types.
+ */
+class AggregatedEventGroup(
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    val date: LocalDate,
+    val createUser: String,
+    val eventType: String,
+    val count: Int,
+    val aggregatable: Boolean,
+    /**
+     * Only having meaning when [aggregatable] is false
+     */
+    val payload: String,
+)

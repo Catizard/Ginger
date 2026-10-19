@@ -69,6 +69,9 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+
+    systemProperty("user.timezone", "Asia/Shanghai")
+
     val envFile = rootProject.file(".env")
     if (envFile.exists()) {
         val properties = Properties()

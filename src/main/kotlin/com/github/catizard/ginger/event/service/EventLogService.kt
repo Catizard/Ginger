@@ -2,22 +2,19 @@ package com.github.catizard.ginger.event.service
 
 import com.github.catizard.ginger.admin.OperatorContext
 import com.github.catizard.ginger.event.mapper.EventLogMapper
-import com.github.catizard.ginger.event.model.EventLog
-import com.github.catizard.ginger.event.model.EventType
-import com.github.catizard.ginger.event.model.InsertEventLogVo
-import com.github.catizard.ginger.event.model.InsertManualEventLogVo
-import com.github.catizard.ginger.event.model.ManualEventLogVo
-import com.github.catizard.ginger.event.model.PackageDeleteEvent
-import com.github.catizard.ginger.event.model.PackageUploadEvent
-import com.github.catizard.ginger.event.model.QueryEventLogVo
+import com.github.catizard.ginger.event.model.*
+import com.github.catizard.ginger.util.AppTime
 import com.github.catizard.ginger.util.PageResponse
-import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import tools.jackson.databind.ObjectMapper
+import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.ChronoField
+import java.time.temporal.ChronoUnit
 
 @Service
 class EventLogService(
@@ -46,6 +43,44 @@ class EventLogService(
 
     fun deleteAll() {
         mapper.deleteAll()
+    }
+
+    @Transactional
+    fun selectDaySections(queryVo: QueryEventLogDaySectionVo): EventLogDaySectionSummaryDto {
+        val endAt = queryVo.beforeDate ?: LocalDate.now(AppTime.ZONE).plusDays(1)
+        val rawDays = mapper.selectBatchDays(endAt, queryVo.limitDays + 1)
+        val days = rawDays.take(queryVo.limitDays)
+        if (days.isEmpty()) {
+            return EventLogDaySectionSummaryDto()
+        }
+
+        val aggregatedEventGroup = mapper.selectAggregatableEventsGroup(days, listOf(EventType.MANUAL_NOTE.name))
+        val unaggregatedEventGroup = mapper.selectUnaggregatableEvent(days, listOf(EventType.MANUAL_NOTE.name))
+
+        val daysToEventGroups = mutableMapOf<LocalDate, MutableList<AggregatedEventGroup>>()
+        fun weaveEvents(eventGroup: List<AggregatedEventGroup>) {
+            eventGroup.forEach {
+                daysToEventGroups.putIfAbsent(it.date, mutableListOf())
+                daysToEventGroups[it.date]!!.add(it)
+            }
+        }
+
+        weaveEvents(aggregatedEventGroup)
+        weaveEvents(unaggregatedEventGroup)
+
+        val daySections = daysToEventGroups.map { (date, eventGroups) ->
+            EventLogDaySection(
+                date = date,
+                groups = eventGroups
+            )
+        }.sortedByDescending { it.date }
+
+        val hasMore = rawDays.size > queryVo.limitDays
+        return EventLogDaySectionSummaryDto(
+            days = daySections,
+            nextCursor = if (hasMore) days.last() else null,
+            hasMore = hasMore
+        )
     }
 }
 
