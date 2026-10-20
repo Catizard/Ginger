@@ -66,8 +66,20 @@ enum class EventType(
     UPLOAD_PACKAGE(true),
     // When admin deletes a package
     DELETE_PACKAGE(true),
+    // When admin creates a table
+    CREATE_TABLE(false),
+    // When admin deletes a table
+    DELETE_TABLE(false),
     // A manual note created by admin
-    MANUAL_NOTE(false),
+    MANUAL_NOTE(false);
+
+    companion object {
+        val UnaggregatableEvents: List<EventType> =
+            EventType.entries.filter { !it.aggregatable }.toList()
+
+        val UnaggregatableEventNames: List<String> =
+            UnaggregatableEvents.map { it.name }
+    }
 }
 
 class QueryEventLogVo(

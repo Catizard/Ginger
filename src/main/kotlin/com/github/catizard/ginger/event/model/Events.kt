@@ -9,3 +9,13 @@ data class PackageDeleteEvent(
     val actor: String,
     val fileNames: List<String> = emptyList(),
 )
+
+data class TableCreateEvent(
+    val actor: String,
+    val tableName: String
+)
+
+data class TableDeleteEvent(
+    val actor: String,
+    val tableName: String
+)

@@ -54,8 +54,8 @@ class EventLogService(
             return EventLogDaySectionSummaryDto()
         }
 
-        val aggregatedEventGroup = mapper.selectAggregatableEventsGroup(days, listOf(EventType.MANUAL_NOTE.name))
-        val unaggregatedEventGroup = mapper.selectUnaggregatableEvent(days, listOf(EventType.MANUAL_NOTE.name))
+        val aggregatedEventGroup = mapper.selectAggregatableEventsGroup(days, EventType.UnaggregatableEventNames)
+        val unaggregatedEventGroup = mapper.selectUnaggregatableEvent(days, EventType.UnaggregatableEventNames)
 
         val daysToEventGroups = mutableMapOf<LocalDate, MutableList<AggregatedEventGroup>>()
         fun weaveEvents(eventGroup: List<AggregatedEventGroup>) {
@@ -101,6 +101,24 @@ class EventLogListener(
     fun onPackageDelete(event: PackageDeleteEvent) {
         service.insert(InsertEventLogVo(
             eventType = EventType.DELETE_PACKAGE,
+            payload = event,
+            createUser = event.actor,
+        ))
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onTableCreate(event: TableCreateEvent) {
+        service.insert(InsertEventLogVo(
+            eventType = EventType.CREATE_TABLE,
+            payload = event,
+            createUser = event.actor,
+        ))
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onTableDelete(event: TableDeleteEvent) {
+        service.insert(InsertEventLogVo(
+            eventType = EventType.DELETE_TABLE,
             payload = event,
             createUser = event.actor,
         ))

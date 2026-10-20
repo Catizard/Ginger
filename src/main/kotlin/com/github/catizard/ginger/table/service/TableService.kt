@@ -1,11 +1,15 @@
 package com.github.catizard.ginger.table.service
 
 import bms.table.DifficultyTableParser
+import com.github.catizard.ginger.admin.OperatorContext
+import com.github.catizard.ginger.event.model.TableCreateEvent
+import com.github.catizard.ginger.event.model.TableDeleteEvent
 import com.github.catizard.ginger.storage.service.StorageService
 import com.github.catizard.ginger.table.mapper.TableDataMapper
 import com.github.catizard.ginger.table.mapper.TableHeaderMapper
 import com.github.catizard.ginger.table.model.*
 import com.github.catizard.ginger.util.PageResponse
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -13,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional
 class TableService(
     private val headerMapper: TableHeaderMapper,
     private val dataMapper: TableDataMapper,
-    private val storageService: StorageService
+    private val storageService: StorageService,
+    private val eventPublisher: ApplicationEventPublisher
 ) {
     @Transactional
     fun importTable(importURLVo: TableImportURLVo) {
@@ -27,6 +32,11 @@ class TableService(
         val headerID = header.id
         val data = table.elements.map { TableData(headerID, it) }
         insertDataBatch(data)
+
+        eventPublisher.publishEvent(TableCreateEvent(
+            actor = OperatorContext.safeGet(),
+            tableName = header.name
+        ))
     }
 
     @Transactional
@@ -37,6 +47,11 @@ class TableService(
         val data = importDataVo.data
         data.forEach { data -> data.headerID = headerID }
         insertDataBatch(data)
+
+        eventPublisher.publishEvent(TableCreateEvent(
+            actor = OperatorContext.safeGet(),
+            tableName = header.name
+        ))
     }
 
     @Transactional
@@ -83,6 +98,17 @@ class TableService(
     @Transactional
     fun syncSongID(id: Int?) {
         dataMapper.syncSongID(id)
+    }
+
+    @Transactional
+    fun deleteTable(id: Int) {
+        val header = headerMapper.queryHeaderByID(id) ?: return
+        headerMapper.deleteTable(id)
+
+        eventPublisher.publishEvent(TableDeleteEvent(
+            actor = OperatorContext.safeGet(),
+            tableName = header.name
+        ))
     }
 
     fun selectLevelEntries(id: Int): List<TableLevelEntry> {
@@ -161,10 +187,6 @@ class TableService(
         val data = dataMapper.selectList(QueryTableDataVo(headerID = id))
         if (data.isEmpty()) return null
         return data.map { TableDataExportDto(it) }
-    }
-
-    fun deleteTable(id: Int) {
-        headerMapper.deleteTable(id)
     }
 
     /**
