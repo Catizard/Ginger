@@ -19,11 +19,7 @@ interface TableMissingDataMapper {
     """)
     fun deleteMissingData()
 
-    @Select("""
-        SELECT count(1)
-        FROM table_missing_data
-    """)
-    fun selectDataCount(): Int
+    fun selectCount(@Param("query") queryParam: QueryTableMissingDataVo): Int
 
     fun queryMissingSabuns(): List<TableMissingData>
 }

@@ -124,21 +124,27 @@ CREATE TABLE `table_header`
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- ginger_rush.table_missing_data definition
+
 CREATE TABLE `table_missing_data`
 (
     `id`            int(11) NOT NULL AUTO_INCREMENT,
-    `url`           text        DEFAULT NULL,
-    `url_diff`      text        DEFAULT NULL,
-    `title`         text        DEFAULT NULL,
-    `level` varchar(128) DEFAULT NULL,
-    `artist`        text        DEFAULT NULL,
+    `url`           text         DEFAULT NULL,
+    `url_diff`      text         DEFAULT NULL,
+    `title`         text         DEFAULT NULL,
+    `level`         varchar(128) DEFAULT NULL,
+    `artist`        text         DEFAULT NULL,
     `sha256`        text    NOT NULL,
     `md5`           text    NOT NULL,
     `comment`       text    NOT NULL,
-    `header_name`   varchar(60) DEFAULT NULL,
-    `header_symbol` varchar(10) DEFAULT NULL,
+    `header_name`   varchar(60)  DEFAULT NULL,
+    `header_symbol` varchar(10)  DEFAULT NULL,
+    `header_id`     int(11)      DEFAULT NULL,
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=75414 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 99366
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
 
 CREATE TABLE `color_tags`
 (

@@ -3,6 +3,7 @@
 <mapper namespace="com.github.catizard.ginger.table.mapper.TableMissingDataMapper">
     <resultMap id="TableMissingDataMap" type="com.github.catizard.ginger.table.model.TableMissingData">
         <result property="id" column="id" />
+        <result property="headerID" column="header_id" />
         <result property="headerName" column="header_name" />
         <result property="headerSymbol" column="header_symbol" />
         <result property="artist" column="artist" />
@@ -17,18 +18,37 @@
 
     <insert id="insertMissingData">
         INSERT INTO table_missing_data (
-            header_name, header_symbol, artist, comment, level, sha256, md5, title, url, url_diff
+            header_id, header_name, header_symbol, artist, comment, level, sha256, md5, title, url, url_diff
         ) VALUES
         <foreach collection="data"  separator="," item="item">
-            (#{item.headerName}, #{item.headerSymbol}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
+            (#{item.headerID}, #{item.headerName}, #{item.headerSymbol}, #{item.artist}, #{item.comment}, #{item.level}, #{item.sha256}, #{item.md5}, #{item.title}, #{item.url}, #{item.urlDiff})
         </foreach>
     </insert>
 
     <select id="queryMissingSabuns" resultMap="TableMissingDataMap">
-        SELECT *, th.name as header_name, th.symbol as header_symbol
+        SELECT *, th.id as header_id, th.name as header_name, th.symbol as header_symbol
         FROM table_data td
         LEFT JOIN table_header th on td.header_id = th.id
         WHERE td.song_id is null
+    </select>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT COUNT(1)
+        FROM table_missing_data tmd
+        <where>
+            <if test="query.headerID != null">
+                AND tmd.header_id = #{query.headerID}
+            </if>
+            <if test='query.level != null and query.level != ""'>
+                AND tmd.level = #{query.level}
+            </if>
+            <if test='query.urlStrategy == "HIDE_NO_URL"'>
+                AND (
+                    (tmd.url is not null AND tmd.url != '')
+                    OR (tmd.url_diff is not null AND tmd.url_diff != '')
+                )
+            </if>
+        </where>
     </select>
 
     <select id="selectList" resultMap="TableMissingDataMap">
@@ -36,10 +56,16 @@
         FROM table_missing_data tmd
         <where>
             <if test="query.headerID != null">
-                tmd.header_id = #{query.headerID}
+                AND tmd.header_id = #{query.headerID}
             </if>
             <if test='query.level != null and query.level != ""'>
-                tmd.level = #{query.level}
+                AND tmd.level = #{query.level}
+            </if>
+            <if test='query.urlStrategy == "HIDE_NO_URL"'>
+                AND (
+                    (tmd.url is not null AND tmd.url != '')
+                    OR (tmd.url_diff is not null AND tmd.url_diff != '')
+                )
             </if>
         </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
