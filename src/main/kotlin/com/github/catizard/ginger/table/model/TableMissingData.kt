@@ -36,6 +36,8 @@ class QueryTableMissingDataVo(
 enum class QueryTableMissingDataStrategy {
     // Don't show the charts that provides no url
     HIDE_NO_URL,
+    // Don't show the entry that provides a diff url (which means you need the original song)
+    HIDE_SABUN,
     // Show all charts no matter what
-    SHOW_ALL
+    SHOW_ALL,
 }

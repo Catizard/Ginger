@@ -48,6 +48,10 @@
                     OR (tmd.url_diff is not null AND tmd.url_diff != '')
                 )
             </if>
+            <if test='query.urlStrategy == "HIDE_SABUN"'>
+                AND tmd.url is not null and tmd.url != ''
+                AND (tmd.url_diff is null or tmd.url_diff = '')
+            </if>
         </where>
     </select>
 
@@ -66,6 +70,10 @@
                     (tmd.url is not null AND tmd.url != '')
                     OR (tmd.url_diff is not null AND tmd.url_diff != '')
                 )
+            </if>
+            <if test='query.urlStrategy == "HIDE_SABUN"'>
+                AND tmd.url is not null and tmd.url != ''
+                AND (tmd.url_diff is null or tmd.url_diff = '')
             </if>
         </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
