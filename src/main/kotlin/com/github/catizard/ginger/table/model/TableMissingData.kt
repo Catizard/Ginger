@@ -26,6 +26,7 @@ class QueryTableMissingDataVo(
     val headerID: Int? = null,
     val level: String? = null,
     val urlStrategy: String? = null,
+    val titleLike: String? = null,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

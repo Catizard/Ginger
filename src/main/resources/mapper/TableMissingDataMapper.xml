@@ -42,6 +42,9 @@
             <if test='query.level != null and query.level != ""'>
                 AND tmd.level = #{query.level}
             </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND tmd.title like concat("%", #{query.titleLike}, "%")
+            </if>
             <if test='query.urlStrategy == "HIDE_NO_URL"'>
                 AND (
                     (tmd.url is not null AND tmd.url != '')
@@ -64,6 +67,9 @@
             </if>
             <if test='query.level != null and query.level != ""'>
                 AND tmd.level = #{query.level}
+            </if>
+            <if test="query.titleLike != null and query.titleLike != ''">
+                AND tmd.title like concat("%", #{query.titleLike}, "%")
             </if>
             <if test='query.urlStrategy == "HIDE_NO_URL"'>
                 AND (
