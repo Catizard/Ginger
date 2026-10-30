@@ -61,11 +61,12 @@ class FilesService(
      */
     fun queryPackage(md5s: List<String>): List<FileEntryDto>? {
         if (md5s.isEmpty()) return null
-        val fileEntries: List<FileEntry> = md5s.chunked(500).flatMap {
+        val rawFileEntries: List<FileEntry> = md5s.chunked(500).flatMap {
             mapper.selectList(QueryFileEntryVo(md5s = it))
         }
 
-        if (fileEntries.isEmpty()) return null
+        if (rawFileEntries.isEmpty()) return null
+        val fileEntries = rawFileEntries.distinctBy { it.shardMD5 + it.fileName }
         val songs = songDataMapper.selectList( QuerySongDataVo(entryIDs = fileEntries.map { it.id }))
         return fileEntries.map {
             buildFileEntryDto(it, songs.filter { song -> song.entryID == it.id })
