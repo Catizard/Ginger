@@ -43,10 +43,9 @@ class FilesController(
     @GetMapping("/package/{md5}")
     fun queryPackage(
         @PathVariable md5: String,
-        @RequestParam("useCom", defaultValue = "false") useCom: Boolean,
         @RequestParam("useDirectURL", defaultValue = "true") useDirectURL: Boolean,
     ): ResponseEntity<FileEntryDto> {
-        val pkg = service.queryPackage(md5, useCom, useDirectURL) ?: return ResponseEntity.notFound().build()
+        val pkg = service.queryPackage(md5, useDirectURL) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(pkg)
     }
 
@@ -61,9 +60,9 @@ class FilesController(
     @GetMapping("/package/direct/{md5}")
     fun directDownloadPackage(
         @PathVariable md5: String,
-        @RequestParam("useCom", defaultValue = "false") useCom: Boolean,
+        @RequestParam("useDirectURL", defaultValue = "true") useDirectURL: Boolean,
     ): ResponseEntity<Void> {
-        val pkg = service.queryPackage(md5, useCom) ?: return ResponseEntity.notFound().build()
+        val pkg = service.queryPackage(md5, useDirectURL) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.status(HttpStatus.FOUND)
             .header(HttpHeaders.LOCATION, pkg.downloadURL)
             .build()

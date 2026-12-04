@@ -40,7 +40,7 @@ class FilesService(
      *  This can be viewed as an error, but at the server's view it's not necessary to forbid it explictly. Because in
      *  most cases this won't lead to a notable issue
      */
-    fun queryPackage(md5: String, useCom: Boolean = false, useDirectURL: Boolean = true): FileEntryDto? {
+    fun queryPackage(md5: String, useDirectURL: Boolean = true): FileEntryDto? {
         val fileEntries = mapper.selectList(QueryFileEntryVo(md5 = md5))
         if (fileEntries.isEmpty()) return null
         val entry = fileEntries.first()
