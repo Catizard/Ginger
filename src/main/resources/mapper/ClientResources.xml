@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.files.mapper.ClientResourceMapper">
+    <resultMap id="ClientResourceMap" type="com.github.catizard.ginger.files.model.ClientResource">
+        <result property="id" column="id" />
+        <result property="fileName" column="file_name" />
+        <result property="fileSize" column="file_size" />
+        <result property="clientType" column="client_type" />
+        <result property="directoryID" column="directory_id" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO client_resources (
+            file_name, file_size, client_type, directory_id, sha256, md5, create_time, update_time
+        ) VALUES (
+            #{fileName}, #{fileSize}, #{clientType}, #{directoryID}, #{sha256}, #{md5}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM client_resources cr
+    </select>
+
+    <select id="selectList" resultMap="ClientResourceMap">
+        SELECT *
+        FROM client_resources cr
+    </select>
+</mapper>

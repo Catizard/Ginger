@@ -204,6 +204,23 @@ CREATE TABLE `file_pendings`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;
 
+-- ginger_rush.client_resources definition
+CREATE TABLE `client_resources`
+(
+    `id`           int(11)      NOT NULL AUTO_INCREMENT,
+    `file_name`    text         NOT NULL,
+    `file_size`    bigint(20)   NOT NULL,
+    `client_type`  varchar(50)  NOT NULL,
+    `directory_id` varchar(128) NOT NULL,
+    `sha256`       varchar(128) NOT NULL,
+    `md5`          varchar(128) NOT NULL,
+    `create_time`  datetime     NOT NULL,
+    `update_time`  datetime              DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
+
 -- ginger_rush.event_log definition
 CREATE TABLE `event_log`
 (
