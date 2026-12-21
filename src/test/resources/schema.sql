@@ -233,3 +233,33 @@ CREATE TABLE `event_log`
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;
+
+-- ginger_rush.dict_type definition
+CREATE TABLE `dict_type`
+(
+    `id`          int(11)      NOT NULL AUTO_INCREMENT,
+    `code`        varchar(128) NOT NULL,
+    `name`        varchar(128) NOT NULL,
+    `status`      int(11)      NOT NULL DEFAULT 0,
+    `create_time` datetime     NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
+    `update_time` datetime              DEFAULT NULL COMMENT 'last update time',
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
+
+-- ginger_rush.dict_data definition
+CREATE TABLE `dict_data`
+(
+    `id`          int(11)      NOT NULL AUTO_INCREMENT,
+    `type_id`     int(11)      NOT NULL,
+    `value`       varchar(128) NOT NULL,
+    `desc`        text         NOT NULL,
+    `order`       varchar(128) NOT NULL,
+    `create_time` datetime     NOT NULL DEFAULT current_timestamp() COMMENT 'create time',
+    `update_time` datetime              DEFAULT NULL COMMENT 'last update time',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `dict_data_unique` (`value`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;

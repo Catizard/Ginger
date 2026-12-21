@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.dict.mapper.DictDataMapper">
+    <resultMap id="DictDataMap" type="com.github.catizard.ginger.dict.DictData">
+        <result property="id" column="id" />
+        <result property="typeID" column="type_id" />
+        <result property="value" column="value" />
+        <result property="desc" column="desc" />
+        <result property="order" column="order" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO dict_data (
+            type_id, value, `desc`, `order`, create_time, update_time
+        ) VALUES (
+            #{typeID}, #{value}, #{desc}, #{order}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT count(1)
+        FROM dict_data dd
+    </select>
+
+    <select id="selectList" resultMap="DictDataMap">
+        SELECT *
+        FROM dict_data dd
+        ORDER BY dd.id
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+</mapper>
