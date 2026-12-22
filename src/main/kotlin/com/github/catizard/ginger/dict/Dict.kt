@@ -22,13 +22,13 @@ class DictData(
     val id: Int = 0,
     val typeID: Int,
     val value: String,
-    val desc: String,
+    val label: String,
     val order: String,
     val createTime: Instant = Instant.now(),
     val updateTime: Instant? = null
 ) {
     // Make mybatis happy
-    constructor() : this(typeID = 0, value = "", desc = "", order = "")
+    constructor() : this(typeID = 0, value = "", label = "", order = "")
 }
 
 class QueryDictTypeVo(
@@ -44,6 +44,7 @@ class QueryDictTypeVo(
 class QueryDictDataVo(
     @JsonProperty("pageRequest")
     val page: PageRequest? = null,
+    val typeID: Int? = null,
 ) : HasPage {
     @JsonIgnore
     override fun getPageRequest(): PageRequest? {

@@ -25,7 +25,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
             val data = DictData(
                 typeID = 1,
                 value = "TEST-VALUE",
-                desc = "TEST-DESC",
+                label = "TEST-LABEL",
                 order = "1",
             )
             dictDataMapper.insert(data)
@@ -35,7 +35,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
             val saved = dataList.first()
             assertEquals(1, saved.typeID)
             assertEquals("TEST-VALUE", saved.value)
-            assertEquals("TEST-DESC", saved.desc)
+            assertEquals("TEST-LABEL", saved.label)
             assertEquals("1", saved.order)
             assertNotNull(saved.createTime)
         }
@@ -47,7 +47,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
                     DictData(
                         typeID = 1,
                         value = "TEST-VALUE-$i",
-                        desc = "TEST-DESC-$i",
+                        label = "TEST-LABEL-$i",
                         order = "$i",
                     )
                 )

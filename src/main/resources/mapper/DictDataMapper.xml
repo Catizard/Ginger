@@ -13,21 +13,31 @@
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO dict_data (
-            type_id, value, `desc`, `order`, create_time, update_time
+            type_id, value, label, `order`, create_time, update_time
         ) VALUES (
-            #{typeID}, #{value}, #{desc}, #{order}, #{createTime}, #{updateTime}
+            #{typeID}, #{value}, #{label}, #{order}, #{createTime}, #{updateTime}
         )
     </insert>
 
     <select id="selectCount" resultType="Integer">
         SELECT count(1)
         FROM dict_data dd
+        <where>
+            <if test="query.typeID != null">
+                dd.type_id = #{query.typeID}
+            </if>
+        </where>
     </select>
 
     <select id="selectList" resultMap="DictDataMap">
         SELECT *
         FROM dict_data dd
         ORDER BY dd.id
+        <where>
+            <if test="query.typeID != null">
+                dd.type_id = #{query.typeID}
+            </if>
+        </where>
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
