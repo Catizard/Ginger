@@ -16,4 +16,6 @@ interface DictTypeMapper {
         @Param("query") query: QueryDictTypeVo,
         @Param("page") page: PageRequest? = query.page
     ): List<DictType>
+
+    fun delete(@Param("id") id: Int)
 }

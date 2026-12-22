@@ -1,7 +1,5 @@
 package com.github.catizard.ginger.tags
 
-import org.bouncycastle.crypto.modes.gcm.Tables1kGCMExponentiator
-
 class ColorTag(
     val id: Int = 0,
     val tagName: String,

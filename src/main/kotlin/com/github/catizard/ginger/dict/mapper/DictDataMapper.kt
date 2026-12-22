@@ -13,4 +13,6 @@ interface DictDataMapper {
     fun selectCount(@Param("query") query: QueryDictDataVo): Int
 
     fun selectList(@Param("query") query: QueryDictDataVo, @Param("page") page: PageRequest? = query.page): List<DictData>
+
+    fun delete(@Param("id") id: Int)
 }

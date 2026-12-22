@@ -16,6 +16,11 @@ class DictType(
 ) {
     // Make mybatis happy
     constructor() : this(code = "", name = "")
+
+    constructor(insertParam: InsertDictTypeVo): this(
+        code = insertParam.code,
+        name = insertParam.name,
+    )
 }
 
 class DictData(
@@ -23,12 +28,19 @@ class DictData(
     val typeID: Int,
     val value: String,
     val label: String,
-    val order: String,
+    val order: Int,
     val createTime: Instant = Instant.now(),
     val updateTime: Instant? = null
 ) {
     // Make mybatis happy
-    constructor() : this(typeID = 0, value = "", label = "", order = "")
+    constructor() : this(typeID = 0, value = "", label = "", order = 0)
+
+    constructor(insertParam: InsertDictDataVo): this(
+        typeID = insertParam.typeID,
+        value = insertParam.value,
+        label = insertParam.label,
+        order = insertParam.order,
+    )
 }
 
 class QueryDictTypeVo(
@@ -51,3 +63,15 @@ class QueryDictDataVo(
         return page
     }
 }
+
+class InsertDictTypeVo(
+    val name: String,
+    val code: String,
+)
+
+class InsertDictDataVo(
+    val typeID: Int,
+    val value: String,
+    val label: String,
+    val order: Int,
+)

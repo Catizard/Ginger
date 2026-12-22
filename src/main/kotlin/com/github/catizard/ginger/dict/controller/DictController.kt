@@ -19,14 +19,24 @@ class DictController(
     private val service: DictService
 ) {
     @MustBePaged
+    @PostMapping("/type/pageList")
+    fun pageTypeList(@RequestBody queryVo: QueryDictTypeVo): ResponseEntity<PageResponse<List<DictType>>> {
+        return ResponseEntity.ok(service.pageTypeList(queryVo))
+    }
+
     @PostMapping("/type/selectList")
-    fun selectTypeList(@RequestBody queryVo: QueryDictTypeVo): ResponseEntity<PageResponse<List<DictType>>> {
+    fun selectTypeList(@RequestBody queryVo: QueryDictTypeVo): ResponseEntity<List<DictType>> {
         return ResponseEntity.ok(service.selectTypeList(queryVo))
     }
 
     @MustBePaged
+    @PostMapping("/data/pageList")
+    fun pageDataList(@RequestBody queryVo: QueryDictDataVo): ResponseEntity<PageResponse<List<DictData>>> {
+        return ResponseEntity.ok(service.pageDataList(queryVo))
+    }
+
     @PostMapping("/data/selectList")
-    fun selectDataList(@RequestBody queryVo: QueryDictDataVo): ResponseEntity<PageResponse<List<DictData>>> {
+    fun selectDataList(@RequestBody queryVo: QueryDictDataVo): ResponseEntity<List<DictData>> {
         return ResponseEntity.ok(service.selectDataList(queryVo))
     }
 }

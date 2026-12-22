@@ -32,4 +32,9 @@
             LIMIT #{page.pageSize} OFFSET #{offset}
         </if>
     </select>
+
+    <delete id="delete">
+        DELETE FROM dict_type
+        WHERE id = #{id}
+    </delete>
 </mapper>

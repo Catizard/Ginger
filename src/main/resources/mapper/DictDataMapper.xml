@@ -4,8 +4,8 @@
     <resultMap id="DictDataMap" type="com.github.catizard.ginger.dict.DictData">
         <result property="id" column="id" />
         <result property="typeID" column="type_id" />
+        <result property="label" column="label" />
         <result property="value" column="value" />
-        <result property="desc" column="desc" />
         <result property="order" column="order" />
         <result property="createTime" column="create_time" />
         <result property="updateTime" column="update_time" />
@@ -32,15 +32,20 @@
     <select id="selectList" resultMap="DictDataMap">
         SELECT *
         FROM dict_data dd
-        ORDER BY dd.id
         <where>
             <if test="query.typeID != null">
                 dd.type_id = #{query.typeID}
             </if>
         </where>
+        ORDER BY dd.id
         <if test="page != null and page.page > 0 and page.pageSize > 0">
             <bind name="offset" value="(page.page - 1) * page.pageSize"/>
             LIMIT #{page.pageSize} OFFSET #{offset}
         </if>
     </select>
+
+    <delete id="delete">
+        DELETE FROM dict_data
+        WHERE id = #{id}
+    </delete>
 </mapper>
