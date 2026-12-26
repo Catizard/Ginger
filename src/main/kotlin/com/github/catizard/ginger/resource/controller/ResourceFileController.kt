@@ -22,6 +22,6 @@ class ResourceFileController(
     @MustBePaged
     @PostMapping("/selectList")
     fun selectList(@RequestBody queryVo: QueryResourceFileVo): ResponseEntity<PageResponse<List<ResourceFile>>> {
-        return ResponseEntity.ok(service.selectList(queryVo))
+        return ResponseEntity.ok(service.pageList(queryVo))
     }
 }

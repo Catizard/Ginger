@@ -26,7 +26,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
                 typeID = 1,
                 value = "TEST-VALUE",
                 label = "TEST-LABEL",
-                order = "1",
+                order = 1,
             )
             dictDataMapper.insert(data)
             assertEquals(1, dictDataMapper.selectCount(QueryDictDataVo()))
@@ -36,7 +36,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
             assertEquals(1, saved.typeID)
             assertEquals("TEST-VALUE", saved.value)
             assertEquals("TEST-LABEL", saved.label)
-            assertEquals("1", saved.order)
+            assertEquals(1, saved.order)
             assertNotNull(saved.createTime)
         }
 
@@ -48,7 +48,7 @@ class DictDataMapperTest : BaseMariaDBTest() {
                         typeID = 1,
                         value = "TEST-VALUE-$i",
                         label = "TEST-LABEL-$i",
-                        order = "$i",
+                        order = i,
                     )
                 )
             }

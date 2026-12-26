@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.catizard.ginger.resource.mapper.ResourcePendingMapper">
+    <resultMap id="ResourcePendingMap" type="com.github.catizard.ginger.resource.model.ResourcePending">
+        <result property="id" column="id" />
+        <result property="resourceID" column="resource_id" />
+        <result property="type" column="type" />
+        <result property="fileName" column="file_name" />
+        <result property="fileSize" column="file_size" />
+        <result property="resourceCategory" column="resource_category" />
+        <result property="resourceType" column="resource_type" />
+        <result property="directoryID" column="directory_id" />
+        <result property="sha256" column="sha256" />
+        <result property="md5" column="md5" />
+        <result property="publicID" column="public_id" />
+        <result property="status" column="status" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        INSERT INTO resource_pendings (
+            resource_id, type, file_name, file_size, resource_category, resource_type,
+            directory_id, sha256, md5, public_id, status, create_time
+        ) VALUES (
+            #{resourceID}, #{type}, #{fileName}, #{fileSize}, #{resourceCategory}, #{resourceType},
+            #{directoryID}, #{sha256}, #{md5}, #{publicID}, #{status}, #{createTime}
+        )
+    </insert>
+
+    <sql id="queryConditions">
+        <where>
+            <if test="query.status != null and query.status != ''">
+                and rp.status = #{query.status}
+            </if>
+            <if test="query.type != null and query.type != ''">
+                and rp.type = #{query.type}
+            </if>
+            <if test="query.resourceID != null">
+                and rp.resource_id = #{query.resourceID}
+            </if>
+            <if test="query.resourceCategory != null and query.resourceCategory != ''">
+                and rp.resource_category = #{query.resourceCategory}
+            </if>
+            <if test="query.resourceType != null and query.resourceType != ''">
+                and rp.resource_type = #{query.resourceType}
+            </if>
+            <if test="query.fileName != null and query.fileName != ''">
+                and rp.file_name = #{query.fileName}
+            </if>
+            <if test="query.createTimeStart != null">
+                and rp.create_time <![CDATA[>=]]> #{query.createTimeStart}
+            </if>
+            <if test="query.createTimeEnd != null">
+                and rp.create_time <![CDATA[<=]]> #{query.createTimeEnd}
+            </if>
+            <if test="query.withinStatus != null and query.withinStatus.size() > 0">
+                and rp.status in (
+                    <foreach collection="query.withinStatus" separator="," item="item">
+                        #{item}
+                    </foreach>
+                )
+            </if>
+            <if test="query.fileNameLike != null and query.fileNameLike != ''">
+                and rp.file_name like concat('%', #{query.fileNameLike}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectList" resultMap="ResourcePendingMap">
+        SELECT *
+        FROM resource_pendings rp
+        <include refid="queryConditions" />
+        ORDER BY rp.create_time DESC, rp.id DESC
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="selectCount" resultType="Integer">
+        SELECT COUNT(1)
+        FROM resource_pendings rp
+        <include refid="queryConditions" />
+    </select>
+
+    <select id="findByID" resultMap="ResourcePendingMap">
+        SELECT *
+        FROM resource_pendings rp
+        WHERE rp.id = #{id}
+    </select>
+
+    <update id="markDone">
+        UPDATE resource_pendings
+        SET status = 'DONE'
+        WHERE id = #{id}
+    </update>
+
+    <update id="markCancel">
+        UPDATE resource_pendings
+        SET status = 'CANCEL'
+        WHERE id = #{id}
+    </update>
+
+    <select id="lockRow" resultType="int">
+        SELECT count(1)
+        FROM resource_pendings rp
+        WHERE rp.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <delete id="deleteAllAwaitPendings">
+        DELETE FROM resource_pendings
+        WHERE status = 'AWAIT'
+    </delete>
+</mapper>

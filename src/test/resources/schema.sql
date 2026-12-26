@@ -204,19 +204,45 @@ CREATE TABLE `file_pendings`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;
 
--- ginger_rush.client_resources definition
-CREATE TABLE `client_resources`
+-- ginger_rush.resource_files definition
+CREATE TABLE `resource_files`
 (
-    `id`           int(11)      NOT NULL AUTO_INCREMENT,
-    `file_name`    text         NOT NULL,
-    `file_size`    bigint(20)   NOT NULL,
-    `client_type`  varchar(50)  NOT NULL,
-    `directory_id` varchar(128) NOT NULL,
-    `sha256`       varchar(128) NOT NULL,
-    `md5`          varchar(128) NOT NULL,
-    `create_time`  datetime     NOT NULL,
-    `update_time`  datetime              DEFAULT NULL,
+    `id`                int(11)      NOT NULL AUTO_INCREMENT,
+    `file_name`         text         NOT NULL,
+    `file_size`         bigint(20)   NOT NULL,
+    `resource_category` varchar(50)  NOT NULL,
+    `resource_type`     varchar(50)  NOT NULL,
+    `directory_id`      varchar(128) NOT NULL,
+    `sha256`            varchar(128) NOT NULL,
+    `md5`               varchar(128) NOT NULL,
+    `create_time`       datetime     NOT NULL,
+    `update_time`       datetime              DEFAULT NULL,
     PRIMARY KEY (`id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_general_ci;
+
+-- ginger_rush.resource_pendings definition
+CREATE TABLE `resource_pendings`
+(
+    `id`                   int(11)      NOT NULL AUTO_INCREMENT,
+    `resource_id`          int(11)               DEFAULT NULL,
+    `type`                 varchar(15)  NOT NULL,
+    `file_name`            varchar(255) NOT NULL,
+    `file_size`            bigint(20)   NOT NULL,
+    `resource_category`    varchar(50)  NOT NULL,
+    `resource_type`        varchar(50)  NOT NULL,
+    `directory_id`         varchar(128) NOT NULL,
+    `sha256`               varchar(128) NOT NULL,
+    `md5`                  varchar(128) NOT NULL,
+    `public_id`            char(8)      NOT NULL,
+    `status`               varchar(15)  NOT NULL DEFAULT 'AWAIT',
+    `create_time`          datetime     NOT NULL,
+    `active_resource_id`   int(11) GENERATED ALWAYS AS (if(`status` = 'AWAIT', `resource_id`, NULL)) STORED,
+    `active_resource_key`  varchar(512) GENERATED ALWAYS AS (if(`status` = 'AWAIT', concat(`resource_category`, '/', `resource_type`, '/', `file_name`), NULL)) STORED,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_active_resource_id` (`active_resource_id`),
+    UNIQUE KEY `uq_active_resource_key` (`active_resource_key`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_general_ci;

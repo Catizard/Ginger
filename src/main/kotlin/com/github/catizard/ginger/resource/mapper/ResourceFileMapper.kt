@@ -8,7 +8,13 @@ import org.apache.ibatis.annotations.Param
 
 @Mapper
 interface ResourceFileMapper {
-    fun insert(clientResourceFile: ResourceFile)
+    fun insert(resourceFile: ResourceFile)
+
+    fun update(resourceFile: ResourceFile)
+
+    fun delete(@Param("id") id: Int)
+
+    fun findByID(@Param("id") id: Int): ResourceFile?
 
     fun selectCount(@Param("query") query: QueryResourceFileVo): Int
 

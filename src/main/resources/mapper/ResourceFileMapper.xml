@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.github.catizard.ginger.resources.mapper.ResourceFileMapper">
+<mapper namespace="com.github.catizard.ginger.resource.mapper.ResourceFileMapper">
     <resultMap id="ResourceFileMap" type="com.github.catizard.ginger.resource.model.ResourceFile">
         <result property="id" column="id" />
         <result property="fileName" column="file_name" />
         <result property="fileSize" column="file_size" />
-        <result property="category" column="category" />
+        <result property="resourceCategory" column="resource_category" />
+        <result property="resourceType" column="resource_type" />
         <result property="directoryID" column="directory_id" />
         <result property="sha256" column="sha256" />
         <result property="md5" column="md5" />
@@ -15,19 +16,64 @@
 
     <insert id="insert" keyProperty="id" useGeneratedKeys="true">
         INSERT INTO resource_files (
-            file_name, file_size, category, directory_id, sha256, md5, create_time, update_time
+            file_name, file_size, resource_category, resource_type, directory_id, sha256, md5, create_time, update_time
         ) VALUES (
-            #{fileName}, #{fileSize}, #{category}, #{directoryID}, #{sha256}, #{md5}, #{createTime}, #{updateTime}
+            #{fileName}, #{fileSize}, #{resourceCategory}, #{resourceType}, #{directoryID}, #{sha256}, #{md5}, #{createTime}, #{updateTime}
         )
     </insert>
+
+    <update id="update">
+        UPDATE resource_files
+        SET file_name = #{fileName},
+            file_size = #{fileSize},
+            resource_category = #{resourceCategory},
+            resource_type = #{resourceType},
+            directory_id = #{directoryID},
+            sha256 = #{sha256},
+            md5 = #{md5},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM resource_files
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByID" resultMap="ResourceFileMap">
+        SELECT *
+        FROM resource_files rf
+        WHERE rf.id = #{id}
+    </select>
+
+    <sql id="queryConditions">
+        <where>
+            <if test="query.resourceCategory != null and query.resourceCategory != ''">
+                and rf.resource_category = #{query.resourceCategory}
+            </if>
+            <if test="query.resourceType != null and query.resourceType != ''">
+                and rf.resource_type = #{query.resourceType}
+            </if>
+            <if test="query.fileName != null and query.fileName != ''">
+                and rf.file_name = #{query.fileName}
+            </if>
+        </where>
+    </sql>
 
     <select id="selectCount" resultType="Integer">
         SELECT count(1)
         FROM resource_files rf
+        <include refid="queryConditions" />
     </select>
 
     <select id="selectList" resultMap="ResourceFileMap">
         SELECT *
         FROM resource_files rf
+        <include refid="queryConditions" />
+        ORDER BY rf.id DESC
+        <if test="page != null and page.page > 0 and page.pageSize > 0">
+            <bind name="offset" value="(page.page - 1) * page.pageSize"/>
+            LIMIT #{page.pageSize} OFFSET #{offset}
+        </if>
     </select>
 </mapper>

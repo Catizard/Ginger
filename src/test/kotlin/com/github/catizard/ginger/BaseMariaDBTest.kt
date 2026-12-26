@@ -12,7 +12,6 @@ import com.github.catizard.ginger.table.model.TableData
 import com.github.catizard.ginger.table.model.TableHeader
 import com.github.catizard.ginger.tags.ColorTag
 import com.github.catizard.ginger.tags.mapper.ColorTagMapper
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -53,6 +52,10 @@ abstract class BaseMariaDBTest {
                 withDatabaseName("ginger_test")
                 withUsername("test")
                 withPassword("test")
+                withEnv("MARIADB_ROOT_PASSWORD", "test")
+                withEnv("MARIADB_DATABASE", "ginger_test")
+                withEnv("MARIADB_USER", "test")
+                withEnv("MARIADB_PASSWORD", "test")
                 // Use this you can perserve the data in the container, use it wisely :)
                 // withReuse(true)
             }
@@ -68,18 +71,16 @@ abstract class BaseMariaDBTest {
         @JvmStatic
         @BeforeAll
         fun startContainer() {
+            if (mariaDB.isRunning) {
+                return
+            }
+
             mariaDB.start()
 
             val schemaSql = ClassPathResource("schema.sql").inputStream.bufferedReader().readText()
             mariaDB.createConnection("?allowMultiQueries").use { conn ->
                 conn.createStatement().use { stmt -> stmt.execute(schemaSql) }
             }
-        }
-
-        @JvmStatic
-        @AfterAll
-        fun stopContainer() {
-            mariaDB.stop()
         }
     }
 
